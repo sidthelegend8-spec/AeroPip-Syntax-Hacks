@@ -1,26 +1,133 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+  Contrail design tokens.
+  Six brand colours only. Neutrals are Midnight Navy mixed with white, so no foreign hue enters.
+*/
+@theme {
+  --color-navy: #0b1f33;
+  --color-sky: #46b8ff;
+  --color-amber: #ffb547;
+  --color-cloud: #f4f7fa;
+  --color-success: #20836b;
+  --color-alert: #c54d4d;
+  --color-white: #ffffff;
+
+  /* Navy tints for text, borders and surfaces */
+  --color-ink: #0b1f33;
+  --color-ink-soft: color-mix(in srgb, #0b1f33 72%, white); /* 6.6:1 on white */
+  --color-ink-muted: color-mix(in srgb, #0b1f33 66%, white); /* 5.4:1 on white */
+  --color-line: color-mix(in srgb, #0b1f33 12%, white);
+  --color-line-strong: color-mix(in srgb, #0b1f33 22%, white);
+  --color-mist: color-mix(in srgb, #0b1f33 5%, white);
+  --color-navy-800: color-mix(in srgb, #0b1f33 88%, white);
+  --color-navy-700: color-mix(in srgb, #0b1f33 76%, #46b8ff);
+
+  /* Shades of brand colours for text use on light surfaces */
+  --color-sky-ink: color-mix(in srgb, #46b8ff 60%, #0b1f33); /* 4.6:1 on white */
+  --color-sky-soft: color-mix(in srgb, #46b8ff 14%, white);
+  --color-amber-soft: color-mix(in srgb, #ffb547 20%, white);
+  --color-amber-ink: color-mix(in srgb, #ffb547 45%, #0b1f33);
+  --color-success-soft: color-mix(in srgb, #20836b 12%, white);
+  --color-alert-soft: color-mix(in srgb, #c54d4d 10%, white);
+
+  --font-sans: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-barlow-semi), var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", monospace;
+
+  --radius-card: 1.25rem;
+  --radius-control: 0.875rem;
+
+  --shadow-card: 0 1px 2px rgb(11 31 51 / 0.06), 0 8px 24px -12px rgb(11 31 51 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(11 31 51 / 0.06), 0 18px 40px -18px rgb(11 31 51 / 0.32);
+  --shadow-press: inset 0 -3px 0 rgb(11 31 51 / 0.18);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  body {
+    background: var(--color-cloud);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "tnum" 0;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-sky);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, #46b8ff 35%, white);
+    color: var(--color-navy);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Faint lat/long graticule used as texture on brand surfaces */
+  .bg-graticule {
+    background-image:
+      linear-gradient(to right, rgb(244 247 250 / 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(244 247 250 / 0.06) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+
+  .bg-graticule-light {
+    background-image:
+      linear-gradient(to right, rgb(11 31 51 / 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(11 31 51 / 0.045) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  .glass {
+    background: rgb(255 255 255 / 0.72);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+  }
+
+  .glass-dark {
+    background: rgb(11 31 51 / 0.62);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+  }
+
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
