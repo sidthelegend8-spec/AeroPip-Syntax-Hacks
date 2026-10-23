@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BellRing, ChevronRight, Compass, Crosshair, Flame, Gauge, Plane, RotateCcw, Trophy, X, Zap } from "lucide-react";
+import { ArrowRight, BellRing, ChevronRight, Compass, Crosshair, Flame, Gauge, Map as MapIcon, Plane, RotateCcw, Trophy, Wind, X, Zap } from "lucide-react";
 import { AchievementBadge } from "@/components/progress/AchievementBadge";
 import { useProgress } from "@/components/providers/ProgressProvider";
 import { Button } from "@/components/ui/Button";
@@ -91,7 +91,7 @@ export function Dashboard() {
         </div>
       )}
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="grid min-w-0 content-start gap-6">
           <ContinueCard subject={currentSubject} lesson={nextLesson} hasDraft={nextLesson && Boolean(drafts[nextLesson.id])} allDone={allDone} />
 
@@ -146,7 +146,7 @@ export function Dashboard() {
           })}
         </div>
 
-        <aside className="grid content-start gap-6" aria-label="Goals, review and achievements">
+        <aside className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-6" aria-label="Goals, review and achievements">
           <DailyGoalCard progress={progress} />
 
           <Card className="p-5">
@@ -193,7 +193,7 @@ export function Dashboard() {
                   <AchievementBadge achievement={a} size="sm" />
                   <div className="min-w-0">
                     <p className={`font-display font-semibold ${a.unlockedAt ? "text-navy" : "text-ink-muted"}`}>{a.title}</p>
-                    <p className="truncate text-xs text-ink-soft">{a.description}</p>
+                    <p className="text-xs leading-snug text-ink-soft">{a.description}</p>
                   </div>
                 </li>
               ))}
@@ -201,6 +201,27 @@ export function Dashboard() {
             <Link href="/progress" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-sky-ink hover:underline">
               See all achievements and mastery <ChevronRight aria-hidden="true" className="h-4 w-4" />
             </Link>
+          </Card>
+
+          <Card className="p-5">
+            <p className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">Tools</p>
+            <h2 className="mt-1 text-lg font-semibold text-navy">Explore the labs</h2>
+            <ul className="mt-3 grid gap-2">
+              {[
+                { href: "/tools/four-forces", label: "Four forces lab", text: "Power, angle of attack and the four forces", icon: Wind },
+                { href: "/tools/route-planner", label: "Route planner", text: "Course, wind, time and fuel for a practice leg", icon: MapIcon },
+              ].map(({ href, label, text, icon: Icon }) => (
+                <li key={href}>
+                  <Link href={href} className="flex items-center gap-3 rounded-control bg-mist px-3 py-2.5 hover:bg-sky-soft">
+                    <Icon aria-hidden="true" className="h-5 w-5 shrink-0 text-sky-ink" />
+                    <span className="min-w-0">
+                      <span className="block font-display font-semibold text-navy">{label}</span>
+                      <span className="block text-xs leading-snug text-ink-soft">{text}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </Card>
 
           <p className="px-1 text-xs leading-relaxed text-ink-muted">

@@ -1,19 +1,25 @@
 import { dayKey } from "./dates";
 import { deriveProgress } from "./derive";
+import { hasProgress, mergeGuestIntoAccount } from "./merge";
 import { buildAnswerEvent, buildLessonCompletedEvent, buildPracticeCompletedEvent } from "./record";
 
 // One progress state per browser tab, shared by every React tree that shows progress.
 // Next.js keeps recently visited routes mounted (hidden) for instant back navigation, so several
 // providers can exist at once; reading this external store through useSyncExternalStore means each
 // of them always renders the latest progress.
+//
+// Each learner on a device has their own progress: the guest, and every Google account that signs in.
 
 const SAVE_ERRORS = {
   "storage-full": "Your browser storage is full, so recent progress could not be saved.",
   default: "Recent progress could not be saved. Check your connection or browser settings and try again.",
 };
 
+export const GUEST_KEY = "guest";
+
 export const INITIAL_STATE = Object.freeze({
   status: "loading",
+  learnerKey: null,
   mode: null,
   loadError: null,
   saveError: null,
@@ -23,11 +29,13 @@ export const INITIAL_STATE = Object.freeze({
   data: Object.freeze({ profile: null, events: [], drafts: {} }),
 });
 
-/** @param {{ open: (opts: { timeZone: string }) => Promise<any>, now?: () => Date }} deps */
+/** @param {{ open: (opts: { timeZone: string, namespace: string | null }) => Promise<any>, now?: () => Date }} deps */
 export function createProgressClient({ open, now = () => new Date() }) {
   let state = INITIAL_STATE;
   let store = null;
-  let started = false;
+  let learner = null; // { key, timeZone, displayName }
+  let generation = 0;
+  let unsubscribeStore = () => {};
   let clock = null;
   const listeners = new Set();
 
@@ -36,22 +44,56 @@ export function createProgressClient({ open, now = () => new Date() }) {
     listeners.forEach((l) => l());
   };
   const setData = (updater) => set({ data: updater(state.data) });
+  const namespaceOf = (key) => (key === GUEST_KEY ? null : key);
 
-  async function load() {
-    set({ status: "loading", loadError: null });
+  /** Move any guest progress on this device into the account's store. Returns true if it did. */
+  async function adoptGuestProgress(accountStore, timeZone) {
+    if (typeof accountStore.replaceAll !== "function") return false;
+    const guestStore = await open({ timeZone, namespace: null });
+    const guest = await guestStore.load();
+    if (!hasProgress(guest)) return false;
+    const account = await accountStore.load();
+    await accountStore.replaceAll(mergeGuestIntoAccount(account, guest));
+    await guestStore.reset();
+    return true;
+  }
+
+  async function load({ previousKey = null } = {}) {
+    const gen = ++generation;
+    const { key, timeZone, displayName } = learner;
+    set({ status: "loading", loadError: null, learnerKey: key, timeZone });
     try {
-      store = store ?? (await open({ timeZone: state.timeZone }));
-      const loaded = await store.load();
+      const next = await open({ timeZone, namespace: namespaceOf(key) });
+      let notice = null;
+      if (key !== GUEST_KEY && (await adoptGuestProgress(next, timeZone))) notice = "adopted";
+      if (key === GUEST_KEY && previousKey && previousKey !== GUEST_KEY) notice = "signed-out";
+      let loaded = await next.load();
+      if (key !== GUEST_KEY && displayName && !loaded.profile.displayName) {
+        await next.saveProfile({ ...loaded.profile, displayName });
+        loaded = await next.load();
+      }
+      if (gen !== generation) return; // a newer learner switch replaced this one
+      unsubscribeStore();
+      store = next;
+      unsubscribeStore = next.subscribe?.(() => reload()) ?? (() => {});
       set({
         status: "ready",
-        mode: store.mode,
-        today: dayKey(now(), state.timeZone),
-        notice: loaded.recovered ? "recovered" : loaded.droppedEvents ? "dropped" : null,
+        mode: next.mode,
+        today: dayKey(now(), timeZone),
+        notice: notice ?? (loaded.recovered ? "recovered" : loaded.droppedEvents ? "dropped" : null),
         data: { profile: loaded.profile, events: loaded.events, drafts: loaded.drafts },
       });
     } catch (err) {
+      if (gen !== generation) return;
       set({ status: "error", loadError: err?.message || "Something went wrong while loading your progress." });
     }
+  }
+
+  /** Re-read the current learner (after a change in another tab). */
+  async function reload() {
+    if (!store) return;
+    const loaded = await store.load();
+    set({ data: { profile: loaded.profile, events: loaded.events, drafts: loaded.drafts } });
   }
 
   async function persist(fn) {
@@ -94,22 +136,25 @@ export function createProgressClient({ open, now = () => new Date() }) {
       return () => listeners.delete(listener);
     },
 
-    /** Start loading once per tab. Later calls are no-ops. */
-    ensureLoaded({ timeZone }) {
-      if (started) return;
-      started = true;
-      state = { ...state, timeZone };
-      load().then(() => {
-        store?.subscribe?.(() => load()); // another tab changed progress
-        clock = setInterval(() => {
-          const today = dayKey(now(), state.timeZone);
-          if (today !== state.today) set({ today });
-        }, 60_000);
-      });
+    /**
+     * Show progress for this learner: { key: "guest" | "user:<id>", timeZone, displayName? }.
+     * Calling it again with the same learner does nothing.
+     */
+    setLearner(next) {
+      if (learner && learner.key === next.key) return;
+      const previousKey = learner?.key ?? null;
+      learner = next;
+      load({ previousKey });
+      clock ??= setInterval(() => {
+        const today = dayKey(now(), state.timeZone);
+        if (today !== state.today) set({ today });
+      }, 60_000);
     },
-    retryLoad: () => load(),
+    retryLoad: () => (learner ? load() : Promise.resolve()),
     stop() {
       if (clock) clearInterval(clock);
+      clock = null;
+      unsubscribeStore();
     },
 
     /** Actions bound to a catalog (needed to work out which achievements an activity unlocks). */

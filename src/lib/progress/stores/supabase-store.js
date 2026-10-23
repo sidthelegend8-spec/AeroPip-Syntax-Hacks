@@ -1,18 +1,17 @@
+import { getSupabase } from "@/lib/auth/supabase-browser";
 import { draftSchema, eventSchema, profileSchema } from "../events";
 import { StoreError } from "./store-error";
 import { eventToRow, profileToRow, rowToEvent, rowToProfile } from "./supabase-mappers";
 
-// Cloud persistence through Supabase. Enabled only when NEXT_PUBLIC_SUPABASE_URL and
-// NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY are set. Guests use Supabase anonymous sign-in, which must be
-// enabled in the Supabase dashboard (Authentication > Sign In / Providers > Allow anonymous sign-ins).
+// Cloud persistence through Supabase. Enabled only with NEXT_PUBLIC_PROGRESS_STORE=supabase (plus the
+// Supabase URL and publishable key). Signed-in learners use their Google account; guests fall back to
+// Supabase anonymous sign-in, which must be enabled in the dashboard (Authentication > Sign In /
+// Providers > Allow anonymous sign-ins).
 
 const PAGE = 1000;
 
-export async function createSupabaseStore({ url, publishableKey, timeZone }) {
-  const { createClient } = await import("@supabase/supabase-js");
-  const client = createClient(url, publishableKey, {
-    auth: { persistSession: true, autoRefreshToken: true, storageKey: "contrail.auth" },
-  });
+export async function createSupabaseStore({ timeZone }) {
+  const client = await getSupabase(); // the same client that handles Google sign-in
 
   const fail = (code, error) => {
     throw new StoreError(code, error?.message || "Could not reach the progress service.");

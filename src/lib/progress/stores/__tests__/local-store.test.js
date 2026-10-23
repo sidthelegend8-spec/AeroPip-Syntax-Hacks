@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildAnswerEvent } from "../../record";
-import { STORAGE_KEY, createLocalStore, createMemoryStore } from "../local-store";
+import { STORAGE_KEY, createLocalStore, createMemoryStore, storageKeyFor } from "../local-store";
 
 function fakeStorage(initial = {}) {
   const map = new Map(Object.entries(initial));
@@ -112,6 +112,33 @@ describe("local store", () => {
       throw err;
     };
     await expect(store.appendEvents([answer()])).rejects.toMatchObject({ code: "storage-full" });
+  });
+});
+
+describe("learner namespaces", () => {
+  it("keeps each account's progress apart from the guest's", async () => {
+    const storage = fakeStorage();
+    const guest = createLocalStore({ storage, timeZone: "UTC" });
+    const account = createLocalStore({ storage, timeZone: "UTC", namespace: "user:u1" });
+    await guest.load();
+    const { profile } = await account.load();
+    expect(profile.learnerId).toBe("user:u1");
+    await account.appendEvents([answer()]);
+    expect((await guest.load()).events).toHaveLength(0);
+    expect((await createLocalStore({ storage, timeZone: "UTC", namespace: "user:u1" }).load()).events).toHaveLength(1);
+    expect(storageKeyFor("user:u1")).toBe(`${STORAGE_KEY}:user:u1`);
+    expect(storageKeyFor(null)).toBe(STORAGE_KEY);
+  });
+
+  it("replaces everything at once and validates it", async () => {
+    const storage = fakeStorage();
+    const store = createLocalStore({ storage, timeZone: "UTC", namespace: "user:u1" });
+    const { profile } = await store.load();
+    const e = answer();
+    await store.replaceAll({ profile: { ...profile, onboarded: true }, events: [e], drafts: {} });
+    expect(await store.load()).toMatchObject({ profile: { onboarded: true, learnerId: "user:u1" }, events: [e] });
+    await expect(store.replaceAll({ profile, events: [{ nonsense: true }], drafts: {} })).rejects.toThrow();
+    expect((await store.load()).events).toEqual([e]);
   });
 });
 

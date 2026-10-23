@@ -39,6 +39,16 @@ export function ProgressGate({ children, fallback }) {
               Your saved progress could not be read, so we started a fresh profile. The unreadable data was kept as a backup in this browser.
             </Banner>
           )}
+          {notice === "adopted" && (
+            <Banner tone="info" onDismiss={actions.dismissNotice}>
+              You&apos;re signed in. Everything you did as a guest on this device is now part of your account.
+            </Banner>
+          )}
+          {notice === "signed-out" && (
+            <Banner tone="info" onDismiss={actions.dismissNotice}>
+              You&apos;re signed out. Your account&apos;s progress stays saved on this device for the next time you sign in.
+            </Banner>
+          )}
           {notice === "dropped" && (
             <Banner tone="amber" onDismiss={actions.dismissNotice}>
               A few saved activity records were damaged and were skipped. Everything else loaded normally.
@@ -52,10 +62,14 @@ export function ProgressGate({ children, fallback }) {
 }
 
 function Banner({ tone, children, onDismiss }) {
-  const styles = tone === "alert" ? "bg-alert-soft text-navy ring-alert/30" : "bg-amber-soft text-navy ring-amber/50";
+  const styles = {
+    alert: "bg-alert-soft text-navy ring-alert/30",
+    amber: "bg-amber-soft text-navy ring-amber/50",
+    info: "bg-sky-soft text-navy ring-sky/50",
+  }[tone];
   return (
     <div role="status" className={`flex items-start gap-3 rounded-control px-4 py-3 text-sm ring-1 ring-inset ${styles}`}>
-      <CircleAlert aria-hidden="true" className={`mt-0.5 h-4 w-4 shrink-0 ${tone === "alert" ? "text-alert" : "text-amber-ink"}`} />
+      <CircleAlert aria-hidden="true" className={`mt-0.5 h-4 w-4 shrink-0 ${{ alert: "text-alert", amber: "text-amber-ink", info: "text-sky-ink" }[tone]}`} />
       <p className="flex-1">{children}</p>
       {onDismiss && (
         <button type="button" onClick={onDismiss} className="-m-1 grid h-8 w-8 place-items-center rounded-lg hover:bg-white/60" aria-label="Dismiss">

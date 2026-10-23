@@ -1,8 +1,9 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
+import { useAuth } from "@/components/auth/useAuth";
 import { learnerFromProfile } from "@/lib/auth/learner";
-import { createProgressClient } from "@/lib/progress/client";
+import { GUEST_KEY, createProgressClient } from "@/lib/progress/client";
 import { browserTimeZone } from "@/lib/progress/dates";
 import { deriveProgress } from "@/lib/progress/derive";
 import { openStore } from "@/lib/progress/stores";
@@ -16,9 +17,20 @@ const ProgressContext = createContext(null);
 const client = createProgressClient({ open: openStore });
 
 export function ProgressProvider({ catalog, children }) {
+  const auth = useAuth();
+  const userId = auth.user?.id ?? null;
+  const firstName = auth.user?.firstName ?? null;
+
+  // Progress belongs to whoever is signed in on this device, or to the guest.
   useEffect(() => {
-    client.ensureLoaded({ timeZone: browserTimeZone() });
-  }, []);
+    if (auth.status === "loading") return;
+    client.setLearner({
+      key: auth.status === "signed-in" && userId ? `user:${userId}` : GUEST_KEY,
+      timeZone: browserTimeZone(),
+      displayName: firstName,
+    });
+  }, [auth.status, userId, firstName]);
+
   const value = useMemo(() => ({ catalog, actions: client.actions(catalog) }), [catalog]);
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;
 }
@@ -39,18 +51,19 @@ export function useProgress() {
   if (!context) throw new Error("useProgress must be used inside <ProgressProvider>");
   const state = useSyncExternalStore(client.subscribe, client.getState, client.getServerState);
   const { profile, drafts } = state.data;
+  const isAccount = state.learnerKey !== null && state.learnerKey !== GUEST_KEY;
   return {
     status: state.status,
     loadError: state.loadError,
     saveError: state.saveError,
     notice: state.notice,
-    mode: state.mode,
+    mode: state.mode === "local" && isAccount ? "account" : state.mode,
     today: state.today,
     timeZone: state.timeZone,
     catalog: context.catalog,
     profile,
     drafts,
-    learner: profile ? learnerFromProfile(profile, state.mode) : null,
+    learner: profile ? learnerFromProfile(profile, state.mode, isAccount) : null,
     progress: derivedProgress(state, context.catalog),
     actions: context.actions,
     retryLoad: client.retryLoad,

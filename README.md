@@ -54,8 +54,41 @@ See `.env.example`.
 | Variable | Required | Purpose |
 | --- | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Recommended in production | Canonical URLs, Open Graph, sitemap. Falls back to Vercel's production URL, then `http://localhost:3000`. |
-| `NEXT_PUBLIC_SUPABASE_URL` | No | Enables cloud persistence (with the key below). |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | No | Supabase publishable (anon) key. Safe to expose; access is limited by row-level security. |
+| `NEXT_PUBLIC_SUPABASE_URL` | For Google sign-in | Supabase project URL. |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | For Google sign-in | Supabase publishable key. Safe to expose; access is limited by row-level security. |
+| `NEXT_PUBLIC_PROGRESS_STORE` | No | `supabase` turns on cloud progress saving. Unset keeps progress in the browser. |
+
+## Google sign-in
+
+Sign-in uses Supabase Auth with Google (project `contrail`, ref `krkukyqztsimfeqqattu`). The app checks Supabase's public
+auth settings and only shows "Sign in with Google" once the Google provider is switched on, so there is never a broken
+button. Guests can always learn without an account.
+
+How it behaves:
+
+- Each learner on a device has separate progress in browser storage: the guest (`contrail.progress.v1`) and every account
+  (`contrail.progress.v1:user:<id>`). Nothing is saved to the cloud yet.
+- On sign-in, any guest progress on the device moves into the account and the guest starts fresh.
+- Sign out (sidebar, mobile account menu or Settings) signs out on this device only and returns to a fresh guest view.
+  The account's progress stays on the device for the next sign-in.
+- After Google, the browser returns to `/auth/callback`, which finishes sign-in and continues to the page the learner
+  started from (same-site paths only).
+
+One-time setup (needs your Google and Supabase accounts):
+
+1. **Google Cloud Console** (console.cloud.google.com) > APIs & Services:
+   - OAuth consent screen: app name "Contrail", your support email, scopes `openid`, `email`, `profile`. Set the
+     publishing status to **In production** (in Testing only 100 listed test users can sign in). Basic scopes don't
+     need Google's verification review.
+   - Credentials > Create credentials > OAuth client ID > **Web application**.
+     - Authorized JavaScript origins: `https://contrail-six.vercel.app` and `http://localhost:3000`
+     - Authorized redirect URI: `https://krkukyqztsimfeqqattu.supabase.co/auth/v1/callback`
+2. **Supabase dashboard** > project `contrail`:
+   - Authentication > Sign In / Providers > **Google**: enable, paste the Client ID and Client Secret, save.
+   - Authentication > URL Configuration: Site URL `https://contrail-six.vercel.app`; add Redirect URLs
+     `https://contrail-six.vercel.app/auth/callback` and `http://localhost:3000/auth/callback`.
+
+No redeploy is needed: the sign-in buttons appear as soon as the provider is enabled.
 
 ## Persistence
 
@@ -66,19 +99,20 @@ in `src/lib/progress/`. Storage adapters only persist events:
 - **Browser (default):** `localStorage`, validated with zod on load. Corrupt data is backed up and the learner sees a
   clear notice. The UI states that progress lives in this browser on this device. If storage is blocked, an in-memory
   store is used and the UI warns that progress will be lost when the tab closes.
-- **Supabase (optional, not connected in this deployment):** `src/lib/progress/stores/supabase-store.js`. To enable:
+- **Supabase (optional, not connected in this deployment):** `src/lib/progress/stores/supabase-store.js`, turned on with
+  `NEXT_PUBLIC_PROGRESS_STORE=supabase`. To enable:
   1. Create a Supabase project.
   2. Run `supabase/migrations/0001_contrail_progress.sql` (tables `profiles`, `progress_events`, `lesson_drafts`, all
      with row-level security scoped to `auth.uid()`).
   3. In the dashboard, enable **Authentication > Sign In / Providers > Allow anonymous sign-ins** (guests sign in
      anonymously). Consider enabling CAPTCHA for anonymous sign-ins.
-  4. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and redeploy.
+  4. Set `NEXT_PUBLIC_PROGRESS_STORE=supabase` (plus the Supabase URL and key) and redeploy.
 
   The row mappers are unit tested; the adapter itself has not been exercised against a live project yet. XP is computed
   on the client, so a learner could only inflate their own record (there are no leaderboards).
 
-Identity is isolated in `src/lib/auth/learner.js`, so an account provider can be added later without touching lesson
-logic. There is no Google or other external sign-in.
+Identity is isolated in `src/lib/auth/` (`auth-client.js` for sign-in state, `learner.js` for what the rest of the app
+sees), so lesson and progress code never talks to an auth provider directly.
 
 ## Rules
 
@@ -105,7 +139,8 @@ References point to the FAA Pilot's Handbook of Aeronautical Knowledge (FAA-H-80
 
 ```
 src/app/(site)/        public pages: landing, curriculum, labs, legal
-src/app/(app)/         learner pages (noindex): /learn, lessons, /practice, /progress, /settings
+src/app/(app)/         learner pages (noindex): /learn, /lessons, lessons, /practice, /progress, /tools, /settings
+src/app/auth/callback/ finishes Google sign-in
 src/components/        ui, layout, dashboard, lesson, questions, diagrams, lab, practice, progress, marketing
 src/content/           subjects, lessons, schema, visual registry, references
 src/lib/progress/      events, dates, xp, streak, mastery, review, achievements, derive, stores

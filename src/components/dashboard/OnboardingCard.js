@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { GoogleSignInButton } from "@/components/auth/AccountControls";
+import { useAuth } from "@/components/auth/useAuth";
 import { useProgress } from "@/components/providers/ProgressProvider";
 import { Button } from "@/components/ui/Button";
 import { DAILY_GOALS } from "@/lib/progress/events";
@@ -8,6 +10,7 @@ import { DAILY_GOALS } from "@/lib/progress/events";
 /** First-visit setup: an optional display name and a daily goal. Everything can be changed later. */
 export function OnboardingCard() {
   const { profile, actions } = useProgress();
+  const auth = useAuth();
   const [name, setName] = useState(profile.displayName);
   const [goal, setGoal] = useState(profile.dailyGoal);
   const [saving, setSaving] = useState(false);
@@ -74,6 +77,12 @@ export function OnboardingCard() {
             ))}
           </div>
         </fieldset>
+        {auth.canSignIn && (
+          <div className="flex flex-col gap-3 rounded-control bg-mist p-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-ink-soft">Optional: sign in with Google to keep your progress under your account on this device.</p>
+            <GoogleSignInButton size="sm" label="Sign in with Google" />
+          </div>
+        )}
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Button variant="ghost" onClick={() => save({})} disabled={saving}>
             Skip for now

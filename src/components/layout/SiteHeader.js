@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
+import { SiteAccountButton } from "@/components/auth/AccountControls";
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/Button";
 
@@ -45,6 +46,9 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          <div className="hidden sm:block">
+            <SiteAccountButton />
+          </div>
           <Button href="/learn" size="sm" className="hidden sm:inline-flex">
             Start learning
           </Button>
@@ -71,9 +75,12 @@ export function SiteHeader() {
               </li>
             ))}
           </ul>
-          <Button href="/learn" block className="mt-3" onClick={() => setOpen(false)}>
-            Start learning
-          </Button>
+          <div className="mt-3 grid gap-2">
+            <Button href="/learn" block onClick={() => setOpen(false)}>
+              Start learning
+            </Button>
+            <SiteAccountButton block onNavigate={() => setOpen(false)} />
+          </div>
         </nav>
       )}
     </header>

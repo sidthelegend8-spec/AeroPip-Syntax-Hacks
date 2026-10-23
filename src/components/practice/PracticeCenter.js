@@ -33,7 +33,7 @@ export function PracticeCenter() {
         </p>
       </header>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="grid min-w-0 content-start gap-6">
           <section aria-labelledby="timed-title" className="relative overflow-hidden rounded-card bg-navy bg-graticule p-6 text-cloud shadow-lift sm:p-8">
             <Timer aria-hidden="true" className="absolute -right-4 -top-4 h-40 w-40 text-white/5" />
@@ -117,7 +117,7 @@ export function PracticeCenter() {
           </Card>
         </div>
 
-        <aside className="grid content-start gap-6" aria-label="Recommendations and history">
+        <aside className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-6" aria-label="Recommendations and history">
           <Card className="p-5">
             <p className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">Recommended next</p>
             {recs.length === 0 ? (
@@ -158,7 +158,7 @@ export function PracticeCenter() {
             {progress.practiceHistory.length === 0 ? (
               <p className="mt-2 text-sm text-ink-soft">Your practice results will be listed here.</p>
             ) : (
-              <ol className="mt-3 grid gap-2">
+              <ol className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2">
                 {progress.practiceHistory.slice(0, 12).map((e) => {
                   const pct = e.total ? Math.round((e.correct / e.total) * 100) : 0;
                   return (

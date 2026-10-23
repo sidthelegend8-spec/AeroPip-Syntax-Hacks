@@ -14,8 +14,14 @@ const docSchema = z.object({
   drafts: z.record(z.string(), z.unknown()).default({}),
 });
 
-function freshDoc(timeZone) {
-  return { version: 1, profile: newProfile({ timeZone }), events: [], drafts: {} };
+function freshDoc(timeZone, learnerId) {
+  const profile = newProfile({ timeZone });
+  return { version: 1, profile: learnerId ? { ...profile, learnerId } : profile, events: [], drafts: {} };
+}
+
+/** Storage key for a learner. Guests use the original key, so existing guest progress keeps working. */
+export function storageKeyFor(namespace) {
+  return namespace ? `${STORAGE_KEY}:${namespace}` : STORAGE_KEY;
 }
 
 function parseDoc(raw) {
@@ -46,12 +52,15 @@ function snapshot(doc, extra = {}) {
   return { profile: doc.profile, events: [...doc.events], drafts: { ...doc.drafts }, ...extra };
 }
 
-export function createLocalStore({ storage, timeZone }) {
+/** `namespace` separates learners on one device: null for the guest, "user:<id>" for an account. */
+export function createLocalStore({ storage, timeZone, namespace = null }) {
+  const key = storageKeyFor(namespace);
+  const fresh = () => freshDoc(timeZone, namespace);
   let doc = null;
 
   function write(next) {
     try {
-      storage.setItem(STORAGE_KEY, JSON.stringify(next));
+      storage.setItem(key, JSON.stringify(next));
       doc = next;
     } catch (err) {
       if (err?.name === "QuotaExceededError") throw new StoreError("storage-full", "Browser storage is full.");
@@ -60,20 +69,20 @@ export function createLocalStore({ storage, timeZone }) {
   }
 
   function read() {
-    const raw = storage.getItem(STORAGE_KEY);
+    const raw = storage.getItem(key);
     if (raw == null) {
-      const next = freshDoc(timeZone);
+      const next = fresh();
       write(next);
       return snapshot(next);
     }
     const parsed = parseDoc(raw);
     if (!parsed) {
       try {
-        storage.setItem(`${STORAGE_KEY}.backup-${Date.now()}`, raw);
+        storage.setItem(`${key}.backup-${Date.now()}`, raw);
       } catch {
         // If the backup cannot be written we still recover, but the raw data is lost.
       }
-      const next = freshDoc(timeZone);
+      const next = fresh();
       write(next);
       return snapshot(next, { recovered: true });
     }
@@ -105,9 +114,18 @@ export function createLocalStore({ storage, timeZone }) {
       write({ ...base, drafts });
     },
     async reset() {
-      const next = freshDoc(timeZone);
+      const next = fresh();
       write(next);
       return snapshot(next);
+    },
+    /** Replace everything at once (used when guest progress moves into an account). */
+    async replaceAll({ profile, events, drafts }) {
+      write({
+        version: 1,
+        profile: profileSchema.parse(profile),
+        events: events.map((e) => eventSchema.parse(e)),
+        drafts: Object.fromEntries(Object.entries(drafts).map(([id, d]) => [id, draftSchema.parse(d)])),
+      });
     },
     exportData() {
       return { exportedAt: new Date().toISOString(), storage: "browser", ...current() };
@@ -115,7 +133,7 @@ export function createLocalStore({ storage, timeZone }) {
     subscribe(onChange) {
       if (typeof window === "undefined") return () => {};
       const handler = (e) => {
-        if (e.key === STORAGE_KEY) onChange();
+        if (e.key === key) onChange();
       };
       window.addEventListener("storage", handler);
       return () => window.removeEventListener("storage", handler);
@@ -124,14 +142,14 @@ export function createLocalStore({ storage, timeZone }) {
 }
 
 /** Used when the browser blocks localStorage. Nothing survives closing the tab. */
-export function createMemoryStore({ timeZone }) {
+export function createMemoryStore({ timeZone, namespace = null }) {
   const map = new Map();
   const storage = {
     getItem: (k) => (map.has(k) ? map.get(k) : null),
     setItem: (k, v) => map.set(k, v),
     removeItem: (k) => map.delete(k),
   };
-  return { ...createLocalStore({ storage, timeZone }), mode: "memory", subscribe: () => () => {} };
+  return { ...createLocalStore({ storage, timeZone, namespace }), mode: "memory", subscribe: () => () => {} };
 }
 
 export function browserStorageAvailable() {

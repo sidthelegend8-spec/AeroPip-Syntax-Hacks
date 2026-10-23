@@ -2,16 +2,33 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ClipboardCheck, Flame, Gauge, Route, SlidersHorizontal, Zap } from "lucide-react";
+import { BookOpen, ClipboardCheck, Flame, Gauge, Map as MapIcon, Route, Settings, SlidersHorizontal, Wind, Wrench, Zap } from "lucide-react";
+import { AccountPanel, AccountButton } from "@/components/auth/AccountControls";
 import { Logo, LogoMark } from "@/components/brand/Logo";
 import { useProgress } from "@/components/providers/ProgressProvider";
 import { ProgressGate } from "./ProgressGate";
 
-export const APP_NAV = [
+const LEARNING_NAV = [
   { href: "/learn", label: "Learn", icon: Route },
+  { href: "/lessons", label: "Curriculum", icon: BookOpen },
   { href: "/practice", label: "Practice", icon: ClipboardCheck },
   { href: "/progress", label: "Progress", icon: Gauge },
-  { href: "/settings", label: "Settings", icon: SlidersHorizontal },
+];
+
+const TOOLS_NAV = [
+  { href: "/tools/four-forces", label: "Four forces lab", icon: Wind },
+  { href: "/tools/route-planner", label: "Route planner", icon: MapIcon },
+];
+
+const SETTINGS_NAV = { href: "/settings", label: "Settings", icon: SlidersHorizontal };
+
+// Mobile has room for five tabs; settings and the account live in the top bar.
+const MOBILE_NAV = [
+  LEARNING_NAV[0],
+  LEARNING_NAV[1],
+  LEARNING_NAV[2],
+  { href: "/tools", label: "Tools", icon: Wrench },
+  LEARNING_NAV[3],
 ];
 
 function isActive(pathname, href) {
@@ -43,6 +60,23 @@ export function StatusChips({ dark = false }) {
   );
 }
 
+function RailLink({ item, pathname }) {
+  const Icon = item.icon;
+  const active = isActive(pathname, item.href);
+  return (
+    <Link
+      href={item.href}
+      aria-current={active ? "page" : undefined}
+      className={`flex h-11 items-center gap-3 rounded-control px-4 font-display text-[0.95rem] font-semibold tracking-wide transition-colors ${
+        active ? "bg-sky text-navy" : "text-cloud/75 hover:bg-white/8 hover:text-cloud"
+      }`}
+    >
+      <Icon aria-hidden="true" className="h-5 w-5" />
+      {item.label}
+    </Link>
+  );
+}
+
 export function AppShell({ children }) {
   const pathname = usePathname();
   return (
@@ -51,63 +85,72 @@ export function AppShell({ children }) {
         Skip to content
       </a>
 
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col bg-navy bg-graticule px-5 py-6 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-y-auto bg-navy bg-graticule px-5 py-6 lg:flex">
         <Logo href="/learn" />
-        <nav aria-label="App" className="mt-10 flex flex-col gap-1">
-          {APP_NAV.map(({ href, label, icon: Icon }) => {
-            const active = isActive(pathname, href);
-            return (
-              <Link
-                key={href}
-                href={href}
-                aria-current={active ? "page" : undefined}
-                className={`flex h-12 items-center gap-3 rounded-control px-4 font-display text-[0.95rem] font-semibold tracking-wide transition-colors ${
-                  active ? "bg-sky text-navy" : "text-cloud/75 hover:bg-white/8 hover:text-cloud"
-                }`}
-              >
-                <Icon aria-hidden="true" className="h-5 w-5" />
-                {label}
-              </Link>
-            );
-          })}
-        </nav>
-        <div className="mt-auto rounded-card bg-white/5 p-4 ring-1 ring-inset ring-white/10">
-          <p className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-cloud/60">Today</p>
-          <div className="mt-3">
-            <StatusChips dark />
+        <nav aria-label="App" className="mt-8 flex flex-col gap-6">
+          <div className="flex flex-col gap-1">
+            {LEARNING_NAV.map((item) => (
+              <RailLink key={item.href} item={item} pathname={pathname} />
+            ))}
           </div>
+          <div>
+            <p className="px-4 font-display text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-cloud/45">Tools</p>
+            <div className="mt-2 flex flex-col gap-1">
+              {TOOLS_NAV.map((item) => (
+                <RailLink key={item.href} item={item} pathname={pathname} />
+              ))}
+            </div>
+          </div>
+          <RailLink item={SETTINGS_NAV} pathname={pathname} />
+        </nav>
+        <div className="mt-auto grid gap-3 pt-6">
+          <div className="rounded-card bg-white/5 p-4 ring-1 ring-inset ring-white/10">
+            <p className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-cloud/60">Today</p>
+            <div className="mt-3">
+              <StatusChips dark />
+            </div>
+          </div>
+          <AccountPanel />
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-line bg-cloud/85 px-4 backdrop-blur lg:hidden">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-cloud/85 px-4 backdrop-blur lg:hidden">
           <Link href="/learn" aria-label="Contrail, go to Learn" className="rounded-lg">
             <LogoMark tone="dark" className="h-9 w-9" />
           </Link>
-          <StatusChips />
+          <div className="flex items-center gap-2">
+            <StatusChips />
+            <AccountButton />
+            <Link
+              href="/settings"
+              aria-label="Settings"
+              aria-current={isActive(pathname, "/settings") ? "page" : undefined}
+              className="grid h-10 w-10 place-items-center rounded-full text-ink-soft hover:bg-mist aria-[current=page]:bg-sky aria-[current=page]:text-navy"
+            >
+              <Settings aria-hidden="true" className="h-5 w-5" />
+            </Link>
+          </div>
         </header>
 
         <main id="app-main" className="flex-1 pb-28 lg:pb-12">
           <ProgressGate>{children}</ProgressGate>
         </main>
 
-        <nav
-          aria-label="App"
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 pb-safe backdrop-blur lg:hidden"
-        >
-          <ul className="mx-auto grid max-w-lg grid-cols-4">
-            {APP_NAV.map(({ href, label, icon: Icon }) => {
+        <nav aria-label="App" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 pb-safe backdrop-blur lg:hidden">
+          <ul className="mx-auto grid max-w-lg grid-cols-5">
+            {MOBILE_NAV.map(({ href, label, icon: Icon }) => {
               const active = isActive(pathname, href);
               return (
                 <li key={href}>
                   <Link
                     href={href}
                     aria-current={active ? "page" : undefined}
-                    className={`flex h-16 flex-col items-center justify-center gap-1 font-display text-xs font-semibold tracking-wide ${
+                    className={`flex h-16 flex-col items-center justify-center gap-1 font-display text-[0.7rem] font-semibold tracking-wide ${
                       active ? "text-navy" : "text-ink-muted"
                     }`}
                   >
-                    <span className={`grid h-8 w-12 place-items-center rounded-full transition-colors ${active ? "bg-sky" : ""}`}>
+                    <span className={`grid h-8 w-11 place-items-center rounded-full transition-colors ${active ? "bg-sky" : ""}`}>
                       <Icon aria-hidden="true" className="h-5 w-5" />
                     </span>
                     {label}

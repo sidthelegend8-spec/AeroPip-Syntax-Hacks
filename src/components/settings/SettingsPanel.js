@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, Download, Trash2 } from "lucide-react";
+import { AccountCard } from "@/components/auth/AccountControls";
 import { useProgress } from "@/components/providers/ProgressProvider";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -43,11 +44,18 @@ export function SettingsPanel() {
       </header>
 
       <div className="mt-8 grid gap-6">
+        <Card as="section" aria-labelledby="account-title" id="account" className="scroll-mt-24 p-5 sm:p-6">
+          <h2 id="account-title" className="mb-3 text-lg font-semibold text-navy">
+            Account
+          </h2>
+          <AccountCard />
+        </Card>
+
         <Card as="section" aria-labelledby="profile-title" className="p-5 sm:p-6">
           <h2 id="profile-title" className="text-lg font-semibold text-navy">
             Profile
           </h2>
-          <p className="mt-1 text-sm text-ink-soft">You&apos;re learning as a guest. No account or email is needed.</p>
+          <p className="mt-1 text-sm text-ink-soft">How Contrail greets you on the dashboard.</p>
           <form onSubmit={saveName} className="mt-4 grid gap-2">
             <label htmlFor="settings-name" className="font-display text-sm font-semibold text-navy">
               Display name
@@ -157,7 +165,7 @@ export function SettingsPanel() {
         open={confirmReset}
         onClose={() => setConfirmReset(false)}
         title="Reset all progress?"
-        description="This deletes your XP, streaks, lesson history, achievements and review list on this device. It can't be undone. Download your progress first if you want a copy."
+        description="This deletes the XP, streaks, lesson history, achievements and review list saved on this device for the profile you're using now. It can't be undone. Download your progress first if you want a copy."
         actions={
           <>
             <Button variant="secondary" onClick={() => setConfirmReset(false)}>
