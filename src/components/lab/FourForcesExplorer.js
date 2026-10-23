@@ -149,7 +149,7 @@ export function FourForcesExplorer() {
       </div>
 
       <div className="grid gap-6 p-5 sm:p-6 @3xl:grid-cols-[1.1fr_1fr]">
-        <div className="grid gap-5">
+        <div className="grid content-start gap-5">
           <fieldset>
             <legend className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">Select a force</legend>
             <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
