@@ -60,6 +60,11 @@ function LessonGate({ lesson, subject, nextLesson }) {
   }
 
   const draft = drafts[lesson.id];
+  if (!start && !draft) {
+    // No saved place: start fresh, and remember that choice so the draft this run saves
+    // doesn't bring back the resume prompt mid-lesson.
+    setStart({ draft: null });
+  }
   if (draft && !start) {
     return (
       <CenteredMessage
@@ -237,7 +242,7 @@ function LessonRun({ lesson, subject, draft, onFinish }) {
         </div>
       </header>
 
-      <main id="main" className="flex-1">
+      <main className="flex-1">
         <div className="mx-auto max-w-3xl px-4 pb-10 pt-6 sm:px-6 sm:pt-10">
           {position === 0 && !result && (
             <div className="mb-8 rounded-card bg-navy bg-graticule px-5 py-4 text-cloud">
@@ -341,7 +346,7 @@ function LessonRun({ lesson, subject, draft, onFinish }) {
 
 function CenteredMessage({ icon, title, body, children }) {
   return (
-    <main id="main" className="grid min-h-dvh place-items-center bg-cloud px-4">
+    <main className="grid min-h-dvh place-items-center bg-cloud px-4">
       <div className="w-full max-w-md rounded-card border border-line bg-white p-8 text-center shadow-card">
         {icon}
         <h1 className="mt-4 text-2xl font-semibold text-navy">{title}</h1>

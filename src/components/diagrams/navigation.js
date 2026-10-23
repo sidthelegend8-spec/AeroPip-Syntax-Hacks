@@ -405,7 +405,7 @@ export function WindTriangle({ course = 90, tas = 105, windFrom = 360, windSpeed
 /* Route map of the fictional training area                            */
 /* ------------------------------------------------------------------ */
 
-const MAP = { ox: 34, oy: 376, s: 2 };
+const MAP = { ox: 34, oy: 404, s: 2 };
 const mx = (x) => MAP.ox + x * MAP.s;
 const my = (y) => MAP.oy - y * MAP.s;
 
@@ -444,7 +444,7 @@ export function RouteMap({ from, to, selectable = false, selected, onAirfieldSel
   }
   const sel = selected ?? { from, to };
   return (
-    <DiagramFrame viewBox="0 0 410 410" alt={alt} hotspot={selectable ? {} : undefined}>
+    <DiagramFrame viewBox="0 0 410 420" alt={alt} hotspot={selectable ? {} : undefined}>
       <rect x={mx(0)} y={my(TRAINING_AREA.heightNm)} width={TRAINING_AREA.widthNm * MAP.s} height={TRAINING_AREA.heightNm * MAP.s} rx="10" fill={C.white} stroke={C.line} />
       {grid}
       <path d={`M${mx(118)} ${my(118)} C ${mx(128)} ${my(132)}, ${mx(146)} ${my(136)}, ${mx(160)} ${my(130)} C ${mx(170)} ${my(124)}, ${mx(156)} ${my(108)}, ${mx(140)} ${my(108)} C ${mx(126)} ${my(108)}, ${mx(112)} ${my(108)}, ${mx(118)} ${my(118)} Z`} fill={C.skySoft} />
@@ -491,9 +491,9 @@ export function RouteMap({ from, to, selectable = false, selected, onAirfieldSel
           </g>
         );
       })}
-      <g transform={`translate(${mx(TRAINING_AREA.widthNm) - 14} ${my(TRAINING_AREA.heightNm) + 30})`}>
+      <g transform={`translate(${mx(TRAINING_AREA.widthNm) - 6} 28)`}>
         <Arrow from={[0, 12]} to={[0, -16]} color={C.navy} width={2.4} head={9} />
-        <Label x={0} y={28} size={11} weight={700}>
+        <Label x={-14} y={8} size={11} weight={700}>
           N
         </Label>
       </g>
@@ -505,10 +505,10 @@ export function RouteMap({ from, to, selectable = false, selected, onAirfieldSel
           20 NM
         </Label>
       </g>
-      <Label x={mx(3)} y={my(TRAINING_AREA.heightNm) + 18} anchor="start" size={12} weight={700}>
+      <Label x={mx(0)} y={22} anchor="start" size={13} weight={700}>
         Fictional training area
       </Label>
-      <Label x={mx(3)} y={my(TRAINING_AREA.heightNm) + 33} anchor="start" size={10.5} color={C.inkSoft}>
+      <Label x={mx(0)} y={40} anchor="start" size={11} color={C.inkSoft}>
         {`True north up · Variation ${TRAINING_AREA.variation.degrees}°${TRAINING_AREA.variation.direction}`}
       </Label>
     </DiagramFrame>

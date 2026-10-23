@@ -7,6 +7,10 @@ export const metadata = {
   robots: PRIVATE_ROBOTS,
 };
 
+// Pages here show a static skeleton, then render from progress stored in the browser, so a
+// navigation may wait on that client-side load. Opt these segments out of instant-navigation checks.
+export const instant = false;
+
 export default function AppLayout({ children }) {
   return <ProgressProvider catalog={getCatalog()}>{children}</ProgressProvider>;
 }

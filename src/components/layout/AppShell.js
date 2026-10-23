@@ -47,7 +47,7 @@ export function AppShell({ children }) {
   const pathname = usePathname();
   return (
     <div className="flex min-h-dvh flex-1 bg-cloud">
-      <a href="#main" className="sr-only z-50 rounded-lg bg-navy px-4 py-2 text-cloud focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+      <a href="#app-main" className="sr-only z-50 rounded-lg bg-navy px-4 py-2 text-cloud focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Skip to content
       </a>
 
@@ -87,7 +87,7 @@ export function AppShell({ children }) {
           <StatusChips />
         </header>
 
-        <main id="main" className="flex-1 pb-28 lg:pb-12">
+        <main id="app-main" className="flex-1 pb-28 lg:pb-12">
           <ProgressGate>{children}</ProgressGate>
         </main>
 

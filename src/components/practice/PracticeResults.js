@@ -32,7 +32,7 @@ export function PracticeResults({ mode, items, summary, catalog, onRestart, scop
     .sort((a, b) => a.pct - b.pct);
 
   return (
-    <main id="main" className="min-h-dvh bg-cloud pb-16">
+    <main className="min-h-dvh bg-cloud pb-16">
       <section className="bg-navy bg-graticule text-cloud">
         <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
           <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-sky">{PRACTICE_MODE_INFO[mode].title} results</p>

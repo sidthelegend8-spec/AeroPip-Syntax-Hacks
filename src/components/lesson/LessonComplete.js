@@ -35,7 +35,7 @@ export function LessonComplete({ lesson, subject, nextLesson, summary }) {
   if (!event.firstCompletion && event.xp === 0) xpNote = "You already earned today's replay XP for this lesson. Practice still counts toward mastery.";
 
   return (
-    <main id="main" className="min-h-dvh bg-navy bg-graticule pb-16 text-cloud">
+    <main className="min-h-dvh bg-navy bg-graticule pb-16 text-cloud">
       <div className="mx-auto max-w-3xl px-4 pt-10 sm:px-6 sm:pt-16">
         <CompletionFlight reduce={reduce} />
         <motion.div
@@ -80,7 +80,9 @@ export function LessonComplete({ lesson, subject, nextLesson, summary }) {
               <p className="font-display text-lg font-semibold">
                 {progressAfter.streak.current} day{progressAfter.streak.current === 1 ? "" : "s"} in a row
               </p>
-              <p className="text-sm text-cloud/70">Longest streak: {progressAfter.streak.longest} days.</p>
+              <p className="text-sm text-cloud/70">
+                Longest streak: {progressAfter.streak.longest} day{progressAfter.streak.longest === 1 ? "" : "s"}.
+              </p>
             </div>
           </div>
         </section>

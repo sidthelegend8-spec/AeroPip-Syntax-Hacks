@@ -41,7 +41,7 @@ const lesson = {
   ],
   references: [
     { ...PHAK, section: "Chapter 16: Navigation" },
-    { ...CHART_GUIDE, section: "VFR Terms and Symbols" },
+    { ...CHART_GUIDE, section: "VFR chart terms and symbols" },
     { ...ACS_PRIVATE, section: "Area of Operation I: Preflight Preparation, Task D: Cross-Country Flight Planning" },
   ],
   steps: [

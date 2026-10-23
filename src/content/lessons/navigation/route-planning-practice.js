@@ -36,7 +36,7 @@ const lesson = {
   ],
   references: [
     { ...PHAK, section: "Chapter 16: Navigation" },
-    { ...ACS_PRIVATE, section: "Preflight Preparation: Cross-Country Flight Planning" },
+    { ...ACS_PRIVATE, section: "Area of Operation I: Preflight Preparation, Task D: Cross-Country Flight Planning" },
   ],
   steps: [
     {

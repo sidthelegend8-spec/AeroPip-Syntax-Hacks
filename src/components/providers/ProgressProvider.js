@@ -14,18 +14,19 @@ const SAVE_ERRORS = {
   default: "Recent progress could not be saved. Check your connection or browser settings and try again.",
 };
 
+/** Today's day key. It is set when progress loads (never during prerender) and kept current. */
 function useTodayKey(timeZone) {
-  const [today, setToday] = useState(() => dayKey(new Date(), timeZone));
+  const [today, setToday] = useState(null);
   useEffect(() => {
     const id = setInterval(() => setToday(dayKey(new Date(), timeZone)), 60_000);
     return () => clearInterval(id);
   }, [timeZone]);
-  return today;
+  return [today, setToday];
 }
 
 export function ProgressProvider({ catalog, children }) {
   const [timeZone] = useState(browserTimeZone);
-  const today = useTodayKey(timeZone);
+  const [today, setToday] = useTodayKey(timeZone);
   const [status, setStatus] = useState("loading");
   const [mode, setMode] = useState(null);
   const [loadError, setLoadError] = useState(null);
@@ -52,6 +53,7 @@ export function ProgressProvider({ catalog, children }) {
     try {
       const store = storeRef.current ?? (storeRef.current = await openStore({ timeZone }));
       const loaded = await store.load();
+      setToday(dayKey(new Date(), timeZone));
       apply(loaded);
       setMode(store.mode);
       setNotice(loaded.recovered ? "recovered" : loaded.droppedEvents ? "dropped" : null);
@@ -60,7 +62,7 @@ export function ProgressProvider({ catalog, children }) {
       setLoadError(err?.message || "Something went wrong while loading your progress.");
       setStatus("error");
     }
-  }, [apply, timeZone]);
+  }, [apply, setToday, timeZone]);
 
   useEffect(() => {
     // Loading from browser storage or the network is an external sync, so it runs in an effect.
@@ -169,7 +171,7 @@ export function ProgressProvider({ catalog, children }) {
   }, [apply]);
 
   const progress = useMemo(
-    () => (data.profile ? deriveProgress({ events: data.events, profile: data.profile, today, catalog }) : null),
+    () => (data.profile && today ? deriveProgress({ events: data.events, profile: data.profile, today, catalog }) : null),
     [data.events, data.profile, today, catalog],
   );
 

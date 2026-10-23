@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { ProgressBar } from "@/components/ui/Progress";
 import { greetingName } from "@/lib/auth/learner";
+import { reminderFor } from "@/lib/notifications";
 import { pickCurrentSubject } from "@/lib/progress/path";
 import { PERSISTENCE_COPY } from "@/lib/progress/stores";
 import { DailyGoalCard } from "./DailyGoalCard";
@@ -44,14 +45,7 @@ export function Dashboard() {
   const name = greetingName(learner);
   const isNew = progress.lessonsCompleted === 0 && progress.answered === 0;
 
-  const reminder =
-    dismissedDay !== today &&
-    ((profile.reminders.streak && progress.streak.atRisk && {
-      text: `Your ${progress.streak.current}-day streak is waiting. Finish a lesson or a practice session today to keep it going.`,
-    }) ||
-      (profile.reminders.dailyGoal && !progress.goalMet && progress.todayXp > 0 && {
-        text: `You're ${progress.dailyGoal - progress.todayXp} XP from today's goal. One more short lesson should do it.`,
-      }));
+  const reminder = dismissedDay !== today ? reminderFor(progress, profile) : null;
 
   const dismissReminder = () => {
     try {

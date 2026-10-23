@@ -229,7 +229,7 @@ function SessionRun({ pool, mode, subjectId, lessonId, onRestart }) {
         </div>
       </header>
 
-      <main id="main" className="flex-1">
+      <main className="flex-1">
         <div className="mx-auto max-w-3xl px-4 pb-10 pt-6 sm:px-6 sm:pt-10">
           <p className="mb-5 font-display text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
             {PRACTICE_MODE_INFO[mode].title}
@@ -289,7 +289,7 @@ function SessionRun({ pool, mode, subjectId, lessonId, onRestart }) {
 
 function Centered({ title, body, children }) {
   return (
-    <main id="main" className="grid min-h-dvh place-items-center bg-cloud px-4">
+    <main className="grid min-h-dvh place-items-center bg-cloud px-4">
       <div className="w-full max-w-md rounded-card border border-line bg-white p-8 text-center shadow-card">
         <h1 className="text-2xl font-semibold text-navy">{title}</h1>
         {body && <p className="mt-2 text-ink-soft">{body}</p>}
