@@ -42,3 +42,6 @@ next-env.d.ts
 
 # example env file is documentation
 !.env.example
+
+.vercel
+.env*

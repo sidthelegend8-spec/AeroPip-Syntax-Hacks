@@ -1,5 +1,5 @@
 import { Barlow, Barlow_Semi_Condensed, JetBrains_Mono } from "next/font/google";
-import { SITE } from "@/lib/seo";
+import { OG_BASE, SITE } from "@/lib/seo";
 import "./globals.css";
 
 const barlow = Barlow({
@@ -31,12 +31,8 @@ export const metadata = {
   },
   description: SITE.description,
   applicationName: SITE.name,
-  openGraph: {
-    type: "website",
-    siteName: SITE.name,
-    locale: "en_US",
-  },
-  twitter: { card: "summary_large_image" },
+  openGraph: OG_BASE,
+  twitter: { card: "summary_large_image", images: ["/opengraph-image"] },
 };
 
 export const viewport = {

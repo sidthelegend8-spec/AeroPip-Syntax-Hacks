@@ -7,6 +7,7 @@ export function cloudConfig() {
   return url && publishableKey ? { url, publishableKey } : null;
 }
 
+/** Open the store for this tab. The progress client calls this once and shares the result. */
 export async function openStore({ timeZone }) {
   const cloud = cloudConfig();
   if (cloud) {

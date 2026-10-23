@@ -11,13 +11,22 @@ export const SITE = {
     "Contrail is a free, interactive ground school for beginners. Short aviation lessons, instant feedback and practice questions for Flight Fundamentals and Navigation.",
 };
 
-/** Build page metadata with a canonical URL and matching Open Graph fields. */
+// Page-level `openGraph` replaces the parent object rather than merging, so every page spreads this base.
+export const OG_BASE = {
+  type: "website",
+  siteName: SITE.name,
+  locale: "en_US",
+  images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Contrail: learn aviation one short lesson at a time" }],
+};
+
+/** Build page metadata with a canonical URL and matching Open Graph and Twitter fields. */
 export function pageMetadata({ title, description, path }) {
   return {
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { title, description, url: path },
+    openGraph: { ...OG_BASE, title, description, url: path },
+    twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image"] },
   };
 }
 

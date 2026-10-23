@@ -6,15 +6,15 @@ import { LessonPreview } from "@/components/marketing/LessonPreview";
 import { MasteryChip } from "@/components/progress/MasteryChip";
 import { Button } from "@/components/ui/Button";
 import { getLesson, getSubjects } from "@/content";
-import { SITE } from "@/lib/seo";
+import { SITE, pageMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: { absolute: "Contrail: Learn aviation one short lesson at a time" },
+const home = pageMetadata({
+  title: "Contrail: Learn aviation one short lesson at a time",
   description:
     "Free interactive ground school for beginners. Learn how airplanes fly and how pilots navigate with short lessons, instant feedback, practice questions and visible progress.",
-  alternates: { canonical: "/" },
-  openGraph: { url: "/", title: "Contrail: Learn aviation one short lesson at a time" },
-};
+  path: "/",
+});
+export const metadata = { ...home, title: { absolute: home.title } };
 
 const STEPS = [
   { icon: BookOpenCheck, title: "Learn one idea", text: "Each lesson explains one concept at a time with diagrams and real examples." },
