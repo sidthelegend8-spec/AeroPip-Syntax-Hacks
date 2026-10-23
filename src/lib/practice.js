@@ -79,3 +79,13 @@ export function recommendFromResults(byConcept, lessonForConcept, limit = 3) {
     .sort((a, b) => a.accuracy - b.accuracy)
     .slice(0, limit);
 }
+
+/** Stable 32-bit hash for seeding shuffles from ids. */
+export function hashSeed(text) {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
