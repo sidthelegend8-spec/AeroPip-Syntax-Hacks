@@ -1,6 +1,12 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Diagram } from "@/components/diagrams";
+import { EXAMPLE_REPORTS, decodeMetar } from "@/lib/weather/metar";
+import { loadSheet } from "@/lib/performance/example-airplane";
+
+// Card picture for the Load and Balance Lab: the lab's starting load (DEFAULT_LOAD in LoadAndBalanceLab.js,
+// copied here because that file is a client module) on the CG envelope.
+const LOADED = loadSheet({ front: 320, rear: 120, baggage: 30, fuelGal: 30 });
 
 const TOOLS = [
   {
@@ -15,7 +21,53 @@ const TOOLS = [
     text: "Plan a leg in the fictional training area: course, variation, wind correction, groundspeed, time and fuel.",
     visual: { name: "route-map", props: { from: "ALD", to: "CDV" }, alt: "Map of the fictional training area with a planned route." },
   },
+  {
+    href: "/tools/airspace-explorer",
+    title: "Airspace explorer",
+    text: "Move an airplane through Class A, B, C, D, E and G airspace and see the entry requirements and VFR weather minimums at each spot.",
+    visual: {
+      name: "airspace-profile",
+      props: { aircraft: { x: 0.3, altitudeFt: 3500 } },
+      alt: "Side view of airspace classes A, B, C, D, E and G with an airplane in Class E.",
+    },
+  },
+  {
+    href: "/tools/metar-decoder",
+    title: "METAR decoder",
+    text: "Tap each group of an example airport weather report to see what it means, and how the ceiling and visibility set the flight category.",
+    preview: <MetarPreview />,
+  },
+  {
+    href: "/tools/load-and-balance-lab",
+    title: "Load and balance lab",
+    text: "Load people, bags and fuel into an example airplane, see the CG on the envelope, and work out density altitude.",
+    visual: {
+      name: "cg-envelope",
+      props: { points: [{ label: "Loaded", cgIn: LOADED.cgIn, weightLb: LOADED.totalWeightLb }] },
+      alt: "CG envelope of the example airplane with one loaded point inside the limits.",
+    },
+  },
 ];
+
+// Card picture for the METAR decoder: the thunderstorm example split into groups, with one picked.
+function MetarPreview() {
+  const groups = decodeMetar(EXAMPLE_REPORTS[5].raw).groups.filter((g) => g.kind !== "remarks" && g.kind !== "remark");
+  const picked = groups.find((g) => g.kind === "visibility");
+  return (
+    <div role="img" aria-label="An example METAR weather report split into groups, with the visibility group explained." className="grid aspect-[16/11] content-center gap-3 rounded-control bg-navy p-4 sm:p-6">
+      <div aria-hidden="true" className="flex flex-wrap gap-1.5">
+        {groups.map((g) => (
+          <span key={g.text} className={`whitespace-nowrap rounded-md px-2 py-1 font-mono text-xs font-bold sm:text-sm ${g === picked ? "bg-sky text-navy" : "text-cloud ring-1 ring-inset ring-white/20"}`}>
+            {g.text}
+          </span>
+        ))}
+      </div>
+      <p aria-hidden="true" className="text-sm text-cloud/80">
+        {picked.meaning.split(". ")[0]}.
+      </p>
+    </div>
+  );
+}
 
 export function ToolsIndex() {
   return (
@@ -28,7 +80,7 @@ export function ToolsIndex() {
           <li key={t.href}>
             <Link href={t.href} className="group flex h-full flex-col overflow-hidden rounded-card border border-line bg-white shadow-card transition-shadow hover:shadow-lift">
               <div className="border-b border-line bg-cloud p-3">
-                <Diagram name={t.visual.name} props={t.visual.props} alt={t.visual.alt} />
+                {t.visual ? <Diagram name={t.visual.name} props={t.visual.props} alt={t.visual.alt} /> : t.preview}
               </div>
               <div className="flex flex-1 flex-col p-5">
                 <h2 className="text-xl font-semibold text-navy">{t.title}</h2>

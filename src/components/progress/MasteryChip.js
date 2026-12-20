@@ -7,7 +7,7 @@ const STYLES = {
   mastered: "bg-success text-white ring-success",
 };
 
-/** Mastery level as text plus a filled-segment meter, so it never relies on colour alone. */
+/** Mastery level as text plus a filled-segment meter, so it never relies on color alone. */
 export function MasteryChip({ level, refreshDue = false }) {
   const order = MASTERY_LEVELS[level].order;
   return (

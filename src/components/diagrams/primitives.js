@@ -113,7 +113,8 @@ export function Callout({ at, label, anchor = "middle", size = 14, color = C.nav
   );
 }
 
-const LETTERS = "ABCDEFGHIJ";
+// Markers are numbered, not lettered, so a label can never hint at a part name (a marker "C" on Class C).
+const NUMBERS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
 
 function moveFocus(e, delta) {
   const group = e.currentTarget.parentNode;
@@ -123,14 +124,14 @@ function moveFocus(e, delta) {
 }
 
 /**
- * Lettered markers for "identify" questions. `targets` = [{ id, point:[x,y], marker:[x,y] }] in
+ * Numbered markers for "identify" questions. `targets` = [{ id, point:[x,y], marker:[x,y] }] in
  * registry order. Markers never reveal part names; a leader line joins each marker to its part.
  */
 export function HotspotLayer({ targets, hotspot, r = 14, hit = 26 }) {
   const { selected, onSelect, reveal, disabled } = hotspot;
   const locked = Boolean(reveal) || disabled;
   return (
-    <g role="radiogroup" aria-label="Lettered markers">
+    <g role="radiogroup" aria-label="Numbered markers">
       {targets.map((t, i) => {
         const [mx, my] = t.marker ?? t.point;
         const [px, py] = t.point;
@@ -162,7 +163,7 @@ export function HotspotLayer({ targets, hotspot, r = 14, hit = 26 }) {
             data-target={t.id}
             role="radio"
             aria-checked={isSelected}
-            aria-label={`Marker ${LETTERS[i]}${reveal && t.id === reveal.correct ? ", correct answer" : ""}${reveal && t.id === reveal.chosen && t.id !== reveal.correct ? ", your answer" : ""}`}
+            aria-label={`Marker ${NUMBERS[i]}${reveal && t.id === reveal.correct ? ", correct answer" : ""}${reveal && t.id === reveal.chosen && t.id !== reveal.correct ? ", your answer" : ""}`}
             aria-disabled={locked || undefined}
             tabIndex={locked ? -1 : 0}
             className={`group outline-none ${locked ? "" : "cursor-pointer"}`}
@@ -198,7 +199,7 @@ export function HotspotLayer({ targets, hotspot, r = 14, hit = 26 }) {
               <path d={`M${r2(mx - r * 0.35)} ${r2(my - r * 0.35)} L${r2(mx + r * 0.35)} ${r2(my + r * 0.35)} M${r2(mx + r * 0.35)} ${r2(my - r * 0.35)} L${r2(mx - r * 0.35)} ${r2(my + r * 0.35)}`} stroke={text} strokeWidth={2.6} strokeLinecap="round" />
             ) : (
               <text x={r2(mx)} y={r2(my + r * 0.36)} textAnchor="middle" fontSize={r * 1.05} fontWeight={700} fill={text} className="font-mono">
-                {LETTERS[i]}
+                {NUMBERS[i]}
               </text>
             )}
           </g>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Flame, Info, Target, Zap } from "lucide-react";
+import { Tally } from "@/components/brand/Tally";
 import { AchievementBadge } from "@/components/progress/AchievementBadge";
 import { MasteryChip } from "@/components/progress/MasteryChip";
 import { useProgress } from "@/components/providers/ProgressProvider";
@@ -11,6 +12,7 @@ import { FUNDAMENTALS_MASTERY_THRESHOLD } from "@/lib/progress/achievements";
 import { weekdayLabel } from "@/lib/progress/dates";
 import { MASTERY } from "@/lib/progress/mastery";
 import { sessionHref } from "@/lib/practice-modes";
+import { TALLY_STAGES } from "@/lib/tally/stage";
 
 export function ProgressOverview() {
   const { progress, catalog } = useProgress();
@@ -31,6 +33,8 @@ export function ProgressOverview() {
         <Tile icon={Target} label="First-try accuracy" value={accuracy == null ? "None yet" : `${accuracy}%`} hint={`${progress.answered} questions answered`} />
         <Tile icon={Zap} label="Mistakes cleared" value={progress.reviewCleared} hint={`${progress.reviewQueue.length} still on your review list`} />
       </dl>
+
+      <TallyHangar tally={progress.tally} />
 
       <section aria-labelledby="ach-title" className="mt-10">
         <h2 id="ach-title" className="text-xl font-semibold text-navy">
@@ -148,5 +152,42 @@ function Tile({ icon: Icon, label, value, hint }) {
       <dd className="mt-1.5 font-mono text-2xl font-bold text-navy tabular">{value}</dd>
       <dd className="text-xs text-ink-muted">{hint}</dd>
     </div>
+  );
+}
+
+const shortDate = (iso) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+
+/** All eight of Tally's stages: earned ones in color, locked ones as silhouettes. */
+function TallyHangar({ tally }) {
+  return (
+    <section aria-labelledby="hangar-title" className="mt-10">
+      <h2 id="hangar-title" className="text-xl font-semibold text-navy">
+        Tally&apos;s hangar
+      </h2>
+      <p className="mt-1 text-sm text-ink-soft">Tally grows as you learn. Stages unlock in order, and once earned they stay earned.</p>
+      <ol className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {TALLY_STAGES.map((s, i) => {
+          const earned = i <= tally.stage;
+          const current = i === tally.stage;
+          const at = tally.reached.find((r) => r.stage === i)?.at;
+          return (
+            <li
+              key={s.id}
+              aria-current={current ? "step" : undefined}
+              className={`flex flex-col rounded-card border p-4 ${current ? "border-sky bg-white shadow-card ring-2 ring-inset ring-sky/40" : earned ? "border-line bg-white" : "border-line bg-white/60"}`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-xs font-bold text-ink-muted">Stage {i + 1}</span>
+                {current && <span className="rounded-full bg-sky-soft px-2 py-0.5 text-xs font-semibold text-sky-ink">Now</span>}
+              </div>
+              <Tally stage={i} silhouette={!earned} title={earned ? `Tally as ${s.name}` : `${s.name}, locked`} className={`my-2 h-auto w-full ${earned ? "" : "text-line"}`} />
+              <p className={`font-display text-lg font-semibold ${earned ? "text-navy" : "text-ink-soft"}`}>{s.name}</p>
+              <p className="text-sm text-ink-soft">{tally.goals?.[i] ?? s.goal}</p>
+              <p className="mt-auto pt-1 text-xs font-semibold text-ink-muted">{earned ? (at ? `Reached ${shortDate(at)}` : "Where you started") : "Locked"}</p>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
   );
 }

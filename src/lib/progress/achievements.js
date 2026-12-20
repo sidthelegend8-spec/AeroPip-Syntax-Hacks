@@ -9,6 +9,7 @@ export const ACHIEVEMENTS = [
     title: "Navigation Ready",
     description: "Complete your first Navigation and Flight Planning lesson.",
     icon: "compass",
+    subjectId: "navigation",
   },
   { id: "consistent-pilot", title: "Consistent Pilot", description: "Learn on 3 days in a row.", icon: "flame" },
   { id: "week-on-course", title: "Week on Course", description: "Learn on 7 days in a row.", icon: "calendar-check" },
@@ -31,6 +32,28 @@ export const ACHIEVEMENTS = [
     title: "Cross-Country Ready",
     description: "Complete every Navigation and Flight Planning lesson.",
     icon: "map",
+    subjectId: "navigation",
+  },
+  {
+    id: "cleared-to-enter",
+    title: "Cleared to Enter",
+    description: "Complete every Airspace and Airports lesson.",
+    icon: "layers",
+    subjectId: "airspace",
+  },
+  {
+    id: "weather-wise",
+    title: "Weather Wise",
+    description: "Complete every Aviation Weather lesson.",
+    icon: "cloud-sun",
+    subjectId: "weather",
+  },
+  {
+    id: "within-limits",
+    title: "Within Limits",
+    description: "Complete every Performance and Weight and Balance lesson.",
+    icon: "scale",
+    subjectId: "performance",
   },
 ];
 
@@ -48,6 +71,9 @@ export function evaluateAchievements(events, catalog) {
 
   const fundamentals = catalog.subjects.find((s) => s.id === "flight-fundamentals");
   const navigation = catalog.subjects.find((s) => s.id === "navigation");
+  const airspace = catalog.subjects.find((s) => s.id === "airspace");
+  const weather = catalog.subjects.find((s) => s.id === "weather");
+  const performance = catalog.subjects.find((s) => s.id === "performance");
   const completed = new Set();
   const activeDays = [];
   const xpByDay = {};
@@ -84,6 +110,9 @@ export function evaluateAchievements(events, catalog) {
       if (e.subjectId === "navigation") unlock("navigation-ready", e.at);
       if (e.total > 0 && e.correctFirstTry === e.total) unlock("perfect-approach", e.at);
       if (allDone(navigation)) unlock("cross-country-ready", e.at);
+      if (allDone(airspace)) unlock("cleared-to-enter", e.at);
+      if (allDone(weather)) unlock("weather-wise", e.at);
+      if (allDone(performance)) unlock("within-limits", e.at);
       checkFundamentals(e.at);
     }
 
@@ -105,5 +134,7 @@ export function evaluateAchievements(events, catalog) {
     }
   }
 
-  return ACHIEVEMENTS.map((a) => ({ ...a, unlockedAt: unlockedAt[a.id] ?? null }));
+  // A course badge (one with a subjectId) only shows once its course is in the catalog.
+  const offered = (a) => !a.subjectId || catalog.subjects.some((s) => s.id === a.subjectId);
+  return ACHIEVEMENTS.filter(offered).map((a) => ({ ...a, unlockedAt: unlockedAt[a.id] ?? null }));
 }

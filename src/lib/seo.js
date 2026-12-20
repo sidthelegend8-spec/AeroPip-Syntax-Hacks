@@ -8,7 +8,7 @@ export const SITE = {
   name: "Contrail",
   url: (process.env.NEXT_PUBLIC_SITE_URL || fallbackUrl).replace(/\/$/, ""),
   description:
-    "Contrail is a free, interactive ground school for beginners. Short aviation lessons, instant feedback and practice questions for Flight Fundamentals and Navigation.",
+    "Contrail is a free, interactive ground school for beginners. Short aviation lessons, instant feedback and practice questions for Flight Fundamentals, Navigation, Airspace and Airports, Aviation Weather, and Performance and Weight and Balance.",
 };
 
 // Page-level `openGraph` replaces the parent object rather than merging, so every page spreads this base.

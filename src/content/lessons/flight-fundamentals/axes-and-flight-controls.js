@@ -327,7 +327,7 @@ const lesson = {
       visual: {
         name: "aircraft-top",
         props: {},
-        alt: "Top view of the trainer with lettered markers on its wing and tail surfaces.",
+        alt: "Top view of the trainer with numbered markers on its wing and tail surfaces.",
       },
       answer: "ailerons",
       explanation:
@@ -342,7 +342,7 @@ const lesson = {
       visual: {
         name: "aircraft-side",
         props: {},
-        alt: "Side view of the trainer with lettered markers on its major parts and tail surfaces.",
+        alt: "Side view of the trainer with numbered markers on its major parts and tail surfaces.",
       },
       answer: "elevator",
       explanation:
@@ -367,7 +367,7 @@ const lesson = {
       visual: {
         name: "aircraft-top",
         props: {},
-        alt: "Top view of the trainer with lettered markers on its wing and tail surfaces.",
+        alt: "Top view of the trainer with numbered markers on its wing and tail surfaces.",
       },
       answer: "trim-tab",
       explanation:

@@ -87,4 +87,18 @@ describe("deriveProgress", () => {
     expect(b.streak).toEqual(a.streak);
     expect(b.reviewQueue).toEqual(a.reviewQueue);
   });
+
+  it("includes Tally's stage", () => {
+    const p = deriveProgress({ events: learnerLog(), profile, today: "2026-10-21", catalog });
+    expect(p.tally).toMatchObject({ stage: 1, id: "trainer", checksDue: 0 });
+    expect(p.tally.next).toMatchObject({ stage: 2, current: 2, target: 3 });
+  });
+
+  it("counts mastered concepts due a refresher as A-checks", () => {
+    const events = [10, 11, 12].map((h) =>
+      buildAnswerEvent({ questionId: `q${h}`, lessonId: "f1", subjectId: "flight-fundamentals", conceptIds: ["c1"], correct: true, context: "lesson", sessionId: "s1" }, day("01", h)),
+    );
+    expect(deriveProgress({ events, profile, today: "2026-10-10", catalog }).tally.checksDue).toBe(0);
+    expect(deriveProgress({ events, profile, today: "2026-10-30", catalog }).tally.checksDue).toBe(1);
+  });
 });

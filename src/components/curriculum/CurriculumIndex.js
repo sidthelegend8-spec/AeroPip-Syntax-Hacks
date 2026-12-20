@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { Check, Clock, Compass, Flag, Lock, Plane, Play, RotateCcw } from "lucide-react";
+import { Check, Clock, Flag, Lock, Play, RotateCcw } from "lucide-react";
+import { SubjectIcon } from "@/components/brand/SubjectIcon";
 import { useProgress } from "@/components/providers/ProgressProvider";
 import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/Progress";
 import { lessonStates, pickCurrentSubject } from "@/lib/progress/path";
 import { sessionHref } from "@/lib/practice-modes";
 
-/** Every lesson in both courses, with its status, so learners can jump straight to one. */
+/** Every lesson in every course, with its status, so learners can jump straight to one. */
 export function CurriculumIndex() {
   const { progress, catalog, drafts } = useProgress();
   const currentSubjectId = pickCurrentSubject(catalog.subjects, progress.completedLessonIds, progress.lastActiveSubjectId);
@@ -28,7 +29,7 @@ export function CurriculumIndex() {
               href={`#${s.id}`}
               className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 font-display text-sm font-semibold text-navy ring-1 ring-inset ring-line-strong hover:bg-mist"
             >
-              {s.icon === "compass" ? <Compass aria-hidden="true" className="h-4 w-4 text-sky-ink" /> : <Plane aria-hidden="true" className="h-4 w-4 text-sky-ink" />}
+              <SubjectIcon icon={s.icon} className="h-4 w-4 text-sky-ink" />
               {s.title}
             </a>
           ))}

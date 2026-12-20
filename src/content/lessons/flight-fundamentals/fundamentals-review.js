@@ -43,7 +43,7 @@ const lesson = {
         visual: {
           name: "airfoil",
           props: { angleOfAttack: 6 },
-          alt: "Airfoil cross-section at a small angle of attack with lettered markers on its parts.",
+          alt: "Airfoil cross-section at a small angle of attack with numbered markers on its parts.",
         },
         answer: "chord-line",
         explanation:

@@ -49,6 +49,27 @@ describe("diagram library", () => {
       ["chart-excerpt", { showLegend: true, highlight: "vor" }],
       ["wind-triangle", { course: 85, tas: 105, windFrom: 360, windSpeed: 20 }],
       ["route-map", { from: "ALD", to: "EGL", selectable: true, onAirfieldSelect: () => {} }],
+      ["airspace-chart", { showLegend: true, showLabels: false, highlight: "class-e-700" }],
+      ["runway-markings", { showLabels: true, runwayNumber: "9L", highlight: "hold-short" }],
+      ["runway-markings", { runwayNumber: "" }],
+      ["airport-signs", { showLabels: true, highlight: "destination" }],
+      ["traffic-pattern", { direction: "right", highlight: "entry-45" }],
+      ["traffic-pattern", { direction: "left", showLabels: false, highlight: "base" }],
+      ["surface-analysis", { highlight: "cold-front" }],
+      ["surface-analysis", { showLabels: false, showWind: false, highlight: "isobars" }],
+      ["front-cross-section", { type: "warm", highlight: "precipitation" }],
+      ["front-cross-section", { type: "cold", showLabels: false, highlight: "cold-air" }],
+      ["front-cross-section", { type: "nonsense", highlight: "clouds" }],
+      ["cloud-types", { showLabels: false, showHeights: false, highlight: "cumulonimbus" }],
+      ["cloud-types", { highlight: "cirrus" }],
+      ["cg-envelope", { points: [{ label: "Takeoff", cgIn: 41.2, weightLb: 2330 }, { label: "Landing", cgIn: 40.6, weightLb: 2150 }] }],
+      ["cg-envelope", { points: [{ label: "Heavy", cgIn: 47.5, weightLb: 2600 }, { cgIn: NaN, weightLb: 2000 }], showLabels: false, highlight: "envelope" }],
+      ["wind-components", { runwayHeadingDeg: 360, windDirDeg: 30, windKt: 20, highlight: "crosswind" }],
+      ["wind-components", { runwayHeadingDeg: 90, windDirDeg: 270, windKt: 8, showLabels: false }],
+      ["wind-components", { runwayHeadingDeg: 180, windDirDeg: 180, windKt: 0 }],
+      ["wind-components", { runwayHeadingDeg: 360, windDirDeg: 270, windKt: 15, highlight: "runway" }],
+      ["takeoff-table", { highlightCell: { pressureAltitudeFt: 4000, tempC: 20 }, highlight: "over-50-ft" }],
+      ["takeoff-table", { showNotes: false, showLabels: false, highlightCell: { pressureAltitudeFt: 999, tempC: 5 } }],
     ];
     for (const [name, props] of variants) {
       const html = renderToStaticMarkup(<Diagram name={name} props={props} alt="variant" />);
@@ -64,5 +85,28 @@ describe("diagram library", () => {
 
   it("returns nothing for an unknown diagram", () => {
     expect(renderToStaticMarkup(<Diagram name="nope" alt="x" />)).toBe("");
+  });
+});
+
+describe("performance drawings", () => {
+  const html = (name, props) => renderToStaticMarkup(<Diagram name={name} props={props} alt="x" />);
+
+  it("marks a loading point outside the envelope", () => {
+    expect(html("cg-envelope", { points: [{ label: "Heavy", cgIn: 41, weightLb: 2600 }] })).toContain("Heavy (outside limits)");
+    expect(html("cg-envelope", { points: [{ label: "Fine", cgIn: 41, weightLb: 2300 }] })).not.toContain("outside limits");
+  });
+
+  it("states the wind components in words", () => {
+    const out = html("wind-components", { runwayHeadingDeg: 360, windDirDeg: 30, windKt: 20 });
+    expect(out).toContain("Headwind 17 kt, crosswind 10 kt from the right");
+    const tail = html("wind-components", { runwayHeadingDeg: 90, windDirDeg: 270, windKt: 8 });
+    expect(tail).toContain("Tailwind 8 kt, no crosswind");
+  });
+
+  it("prints every takeoff table number and the example notice", () => {
+    const out = html("takeoff-table", {});
+    expect(out).toContain("2,405");
+    expect(out).toContain("1,335");
+    expect(out).toContain("Never use these numbers for a real flight");
   });
 });

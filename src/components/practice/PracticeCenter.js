@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, BookOpen, Compass, Crosshair, Info, Plane, RotateCcw, Shuffle, Timer } from "lucide-react";
+import { ArrowRight, BookOpen, Crosshair, Info, RotateCcw, Shuffle, Timer } from "lucide-react";
+import { subjectIconFor } from "@/components/brand/SubjectIcon";
 import { MasteryChip } from "@/components/progress/MasteryChip";
 import { useProgress } from "@/components/providers/ProgressProvider";
 import { Button } from "@/components/ui/Button";
@@ -76,7 +77,7 @@ export function PracticeCenter() {
             {catalog.subjects.map((s) => (
               <ModeRow
                 key={s.id}
-                icon={s.icon === "compass" ? Compass : Plane}
+                icon={subjectIconFor(s.icon)}
                 title={s.title}
                 description={`${PRACTICE_MODE_INFO.subject.description.replace("one subject's", "this subject's")}`}
                 href={sessionHref("subject", { subject: s.id })}

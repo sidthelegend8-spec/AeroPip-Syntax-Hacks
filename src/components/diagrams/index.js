@@ -10,6 +10,10 @@ import {
   VerticalSpeedIndicator,
 } from "./instruments";
 import { ChartExcerpt, CompassRose, GlobeGrid, RouteMap, WindTriangle } from "./navigation";
+import { AirspaceProfile } from "./airspace-profile";
+import { AirportSigns, AirspaceChart, RunwayMarkings, TrafficPattern } from "./airport";
+import { CloudTypes, FrontCrossSection, SurfaceAnalysis } from "./weather";
+import { CgEnvelope, TakeoffTable, WindComponents } from "./performance";
 
 // Maps registry names (src/content/visuals.js) to components.
 export const DIAGRAMS = {
@@ -32,6 +36,17 @@ export const DIAGRAMS = {
   "chart-excerpt": ChartExcerpt,
   "wind-triangle": WindTriangle,
   "route-map": RouteMap,
+  "airspace-profile": AirspaceProfile,
+  "airspace-chart": AirspaceChart,
+  "runway-markings": RunwayMarkings,
+  "airport-signs": AirportSigns,
+  "traffic-pattern": TrafficPattern,
+  "surface-analysis": SurfaceAnalysis,
+  "front-cross-section": FrontCrossSection,
+  "cloud-types": CloudTypes,
+  "cg-envelope": CgEnvelope,
+  "wind-components": WindComponents,
+  "takeoff-table": TakeoffTable,
 };
 
 export function Diagram({ name, props = {}, alt, hotspot, className }) {

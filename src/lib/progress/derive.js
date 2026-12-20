@@ -1,3 +1,4 @@
+import { tallyProgress } from "../tally/stage";
 import { evaluateAchievements } from "./achievements";
 import { addDays } from "./dates";
 import { MASTERY_LEVELS, conceptStats, subjectMastery } from "./mastery";
@@ -88,6 +89,8 @@ export function deriveProgress({ events, profile, today, catalog }) {
     reviewQueue: queue,
     reviewCleared: clears.length,
     achievements: evaluateAchievements(log, catalog),
+    // Tally, the mascot. An "A-check" is a mastered concept that is due a refresher.
+    tally: { ...tallyProgress(log, catalog), checksDue: Object.values(concepts).filter((c) => c.refreshDue).length },
     xpHistory,
     practiceHistory: log.filter((e) => e.type === "practice.completed").reverse(),
     answered: firstTryAnswers.length,

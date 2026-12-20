@@ -1,4 +1,4 @@
-import { Award, CalendarCheck, Compass, Flame, Gauge, Lock, Map as MapIcon, Plane, PlaneTakeoff, RotateCcw, Target } from "lucide-react";
+import { Award, CalendarCheck, CloudSun, Compass, Flame, Gauge, Layers, Lock, Map as MapIcon, Plane, PlaneTakeoff, RotateCcw, Scale, Target } from "lucide-react";
 
 const ICONS = {
   "plane-takeoff": PlaneTakeoff,
@@ -11,6 +11,9 @@ const ICONS = {
   "rotate-ccw": RotateCcw,
   award: Award,
   map: MapIcon,
+  layers: Layers,
+  "cloud-sun": CloudSun,
+  scale: Scale,
 };
 
 /** Hexagonal, instrument-styled badge. Locked badges are outlined with a lock. */

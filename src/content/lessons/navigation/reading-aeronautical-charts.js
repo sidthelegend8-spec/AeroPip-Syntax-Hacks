@@ -56,13 +56,13 @@ const lesson = {
       visual: {
         name: "chart-excerpt",
         props: { showLegend: true },
-        alt: "Stylised, fictional sectional chart excerpt with two airports, a VOR, an obstacle and a maximum elevation figure, plus a legend.",
+        alt: "Stylized, fictional sectional chart excerpt with two airports, a VOR, an obstacle and a maximum elevation figure, plus a legend.",
       },
       callouts: [
         {
           kind: "simplified",
           title: "About our chart pictures",
-          text: "The chart pictures in this app are stylised, fictional illustrations drawn in the app's own colors, not real chart colors. When this lesson mentions colors, it is describing real charts in words. On the illustration, identify features by their symbols and labels.",
+          text: "The chart pictures in this app are stylized, fictional illustrations drawn in the app's own colors, not real chart colors. When this lesson mentions colors, it is describing real charts in words. On the illustration, identify features by their symbols and labels.",
         },
         {
           kind: "safety",

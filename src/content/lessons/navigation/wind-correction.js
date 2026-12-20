@@ -166,7 +166,7 @@ const lesson = {
         visual: {
           name: "wind-triangle",
           props: { course: 356, tas: 105, windFrom: 270, windSpeed: 15 },
-          alt: "Wind triangle with lettered markers on the course line, the heading vector and the wind vector.",
+          alt: "Wind triangle with numbered markers on the course line, the heading vector and the wind vector.",
         },
         answer: "wind-vector",
         explanation:
@@ -333,7 +333,7 @@ const lesson = {
       visual: {
         name: "wind-triangle",
         props: { course: 180, tas: 105, windFrom: 270, windSpeed: 15 },
-        alt: "Wind triangle with lettered markers on the course line, the heading vector and the wind vector.",
+        alt: "Wind triangle with numbered markers on the course line, the heading vector and the wind vector.",
       },
       answer: "course-line",
       explanation:

@@ -5,6 +5,9 @@ const catalog = {
   subjects: [
     { id: "flight-fundamentals", lessonIds: ["f1", "f2"], conceptIds: ["c1", "c2"] },
     { id: "navigation", lessonIds: ["n1", "n2", "n3", "n4"], conceptIds: ["n-c1"] },
+    { id: "airspace", lessonIds: ["a1", "a2"], conceptIds: ["a-c1"] },
+    { id: "weather", lessonIds: ["w1", "w2"], conceptIds: ["w-c1"] },
+    { id: "performance", lessonIds: ["p1", "p2"], conceptIds: ["p-c1"] },
   ],
 };
 
@@ -125,6 +128,41 @@ describe("evaluateAchievements", () => {
     expect(unlocked(events)["cross-country-ready"]).toBeUndefined();
     const last = lesson("n4", "navigation", "2026-10-05");
     expect(unlocked([...events, last])["cross-country-ready"]).toBe(last.at);
+  });
+
+  it("unlocks Cleared to Enter when every Airspace and Airports lesson is complete", () => {
+    const first = lesson("a1", "airspace", "2026-10-01");
+    expect(unlocked([first])["cleared-to-enter"]).toBeUndefined();
+    const last = lesson("a2", "airspace", "2026-10-02");
+    expect(unlocked([first, last])["cleared-to-enter"]).toBe(last.at);
+  });
+
+  it("unlocks Weather Wise when every Aviation Weather lesson is complete", () => {
+    const first = lesson("w1", "weather", "2026-10-01");
+    expect(unlocked([first])["weather-wise"]).toBeUndefined();
+    const last = lesson("w2", "weather", "2026-10-02");
+    expect(unlocked([first, last])["weather-wise"]).toBe(last.at);
+  });
+
+  it("unlocks Within Limits when every Performance and Weight and Balance lesson is complete", () => {
+    const first = lesson("p1", "performance", "2026-10-01");
+    expect(unlocked([first])["within-limits"]).toBeUndefined();
+    const last = lesson("p2", "performance", "2026-10-02");
+    expect(unlocked([first, last])["within-limits"]).toBe(last.at);
+  });
+
+  it("leaves out a course's badge when that course is not in the catalog", () => {
+    const twoCourses = { subjects: catalog.subjects.filter((s) => !["airspace", "weather", "performance"].includes(s.id)) };
+    const everyLesson = [
+      ...["f1", "f2"].map((id) => lesson(id, "flight-fundamentals", "2026-10-01")),
+      ...["n1", "n2", "n3", "n4"].map((id) => lesson(id, "navigation", "2026-10-02")),
+    ];
+    const ids = evaluateAchievements(everyLesson, twoCourses).map((a) => a.id);
+    expect(ids).not.toContain("cleared-to-enter");
+    expect(ids).not.toContain("weather-wise");
+    expect(ids).not.toContain("within-limits");
+    expect(ids).toContain("cross-country-ready");
+    expect(ids).toContain("first-flight");
   });
 
   it("ignores retry answers for mastery", () => {

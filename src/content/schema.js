@@ -95,7 +95,7 @@ export const stepSchema = z.discriminatedUnion("type", [
     type: z.literal("interactive"),
     id: slug,
     title: text,
-    widget: z.enum(["four-forces", "route-planner"]),
+    widget: z.enum(["four-forces", "route-planner", "airspace-explorer", "metar-decoder", "load-and-balance-lab"]),
     body: z.array(text).min(1).max(3),
   }),
 ]);
@@ -129,6 +129,6 @@ export const subjectSchema = z.object({
   tagline: text,
   description: text,
   outcomes: z.array(text).min(3),
-  icon: z.enum(["plane", "compass"]),
+  icon: z.enum(["plane", "compass", "layers", "cloud-sun", "scale"]),
   lessons: z.array(lessonSchema).min(1),
 });

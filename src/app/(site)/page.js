@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, BookOpenCheck, CircleCheck, Compass, Gauge, ListChecks, Plane, RotateCcw, Timer } from "lucide-react";
+import { ArrowRight, BookOpenCheck, CircleCheck, Gauge, ListChecks, Plane, RotateCcw, Timer } from "lucide-react";
+import { subjectIconFor } from "@/components/brand/SubjectIcon";
 import { Diagram } from "@/components/diagrams";
 import { HeroVisual } from "@/components/marketing/HeroVisual";
 import { LessonPreview } from "@/components/marketing/LessonPreview";
@@ -22,6 +23,27 @@ const STEPS = [
   { icon: RotateCcw, title: "Fix what you missed", text: "Missed questions return in review until you get them right in a later session." },
   { icon: Timer, title: "Practice like a test", text: "Timed, mixed practice sets show which topics are solid and which need work." },
 ];
+
+// One preview drawing per course on the landing page. A course without one shows text only.
+const COURSE_PREVIEWS = {
+  "flight-fundamentals": { name: "four-forces", props: { state: "level" }, alt: "Airplane with lift, weight, thrust and drag arrows." },
+  navigation: { name: "route-map", props: { from: "FHV", to: "EGL" }, alt: "Map of the fictional training area with a planned route." },
+  airspace: { name: "airspace-profile", props: {}, alt: "Side view of the airspace classes, from Class G near the ground up to Class A." },
+  weather: { name: "cloud-types", props: {}, alt: "The cloud families drawn at their usual heights, from low stratus to high cirrus and a towering cumulonimbus." },
+  performance: {
+    name: "cg-envelope",
+    props: { points: [{ label: "Loaded", cgIn: 41.2, weightLb: 2330 }] },
+    alt: "The example trainer's CG envelope with one loading point inside the allowed range.",
+  },
+};
+
+/** Course cards pair up in rows of wide and narrow, alternating sides; an odd last card spans the row. */
+function courseCardLayout(index, count) {
+  if (index === count - 1 && count % 2 === 1 && count > 1) return { span: "lg:col-span-12", wide: true };
+  const row = Math.floor(index / 2);
+  const firstInRow = index % 2 === 0;
+  return { span: (row % 2 === 0) === firstInRow ? "lg:col-span-7" : "lg:col-span-5", wide: false };
+}
 
 export default function HomePage() {
   const subjects = getSubjects();
@@ -101,46 +123,50 @@ export default function HomePage() {
       <section aria-labelledby="subjects-title" className="border-y border-line bg-white">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
           <div className="max-w-2xl">
-            <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-sky-ink">Two courses to start</p>
+            <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-sky-ink">Courses open now</p>
             <h2 id="subjects-title" className="mt-3 text-4xl font-semibold leading-tight text-navy">
-              From how a wing works to planning a flight.
+              From how a wing works to where you are allowed to fly.
             </h2>
             <p className="mt-4 text-lg leading-relaxed text-ink-soft">
-              Both courses are written for high school students and beginners, and organized with the FAA&apos;s private pilot knowledge areas in mind.
+              Every course is written for high school students and beginners, and organized with the FAA&apos;s private pilot knowledge areas in mind.
             </p>
           </div>
-          <div className="mt-12 grid gap-6 lg:grid-cols-[1.25fr_1fr]">
+          <div className="mt-12 grid gap-6 lg:grid-cols-12">
             {subjects.map((s, i) => {
-              const Icon = s.icon === "compass" ? Compass : Plane;
+              const Icon = subjectIconFor(s.icon);
+              const light = i % 2 === 0;
+              const layout = courseCardLayout(i, subjects.length);
+              const visual = COURSE_PREVIEWS[s.id];
               return (
-                <article key={s.id} className={`flex flex-col overflow-hidden rounded-[1.75rem] border border-line ${i === 0 ? "bg-cloud" : "bg-navy text-cloud"}`}>
-                  <div className={`p-4 sm:p-6 ${i === 0 ? "" : "bg-white/4"}`}>
-                    <div className="overflow-hidden rounded-card bg-white p-2 ring-1 ring-line">
-                      {i === 0 ? (
-                        <Diagram name="four-forces" props={{ state: "level" }} alt="Airplane with lift, weight, thrust and drag arrows." />
-                      ) : (
-                        <Diagram name="route-map" props={{ from: "FHV", to: "EGL" }} alt="Map of the fictional training area with a planned route." />
-                      )}
+                <article
+                  key={s.id}
+                  className={`flex flex-col overflow-hidden rounded-[1.75rem] border border-line ${layout.span} ${layout.wide ? "lg:grid lg:grid-cols-2" : ""} ${light ? "bg-cloud" : "bg-navy text-cloud"}`}
+                >
+                  {visual && (
+                    <div className={`p-4 sm:p-6 ${light ? "" : "bg-white/4"} ${layout.wide ? "lg:self-center" : ""}`}>
+                      <div className="overflow-hidden rounded-card bg-white p-2 ring-1 ring-line">
+                        <Diagram name={visual.name} props={visual.props} alt={visual.alt} />
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex flex-1 flex-col p-6 pt-2 sm:p-8 sm:pt-2">
+                  )}
+                  <div className={`flex flex-1 flex-col p-6 pt-2 sm:p-8 sm:pt-2 ${layout.wide ? "lg:pt-8" : ""}`}>
                     <div className="flex items-center gap-3">
-                      <span className={`grid h-11 w-11 place-items-center rounded-control ${i === 0 ? "bg-navy text-sky" : "bg-sky text-navy"}`}>
+                      <span className={`grid h-11 w-11 place-items-center rounded-control ${light ? "bg-navy text-sky" : "bg-sky text-navy"}`}>
                         <Icon aria-hidden="true" className="h-5 w-5" />
                       </span>
-                      <p className={`font-display text-sm font-semibold uppercase tracking-[0.14em] ${i === 0 ? "text-ink-muted" : "text-cloud/60"}`}>{s.lessons.length} lessons</p>
+                      <p className={`font-display text-sm font-semibold uppercase tracking-[0.14em] ${light ? "text-ink-muted" : "text-cloud/60"}`}>{s.lessons.length} lessons</p>
                     </div>
                     <h3 className="mt-4 text-2xl font-semibold">{s.title}</h3>
-                    <p className={`mt-2 leading-relaxed ${i === 0 ? "text-ink-soft" : "text-cloud/75"}`}>{s.description}</p>
+                    <p className={`mt-2 leading-relaxed ${light ? "text-ink-soft" : "text-cloud/75"}`}>{s.description}</p>
                     <ul className="mt-5 grid gap-2">
                       {s.outcomes.map((o) => (
-                        <li key={o} className={`flex gap-2.5 text-[0.95rem] ${i === 0 ? "text-navy" : "text-cloud/90"}`}>
-                          <CircleCheck aria-hidden="true" className={`mt-0.5 h-4 w-4 shrink-0 ${i === 0 ? "text-success" : "text-sky"}`} />
+                        <li key={o} className={`flex gap-2.5 text-[0.95rem] ${light ? "text-navy" : "text-cloud/90"}`}>
+                          <CircleCheck aria-hidden="true" className={`mt-0.5 h-4 w-4 shrink-0 ${light ? "text-success" : "text-sky"}`} />
                           {o}
                         </li>
                       ))}
                     </ul>
-                    <Link href={`/curriculum/${s.id}`} className={`mt-auto inline-flex items-center gap-1.5 pt-8 font-display font-semibold ${i === 0 ? "text-sky-ink" : "text-sky"} hover:underline`}>
+                    <Link href={`/curriculum/${s.id}`} className={`mt-auto inline-flex items-center gap-1.5 pt-8 font-display font-semibold ${light ? "text-sky-ink" : "text-sky"} hover:underline`}>
                       See all {s.shortTitle.toLowerCase()} lessons <ArrowRight aria-hidden="true" className="h-4 w-4" />
                     </Link>
                   </div>

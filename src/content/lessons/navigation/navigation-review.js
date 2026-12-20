@@ -121,7 +121,7 @@ const lesson = {
         visual: {
           name: "chart-excerpt",
           props: {},
-          alt: "Fictional sectional-chart excerpt with lettered markers on its symbols.",
+          alt: "Fictional sectional-chart excerpt with numbered markers on its symbols.",
         },
         answer: "obstacle",
         explanation:

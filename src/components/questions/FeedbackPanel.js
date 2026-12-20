@@ -10,7 +10,7 @@ const ENCOURAGEMENT = ["Nicely done.", "Correct.", "That's right.", "Spot on.", 
 
 /**
  * The bottom action bar. Before checking it holds the Check button; after checking it slides up
- * with the verdict (icon and words, never colour alone), the explanation and Continue.
+ * with the verdict (icon and words, never color alone), the explanation and Continue.
  */
 export function FeedbackPanel({ question, result, canCheck, onCheck, onContinue, continueLabel = "Continue", missNote }) {
   const reduce = useReducedMotion();

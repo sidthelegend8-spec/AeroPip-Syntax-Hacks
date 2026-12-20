@@ -6,7 +6,7 @@ import { targetsFor } from "@/content/visuals";
 export function IdentifyQuestion({ question, response, onChange, result }) {
   const locked = Boolean(result);
   const targets = targetsFor(question.visual.name);
-  const letter = (id) => String.fromCharCode(65 + targets.indexOf(id));
+  const number = (id) => String(targets.indexOf(id) + 1);
   return (
     <div className="grid gap-3">
       <div className="mx-auto w-full max-w-xl rounded-card bg-white p-3 ring-1 ring-line sm:p-5">
@@ -25,10 +25,10 @@ export function IdentifyQuestion({ question, response, onChange, result }) {
       <p className="text-center text-sm text-ink-soft" aria-live="polite">
         {response ? (
           <>
-            You selected <span className="font-semibold text-navy">marker {letter(response)}</span>.
+            You selected <span className="font-semibold text-navy">marker {number(response)}</span>.
           </>
         ) : (
-          "Tap a lettered marker, or use Tab and the arrow keys, then press Enter."
+          "Tap a numbered marker, or use Tab and the arrow keys, then press Enter."
         )}
       </p>
     </div>

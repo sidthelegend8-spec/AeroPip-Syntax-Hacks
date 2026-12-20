@@ -66,7 +66,7 @@ const lesson = {
         visual: {
           name: "aircraft-side",
           props: {},
-          alt: "Side view of a training airplane with lettered markers on its major parts.",
+          alt: "Side view of a training airplane with numbered markers on its major parts.",
         },
         answer: "fuselage",
         explanation:
@@ -259,7 +259,7 @@ const lesson = {
       visual: {
         name: "airfoil",
         props: { angleOfAttack: 4 },
-        alt: "Airfoil cross-section with lettered markers on its parts.",
+        alt: "Airfoil cross-section with numbered markers on its parts.",
       },
       answer: "leading-edge",
       explanation: "The leading edge is the rounded front of the airfoil, the first part to meet the airflow.",

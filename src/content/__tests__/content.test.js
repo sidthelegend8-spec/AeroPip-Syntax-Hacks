@@ -7,7 +7,7 @@ const lessons = Object.entries(modules)
   .filter(([path]) => !path.endsWith("/index.js"))
   .map(([path, mod]) => ({ path, lesson: mod.default }));
 
-const SUBJECT_IDS = ["flight-fundamentals", "navigation"];
+const SUBJECT_IDS = ["flight-fundamentals", "navigation", "airspace", "weather", "performance"];
 
 function questionsOf(lesson) {
   return [

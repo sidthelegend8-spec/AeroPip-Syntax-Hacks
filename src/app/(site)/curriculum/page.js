@@ -1,13 +1,14 @@
 import Link from "next/link";
-import { ArrowRight, Clock, Compass, Plane } from "lucide-react";
+import { ArrowRight, Clock } from "lucide-react";
+import { subjectIconFor } from "@/components/brand/SubjectIcon";
 import { Button } from "@/components/ui/Button";
 import { getSubjects } from "@/content";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Curriculum: Flight Fundamentals and Navigation",
+  title: "Curriculum: Free Aviation Ground School Courses",
   description:
-    "Browse Contrail's free aviation courses: Flight Fundamentals (how airplanes fly, controls and instruments) and Navigation and Flight Planning (charts, headings, wind, time and fuel).",
+    "Browse Contrail's free aviation courses: Flight Fundamentals (how airplanes fly, controls and instruments), Navigation and Flight Planning (charts, headings, wind, time and fuel), Airspace and Airports (airspace classes, weather minimums, runways, signs and the traffic pattern) Aviation Weather (how weather works, hazards, METARs, TAFs and go or no-go decisions) and Performance and Weight and Balance (loading, CG, density altitude, takeoff distance and wind components).",
   path: "/curriculum",
 });
 
@@ -18,16 +19,18 @@ export default function CurriculumPage() {
       <section className="bg-navy bg-graticule text-cloud">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
           <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-sky">Curriculum</p>
-          <h1 className="mt-3 max-w-3xl text-4xl font-semibold leading-tight sm:text-5xl">Two courses, {subjects.reduce((n, s) => n + s.lessons.length, 0)} lessons, one route.</h1>
+          <h1 className="mt-3 max-w-3xl text-4xl font-semibold leading-tight sm:text-5xl">
+            {subjects.length} courses, {subjects.reduce((n, s) => n + s.lessons.length, 0)} lessons, one route.
+          </h1>
           <p className="mt-4 max-w-2xl text-lg text-cloud/75">
-            Start with how airplanes fly, then learn how pilots find their way. Each lesson has a clear objective, worked examples and questions, with references to FAA
+            Start with how airplanes fly, then learn how pilots find their way, where they can fly, how to read the weather and how to load the airplane and check its performance. Each lesson has a clear objective, worked examples and questions, with references to FAA
             handbooks for further reading.
           </p>
         </div>
       </section>
       <div className="mx-auto grid max-w-6xl gap-12 px-4 py-14 sm:px-6 lg:py-20">
         {subjects.map((s) => {
-          const Icon = s.icon === "compass" ? Compass : Plane;
+          const Icon = subjectIconFor(s.icon);
           return (
             <section key={s.id} aria-labelledby={`c-${s.id}`}>
               <div className="flex flex-wrap items-end justify-between gap-4">

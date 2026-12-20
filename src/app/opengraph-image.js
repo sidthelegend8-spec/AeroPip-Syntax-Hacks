@@ -29,7 +29,7 @@ export default function OpengraphImage() {
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <div style={{ fontSize: 76, fontWeight: 700, lineHeight: 1.05, maxWidth: 950 }}>Learn to think like a pilot, one short lesson at a time.</div>
-          <div style={{ fontSize: 32, color: "#46b8ff" }}>Free interactive ground school: Flight Fundamentals and Navigation</div>
+          <div style={{ fontSize: 32, color: "#46b8ff" }}>Free interactive ground school: flight, navigation, airspace and more</div>
         </div>
         <div style={{ display: "flex", height: 8, width: 520, borderRadius: 8, background: "#46b8ff" }} />
       </div>

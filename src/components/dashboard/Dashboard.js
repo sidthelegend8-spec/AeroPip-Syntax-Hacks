@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BellRing, ChevronRight, Compass, Crosshair, Flame, Gauge, Map as MapIcon, Plane, RotateCcw, Trophy, Wind, X, Zap } from "lucide-react";
+import { ArrowRight, BellRing, ChevronRight, Crosshair, Flame, Gauge, Map as MapIcon, Plane, RotateCcw, Trophy, Wind, X, Zap } from "lucide-react";
+import { subjectIconFor } from "@/components/brand/SubjectIcon";
 import { AchievementBadge } from "@/components/progress/AchievementBadge";
 import { useProgress } from "@/components/providers/ProgressProvider";
 import { Button } from "@/components/ui/Button";
@@ -15,6 +16,7 @@ import { PERSISTENCE_COPY } from "@/lib/progress/stores";
 import { DailyGoalCard } from "./DailyGoalCard";
 import { LearningPath } from "./LearningPath";
 import { OnboardingCard } from "./OnboardingCard";
+import { TallyCard } from "./TallyCard";
 
 const DISMISS_KEY = "contrail.reminder.dismissed";
 
@@ -110,7 +112,7 @@ export function Dashboard() {
 
           {catalog.subjects.map((subject) => {
             const stats = progress.subjects[subject.id];
-            const Icon = subject.icon === "compass" ? Compass : Plane;
+            const Icon = subjectIconFor(subject.icon);
             return (
               <Card as="section" key={subject.id} aria-labelledby={`path-${subject.id}`} className="overflow-hidden">
                 <div className="flex flex-wrap items-center gap-4 border-b border-line bg-gradient-to-b from-mist to-white px-5 py-4 sm:px-6">
@@ -147,6 +149,7 @@ export function Dashboard() {
         </div>
 
         <aside className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-6" aria-label="Goals, review and achievements">
+          <TallyCard tally={progress.tally} />
           <DailyGoalCard progress={progress} />
 
           <Card className="p-5">

@@ -3,11 +3,13 @@
 import { useEffect, useState } from "react";
 import { animate, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Flame, Target, Timer, Zap } from "lucide-react";
+import { Tally, withArticle } from "@/components/brand/Tally";
 import { AchievementBadge } from "@/components/progress/AchievementBadge";
 import { MasteryChip } from "@/components/progress/MasteryChip";
 import { useProgress } from "@/components/providers/ProgressProvider";
 import { Button } from "@/components/ui/Button";
 import { ProgressRing } from "@/components/ui/Progress";
+import { TALLY_STAGES, evolutionInSession } from "@/lib/tally/stage";
 
 function useCountUp(target, enabled) {
   const [value, setValue] = useState(enabled ? 0 : target);
@@ -29,6 +31,7 @@ export function LessonComplete({ lesson, subject, nextLesson, summary }) {
   const goalMetNow = progressAfter.goalMet;
   const mastered = lesson.concepts.filter((c) => progressAfter.concepts[c.id]?.level === "mastered");
   const label = (id) => catalog.concepts[id]?.label ?? id;
+  const evolution = progressAfter.tally ? evolutionInSession(progressAfter.tally, event.sessionId) : null;
 
   let xpNote = null;
   if (!event.firstCompletion && event.xp > 0) xpNote = "Replay bonus. Replays earn XP once per lesson each day.";
@@ -51,6 +54,8 @@ export function LessonComplete({ lesson, subject, nextLesson, summary }) {
           </p>
           {xpNote && <p className="mx-auto mt-3 max-w-md text-sm text-cloud/70">{xpNote}</p>}
         </motion.div>
+
+        {evolution && <TallyEvolved evolution={evolution} next={progressAfter.tally.next} reduce={reduce} />}
 
         <dl className="mt-10 grid grid-cols-3 gap-3">
           <Stat icon={Target} label="First-try correct" value={`${correctFirstTry}/${total}`} />
@@ -196,5 +201,46 @@ function CompletionFlight({ reduce }) {
         <path d="M455 60 l3.5 3.5 l6.5 -7" fill="none" stroke="var(--color-navy)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
       </motion.g>
     </svg>
+  );
+}
+
+/** Tally's evolution: the old stage lifts away, an amber burst, and the new stage settles in. */
+function TallyEvolved({ evolution, next, reduce }) {
+  const { from, to } = evolution;
+  const name = TALLY_STAGES[to].name;
+  const spring = { type: "spring", stiffness: 260, damping: 16 };
+  return (
+    <section className="mt-8 rounded-card bg-amber/10 p-5 text-center ring-1 ring-inset ring-amber/30" aria-labelledby="tally-evolved">
+      <h2 id="tally-evolved" className="font-display text-sm font-semibold uppercase tracking-[0.16em] text-amber">
+        Tally evolved
+      </h2>
+      <div className="relative mx-auto mt-2 aspect-[2/1] w-full max-w-xs">
+        {!reduce && (
+          <>
+            <motion.div className="absolute inset-0" initial={{ opacity: 1, scale: 1 }} animate={{ opacity: 0, scale: 0.7, y: -10 }} transition={{ delay: 0.9, duration: 0.35, ease: [0.55, 0, 1, 0.45] }}>
+              <Tally stage={from} className="h-full w-full" />
+            </motion.div>
+            <motion.span
+              aria-hidden="true"
+              className="absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-amber"
+              initial={{ opacity: 0, scale: 0.2 }}
+              animate={{ opacity: [0, 1, 0], scale: [0.2, 1.6, 2.2] }}
+              transition={{ delay: 1.1, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            />
+          </>
+        )}
+        <motion.div className="absolute inset-0" initial={reduce ? false : { opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1 }} transition={reduce ? { duration: 0 } : { ...spring, delay: 1.2 }}>
+          <Tally stage={to} title={`Tally, now ${withArticle(name)}`} className="h-full w-full" />
+        </motion.div>
+      </div>
+      <p className="font-display text-xl font-semibold" aria-live="polite">
+        Tally is now {withArticle(name)}.
+      </p>
+      {next && (
+        <p className="mt-1 text-sm text-cloud/70">
+          Next, {withArticle(next.name)}. {next.goal}
+        </p>
+      )}
+    </section>
   );
 }

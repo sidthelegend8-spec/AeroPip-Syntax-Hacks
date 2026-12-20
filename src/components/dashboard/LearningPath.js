@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Check, Compass, Flag, Lock, Plane } from "lucide-react";
+import { Check, Flag, Lock } from "lucide-react";
+import { SubjectIcon } from "@/components/brand/SubjectIcon";
 import { lessonStates } from "@/lib/progress/path";
 
 const ROW = 100;
@@ -76,7 +77,7 @@ export function LearningPath({ subject, progress, isCurrentSubject, drafts }) {
               ) : lesson.isReview ? (
                 <Flag aria-hidden="true" className="h-6 w-6" />
               ) : state === "current" ? (
-                subject.icon === "compass" ? <Compass aria-hidden="true" className="h-7 w-7" /> : <Plane aria-hidden="true" className="h-7 w-7" />
+                <SubjectIcon icon={subject.icon} className="h-7 w-7" />
               ) : (
                 <span className="font-mono text-lg font-bold">{lesson.order}</span>
               )}

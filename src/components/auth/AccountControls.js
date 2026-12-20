@@ -7,7 +7,7 @@ import { LayoutDashboard, LogOut, Settings } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { useAuth } from "./useAuth";
 
-/** Google's "G" mark, in the colours Google's sign-in branding guidelines require. */
+/** Google's "G" mark, in the colors Google's sign-in branding guidelines require. */
 export function GoogleMark({ className = "h-5 w-5" }) {
   return (
     <svg viewBox="0 0 48 48" className={className} aria-hidden="true">

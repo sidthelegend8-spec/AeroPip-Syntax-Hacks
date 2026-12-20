@@ -176,7 +176,7 @@ export function GlobeGrid({ mark, emphasis = "both", alt, hotspot }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Stylised, fictional sectional-chart excerpt                         */
+/* Stylized, fictional sectional-chart excerpt                         */
 /* ------------------------------------------------------------------ */
 
 function AirportSymbol({ x, y, tone }) {
