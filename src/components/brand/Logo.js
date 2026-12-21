@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-/** Contrail mark: a swept aircraft trailing two vapour lines that curve like a flight path. */
+/** PilotPip mark: a swept aircraft trailing two vapour lines that curve like a flight path. */
 export function LogoMark({ className = "h-8 w-8", tone = "light" }) {
   const trail = tone === "light" ? "var(--color-cloud)" : "var(--color-navy)";
   return (
@@ -19,9 +19,9 @@ export function LogoMark({ className = "h-8 w-8", tone = "light" }) {
 export function Logo({ href = "/", tone = "light", className = "" }) {
   const text = tone === "light" ? "text-cloud" : "text-navy";
   return (
-    <Link href={href} className={`inline-flex items-center gap-2.5 rounded-lg ${className}`} aria-label="Contrail home">
+    <Link href={href} className={`inline-flex items-center gap-2.5 rounded-lg ${className}`} aria-label="PilotPip home">
       <LogoMark tone={tone} />
-      <span className={`font-display text-[1.35rem] font-bold uppercase tracking-[0.12em] ${text}`}>Contrail</span>
+      <span className={`font-display text-[1.35rem] font-bold tracking-[0.01em] ${text}`}>PilotPip</span>
     </Link>
   );
 }

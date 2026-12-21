@@ -204,7 +204,7 @@ function CompletionFlight({ reduce }) {
   );
 }
 
-/** Tally's evolution: the old stage lifts away, an amber burst, and the new stage settles in. */
+/** Pip's evolution: the old stage lifts away, an amber burst, and the new stage settles in. */
 function TallyEvolved({ evolution, next, reduce }) {
   const { from, to } = evolution;
   const name = TALLY_STAGES[to].name;
@@ -212,7 +212,7 @@ function TallyEvolved({ evolution, next, reduce }) {
   return (
     <section className="mt-8 rounded-card bg-amber/10 p-5 text-center ring-1 ring-inset ring-amber/30" aria-labelledby="tally-evolved">
       <h2 id="tally-evolved" className="font-display text-sm font-semibold uppercase tracking-[0.16em] text-amber">
-        Tally evolved
+        Pip evolved
       </h2>
       <div className="relative mx-auto mt-2 aspect-[2/1] w-full max-w-xs">
         {!reduce && (
@@ -230,11 +230,11 @@ function TallyEvolved({ evolution, next, reduce }) {
           </>
         )}
         <motion.div className="absolute inset-0" initial={reduce ? false : { opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1 }} transition={reduce ? { duration: 0 } : { ...spring, delay: 1.2 }}>
-          <Tally stage={to} title={`Tally, now ${withArticle(name)}`} className="h-full w-full" />
+          <Tally stage={to} title={`Pip, now ${withArticle(name)}`} className="h-full w-full" />
         </motion.div>
       </div>
       <p className="font-display text-xl font-semibold" aria-live="polite">
-        Tally is now {withArticle(name)}.
+        Pip is now {withArticle(name)}.
       </p>
       {next && (
         <p className="mt-1 text-sm text-cloud/70">

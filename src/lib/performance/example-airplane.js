@@ -5,7 +5,7 @@
 export const EXAMPLE_NOTICE = "Example airplane. Never use these numbers for a real flight; use your airplane's POH.";
 
 export const EXAMPLE_AIRPLANE = {
-  name: "Contrail example trainer",
+  name: "PilotPip example trainer",
   datum: "the front face of the firewall",
   emptyWeightLb: 1680,
   emptyArmIn: 38,

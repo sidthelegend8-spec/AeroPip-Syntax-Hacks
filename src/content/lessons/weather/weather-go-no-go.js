@@ -59,7 +59,7 @@ const lesson = {
       visual: {
         name: "route-map",
         props: { from: "ALD", to: "FHV" },
-        alt: "Map of the fictional Contrail training area with a route drawn north from Alder Field to Fairhaven.",
+        alt: "Map of the fictional PilotPip training area with a route drawn north from Alder Field to Fairhaven.",
       },
       callouts: [
         {

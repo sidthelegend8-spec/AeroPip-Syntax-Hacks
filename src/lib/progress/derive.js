@@ -89,7 +89,7 @@ export function deriveProgress({ events, profile, today, catalog }) {
     reviewQueue: queue,
     reviewCleared: clears.length,
     achievements: evaluateAchievements(log, catalog),
-    // Tally, the mascot. An "A-check" is a mastered concept that is due a refresher.
+    // Tally, the mascot (shown as Pip). An "A-check" is a mastered concept that is due a refresher.
     tally: { ...tallyProgress(log, catalog), checksDue: Object.values(concepts).filter((c) => c.refreshDue).length },
     xpHistory,
     practiceHistory: log.filter((e) => e.type === "practice.completed").reverse(),

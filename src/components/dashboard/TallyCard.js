@@ -5,23 +5,23 @@ import { Card } from "@/components/ui/Card";
 import { ProgressBar } from "@/components/ui/Progress";
 import { TALLY_STAGES } from "@/lib/tally/stage";
 
-/** Tally on the dashboard: today's stage, the next goal, and any A-checks due. */
+/** Pip on the dashboard: today's stage, the next goal, and any A-checks due. */
 export function TallyCard({ tally }) {
   const { stage, name, next, checksDue } = tally;
   return (
     <Card as="section" aria-labelledby="tally-title" className="overflow-hidden">
       <div className="bg-gradient-to-b from-sky-soft to-white px-5 pt-4">
         <div className="flex items-center justify-between">
-          <p className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-sky-ink">Tally</p>
+          <p className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-sky-ink">Pip</p>
           <p className="font-mono text-xs font-bold text-ink-muted">
             Stage {stage + 1} of {TALLY_STAGES.length}
           </p>
         </div>
-        <Tally stage={stage} title={`Tally, ${withArticle(name)}`} className="mx-auto h-auto w-full max-w-[16rem]" />
+        <Tally stage={stage} title={`Pip, ${withArticle(name)}`} className="mx-auto h-auto w-full max-w-[16rem]" />
       </div>
       <div className="px-5 pb-5">
         <h2 id="tally-title" className="text-lg font-semibold text-navy">
-          Tally is {withArticle(name)}
+          Pip is {withArticle(name)}
         </h2>
         {next ? (
           <>
@@ -36,7 +36,7 @@ export function TallyCard({ tally }) {
             </div>
           </>
         ) : (
-          <p className="mt-1 text-sm text-ink-soft">Tally has reached its final stage. Every stage stays earned.</p>
+          <p className="mt-1 text-sm text-ink-soft">Pip has reached its final stage. Every stage stays earned.</p>
         )}
         <ol className="mt-4 flex gap-1.5" aria-label={`Stage ${stage + 1} of ${TALLY_STAGES.length}`}>
           {TALLY_STAGES.map((s, i) => (

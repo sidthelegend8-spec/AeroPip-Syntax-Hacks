@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Contrail: learn aviation one short lesson at a time";
+export const alt = "PilotPip: learn aviation one short lesson at a time";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -25,7 +25,7 @@ export default function OpengraphImage() {
       >
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
           <div style={{ width: 56, height: 56, borderRadius: 16, background: "#ffb547" }} />
-          <div style={{ fontSize: 40, fontWeight: 700, letterSpacing: 6 }}>CONTRAIL</div>
+          <div style={{ fontSize: 44, fontWeight: 700, letterSpacing: 1 }}>PilotPip</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <div style={{ fontSize: 76, fontWeight: 700, lineHeight: 1.05, maxWidth: 950 }}>Learn to think like a pilot, one short lesson at a time.</div>

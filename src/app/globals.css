@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
-  Contrail design tokens.
+  PilotPip design tokens.
   Six brand colours only. Neutrals are Midnight Navy mixed with white, so no foreign hue enters.
 */
 @theme {

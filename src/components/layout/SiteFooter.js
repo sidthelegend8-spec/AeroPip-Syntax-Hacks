@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
 import { getSubjects } from "@/content";
+import { LABS } from "@/components/lab/labs";
+import { LEGAL } from "@/lib/legal";
 
 export function SiteFooter() {
   const subjects = getSubjects();
@@ -34,15 +36,17 @@ export function SiteFooter() {
           <h2 className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-sky">Labs</h2>
           <ul className="mt-3 grid gap-2 text-sm">
             <li>
-              <Link href="/lab/four-forces" className="text-cloud/80 hover:text-cloud hover:underline">
-                Four forces explorer
+              <Link href="/lab" className="text-cloud/80 hover:text-cloud hover:underline">
+                All labs
               </Link>
             </li>
-            <li>
-              <Link href="/lab/route-planner" className="text-cloud/80 hover:text-cloud hover:underline">
-                Route planner
-              </Link>
-            </li>
+            {LABS.map((lab) => (
+              <li key={lab.slug}>
+                <Link href={`/lab/${lab.slug}`} className="text-cloud/80 hover:text-cloud hover:underline">
+                  {lab.title}
+                </Link>
+              </li>
+            ))}
             <li>
               <Link href="/learn" className="text-cloud/80 hover:text-cloud hover:underline">
                 Start learning
@@ -60,20 +64,25 @@ export function SiteFooter() {
             </li>
             <li>
               <Link href="/privacy" className="text-cloud/80 hover:text-cloud hover:underline">
-                Privacy
+                Privacy Policy
               </Link>
             </li>
             <li>
               <Link href="/terms" className="text-cloud/80 hover:text-cloud hover:underline">
-                Terms of use
+                Terms of Use
               </Link>
+            </li>
+            <li>
+              <a href={`mailto:${LEGAL.email}`} className="text-cloud/80 [overflow-wrap:anywhere] hover:text-cloud hover:underline">
+                Contact: {LEGAL.email}
+              </a>
             </li>
           </ul>
         </nav>
       </div>
       <div className="border-t border-white/10">
         <p className="mx-auto max-w-6xl px-4 py-6 text-xs leading-relaxed text-cloud/60 sm:px-6">
-          Contrail is an independent educational project. It is not affiliated with, endorsed by or approved by the FAA. Practice questions are original and are not FAA
+          PilotPip is an independent educational project. It is not affiliated with, endorsed by or approved by the FAA. Practice questions are original and are not FAA
           knowledge test questions. Lessons and tools are for learning only: never use them for real flight planning or navigation, and learn to fly with a certificated flight
           instructor.
         </p>

@@ -102,7 +102,7 @@ const lesson = {
         {
           kind: "note",
           title: "Example data, not live weather",
-          text: "This map is a fictional example drawn for Contrail, not a real chart. For a real flight, get an official briefing from Flight Service (1-800-WX-BRIEF or 1800wxbrief.com) and check aviationweather.gov.",
+          text: "This map is a fictional example drawn for PilotPip, not a real chart. For a real flight, get an official briefing from Flight Service (1-800-WX-BRIEF or 1800wxbrief.com) and check aviationweather.gov.",
         },
         {
           kind: "simplified",

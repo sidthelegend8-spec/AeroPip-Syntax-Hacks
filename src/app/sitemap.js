@@ -3,7 +3,7 @@ import { SITE } from "@/lib/seo";
 
 // Public, indexable pages only. Personal pages (/learn, /practice, /progress, /settings) are excluded.
 export default function sitemap() {
-  const fixed = ["", "/curriculum", "/lab/four-forces", "/lab/route-planner", "/lab/airspace-explorer", "/lab/metar-decoder", "/lab/load-and-balance-lab", "/disclaimer", "/privacy", "/terms"];
+  const fixed = ["", "/curriculum", "/lab", "/lab/four-forces", "/lab/route-planner", "/lab/airspace-explorer", "/lab/metar-decoder", "/lab/load-and-balance-lab", "/disclaimer", "/privacy", "/terms"];
   const subjects = getSubjects();
   return [
     ...fixed.map((path) => ({ url: `${SITE.url}${path}`, changeFrequency: "monthly", priority: path === "" ? 1 : 0.6 })),

@@ -58,7 +58,7 @@ const lesson = {
         {
           kind: "example",
           title: "This course's example airplane",
-          text: `Contrail's example trainer is a made-up four-seat airplane with a maximum weight of 2,450 lb. You will load it, balance it and work out its takeoff distance in the lessons ahead. ${EXAMPLE_NOTICE}`,
+          text: `PilotPip's example trainer is a made-up four-seat airplane with a maximum weight of 2,450 lb. You will load it, balance it and work out its takeoff distance in the lessons ahead. ${EXAMPLE_NOTICE}`,
         },
         {
           kind: "note",

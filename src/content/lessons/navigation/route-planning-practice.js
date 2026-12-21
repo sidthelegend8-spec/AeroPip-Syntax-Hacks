@@ -50,7 +50,7 @@ const lesson = {
       visual: {
         name: "route-map",
         props: { from: "ALD", to: "EGL" },
-        alt: "Map of the fictional Contrail training area with a route drawn northeast from Alder Field to Eagle Lake.",
+        alt: "Map of the fictional PilotPip training area with a route drawn northeast from Alder Field to Eagle Lake.",
       },
       callouts: [
         {
@@ -167,7 +167,7 @@ const lesson = {
       visual: {
         name: "route-map",
         props: { from: "FHV", to: "DNM" },
-        alt: "Map of the fictional Contrail training area with a route drawn northeast from Fairhaven to Dunmore Regional.",
+        alt: "Map of the fictional PilotPip training area with a route drawn northeast from Fairhaven to Dunmore Regional.",
       },
       callouts: [
         {

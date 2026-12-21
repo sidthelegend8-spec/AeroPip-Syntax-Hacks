@@ -31,7 +31,7 @@ export function SettingsPanel() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `contrail-progress-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `pilotpip-progress-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -55,7 +55,7 @@ export function SettingsPanel() {
           <h2 id="profile-title" className="text-lg font-semibold text-navy">
             Profile
           </h2>
-          <p className="mt-1 text-sm text-ink-soft">How Contrail greets you on the dashboard.</p>
+          <p className="mt-1 text-sm text-ink-soft">How PilotPip greets you on the dashboard.</p>
           <form onSubmit={saveName} className="mt-4 grid gap-2">
             <label htmlFor="settings-name" className="font-display text-sm font-semibold text-navy">
               Display name
@@ -120,7 +120,7 @@ export function SettingsPanel() {
           <h2 id="reminders-title" className="text-lg font-semibold text-navy">
             Reminders
           </h2>
-          <p className="mt-1 text-sm text-ink-soft">Reminders appear on your dashboard while you use Contrail. We don&apos;t send emails or push notifications.</p>
+          <p className="mt-1 text-sm text-ink-soft">Reminders appear on your dashboard while you use PilotPip. We don&apos;t send emails or push notifications.</p>
           <div className="mt-2 divide-y divide-line">
             <Switch
               id="remind-goal"

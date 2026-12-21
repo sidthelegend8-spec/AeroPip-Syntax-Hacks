@@ -11,9 +11,10 @@ import { Button } from "@/components/ui/Button";
 const LINKS = [
   { href: "/curriculum", label: "Curriculum" },
   { href: "/#how-it-works", label: "How it works" },
-  { href: "/lab/four-forces", label: "Four forces lab" },
-  { href: "/lab/route-planner", label: "Route planner" },
+  { href: "/lab", label: "Labs" },
 ];
+
+const isCurrent = (pathname, href) => pathname === href || (href === "/lab" && pathname?.startsWith("/lab/"));
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
@@ -38,7 +39,7 @@ export function SiteHeader() {
             <Link
               key={l.href}
               href={l.href}
-              aria-current={pathname === l.href ? "page" : undefined}
+              aria-current={isCurrent(pathname, l.href) ? "page" : undefined}
               className="rounded-lg px-3 py-2 font-display text-[0.95rem] font-semibold tracking-wide text-cloud/80 transition-colors hover:bg-white/8 hover:text-cloud aria-[current=page]:text-sky"
             >
               {l.label}

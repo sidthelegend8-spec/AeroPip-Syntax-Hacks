@@ -28,7 +28,7 @@ const lesson = {
       callouts: [
         {
           kind: "note",
-          text: "All airfields, winds and numbers come from Contrail's fictional training area. They are practice data, not real navigation information.",
+          text: "All airfields, winds and numbers come from PilotPip's fictional training area. They are practice data, not real navigation information.",
         },
       ],
     },

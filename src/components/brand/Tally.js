@@ -16,7 +16,7 @@ function silhouetteStyle(style) {
 }
 
 /**
- * Tally, Contrail's mascot, at a given stage (0–7). Every stage shares a 240 x 120 box, so Tally
+ * Pip, PilotPip's mascot (called Tally in the code), at a given stage (0–7). Every stage shares a 240 x 120 box, so Tally
  * visibly grows from stage to stage. Pass `title` when the drawing carries meaning; otherwise it is
  * decorative and hidden from assistive technology.
  */

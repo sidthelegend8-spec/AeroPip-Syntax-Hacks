@@ -8,7 +8,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "Curriculum: Free Aviation Ground School Courses",
   description:
-    "Browse Contrail's free aviation courses: Flight Fundamentals (how airplanes fly, controls and instruments), Navigation and Flight Planning (charts, headings, wind, time and fuel), Airspace and Airports (airspace classes, weather minimums, runways, signs and the traffic pattern) Aviation Weather (how weather works, hazards, METARs, TAFs and go or no-go decisions) and Performance and Weight and Balance (loading, CG, density altitude, takeoff distance and wind components).",
+    "Browse PilotPip's free aviation courses: Flight Fundamentals (how airplanes fly, controls and instruments), Navigation and Flight Planning (charts, headings, wind, time and fuel), Airspace and Airports (airspace classes, weather minimums, runways, signs and the traffic pattern) Aviation Weather (how weather works, hazards, METARs, TAFs and go or no-go decisions) and Performance and Weight and Balance (loading, CG, density altitude, takeoff distance and wind components).",
   path: "/curriculum",
 });
 

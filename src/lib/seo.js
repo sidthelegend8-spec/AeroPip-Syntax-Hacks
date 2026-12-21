@@ -5,10 +5,10 @@ const fallbackUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
   : "http://localhost:3000";
 
 export const SITE = {
-  name: "Contrail",
+  name: "PilotPip",
   url: (process.env.NEXT_PUBLIC_SITE_URL || fallbackUrl).replace(/\/$/, ""),
   description:
-    "Contrail is a free, interactive ground school for beginners. Short aviation lessons, instant feedback and practice questions for Flight Fundamentals, Navigation, Airspace and Airports, Aviation Weather, and Performance and Weight and Balance.",
+    "PilotPip is a free, interactive ground school for beginners. Short aviation lessons, instant feedback and practice questions for Flight Fundamentals, Navigation, Airspace and Airports, Aviation Weather, and Performance and Weight and Balance.",
 };
 
 // Page-level `openGraph` replaces the parent object rather than merging, so every page spreads this base.
@@ -16,7 +16,7 @@ export const OG_BASE = {
   type: "website",
   siteName: SITE.name,
   locale: "en_US",
-  images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Contrail: learn aviation one short lesson at a time" }],
+  images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "PilotPip: learn aviation one short lesson at a time" }],
 };
 
 /** Build page metadata with a canonical URL and matching Open Graph and Twitter fields. */

@@ -3,7 +3,7 @@
 // This is example data for learning, not a real place or a navigation source.
 
 export const TRAINING_AREA = {
-  name: "Contrail Training Area",
+  name: "PilotPip Training Area",
   widthNm: 170,
   heightNm: 170,
   // Simplified: one constant magnetic variation for the whole area.

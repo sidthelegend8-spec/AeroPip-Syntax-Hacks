@@ -164,7 +164,7 @@ export const VISUALS = {
   },
   "surface-analysis": {
     description:
-      "Fictional surface weather map of the Contrail training area: a high-pressure center (H) and a low-pressure center (L) with curved isobars, a cold front and a warm front running from the low, and small wind arrows showing clockwise outflow around the high and counterclockwise inflow around the low. Cold front drawn in the site's sky blue with triangles, warm front in the alert red with half circles, both pointing the way the front moves. Labelled 'Example data, not live weather'.",
+      "Fictional surface weather map of the PilotPip training area: a high-pressure center (H) and a low-pressure center (L) with curved isobars, a cold front and a warm front running from the low, and small wind arrows showing clockwise outflow around the high and counterclockwise inflow around the low. Cold front drawn in the site's sky blue with triangles, warm front in the alert red with half circles, both pointing the way the front moves. Labelled 'Example data, not live weather'.",
     props: {
       highlight: "target id, or omitted.",
       showLabels: "boolean. Names for the fronts, isobars and pressure centers. Default true. Set false for identify questions.",
@@ -196,7 +196,7 @@ export const VISUALS = {
   },
   "cg-envelope": {
     description:
-      "Center of gravity envelope of Contrail's made-up example trainer (src/lib/performance/example-airplane.js): CG in inches aft of the datum across the bottom (about 34 to 47 in), weight in pounds up the side (1,500 to 2,500 lb). The allowed area is shaded: forward limit 35.0 in up to 1,950 lb then sloping to 40.0 in at 2,450 lb, aft limit 46.0 in, maximum weight 2,450 lb. Optional plotted loading points, joined by a line when there are two (for example takeoff and landing). Labelled 'Example airplane. Never use these numbers for a real flight; use your airplane's POH.'",
+      "Center of gravity envelope of PilotPip's made-up example trainer (src/lib/performance/example-airplane.js): CG in inches aft of the datum across the bottom (about 34 to 47 in), weight in pounds up the side (1,500 to 2,500 lb). The allowed area is shaded: forward limit 35.0 in up to 1,950 lb then sloping to 40.0 in at 2,450 lb, aft limit 46.0 in, maximum weight 2,450 lb. Optional plotted loading points, joined by a line when there are two (for example takeoff and landing). Labelled 'Example airplane. Never use these numbers for a real flight; use your airplane's POH.'",
     props: {
       points: "array of { label, cgIn, weightLb }, 0 to 3 points, plotted in order and joined by a line. Default []. Points outside the envelope are drawn in the alert color.",
       highlight: "target id, or omitted.",
@@ -282,7 +282,7 @@ export const VISUALS = {
     targets: ["departure", "crosswind", "downwind", "base", "final", "entry-45"],
   },
   "route-map": {
-    description: "Map of the fictional Contrail training area (see src/lib/training-area.js).",
+    description: "Map of the fictional PilotPip training area (see src/lib/training-area.js).",
     props: {
       from: "airfield id, optional.",
       to: "airfield id, optional.",

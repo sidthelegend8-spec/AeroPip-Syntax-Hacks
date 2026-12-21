@@ -10,19 +10,19 @@ const LOADED = loadSheet({ front: 320, rear: 120, baggage: 30, fuelGal: 30 });
 
 const TOOLS = [
   {
-    href: "/tools/four-forces",
+    slug: "four-forces",
     title: "Four forces lab",
     text: "Select lift, weight, thrust or drag, change power and angle of attack, and see how the airplane responds.",
     visual: { name: "four-forces", props: { state: "level" }, alt: "Airplane with lift, weight, thrust and drag arrows." },
   },
   {
-    href: "/tools/route-planner",
+    slug: "route-planner",
     title: "Route planner",
     text: "Plan a leg in the fictional training area: course, variation, wind correction, groundspeed, time and fuel.",
     visual: { name: "route-map", props: { from: "ALD", to: "CDV" }, alt: "Map of the fictional training area with a planned route." },
   },
   {
-    href: "/tools/airspace-explorer",
+    slug: "airspace-explorer",
     title: "Airspace explorer",
     text: "Move an airplane through Class A, B, C, D, E and G airspace and see the entry requirements and VFR weather minimums at each spot.",
     visual: {
@@ -32,13 +32,13 @@ const TOOLS = [
     },
   },
   {
-    href: "/tools/metar-decoder",
+    slug: "metar-decoder",
     title: "METAR decoder",
     text: "Tap each group of an example airport weather report to see what it means, and how the ceiling and visibility set the flight category.",
     preview: <MetarPreview />,
   },
   {
-    href: "/tools/load-and-balance-lab",
+    slug: "load-and-balance-lab",
     title: "Load and balance lab",
     text: "Load people, bags and fuel into an example airplane, see the CG on the envelope, and work out density altitude.",
     visual: {
@@ -69,16 +69,17 @@ function MetarPreview() {
   );
 }
 
-export function ToolsIndex() {
+/** All the labs as cards. `base` is "/tools" inside the app and "/lab" on the public site. */
+export function ToolsIndex({ base = "/tools", eyebrow = "Tools" }) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-10">
-      <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">Tools</p>
+      <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">{eyebrow}</p>
       <h1 className="mt-1 text-3xl font-semibold text-navy sm:text-[2.1rem]">Interactive labs</h1>
       <p className="mt-1 max-w-2xl text-ink-soft">Open these any time to explore an idea on your own. They are simplified models for learning, not flight tools.</p>
       <ul className="mt-8 grid gap-6 md:grid-cols-2">
         {TOOLS.map((t) => (
-          <li key={t.href}>
-            <Link href={t.href} className="group flex h-full flex-col overflow-hidden rounded-card border border-line bg-white shadow-card transition-shadow hover:shadow-lift">
+          <li key={t.slug}>
+            <Link href={`${base}/${t.slug}`} className="group flex h-full flex-col overflow-hidden rounded-card border border-line bg-white shadow-card transition-shadow hover:shadow-lift">
               <div className="border-b border-line bg-cloud p-3">
                 {t.visual ? <Diagram name={t.visual.name} props={t.visual.props} alt={t.visual.alt} /> : t.preview}
               </div>

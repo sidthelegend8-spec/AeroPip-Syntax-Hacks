@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, ClipboardCheck, Flame, Gauge, Map as MapIcon, Route, Settings, SlidersHorizontal, Wind, Wrench, Zap } from "lucide-react";
+import { BookOpen, ClipboardCheck, Flame, Gauge, Route, Settings, SlidersHorizontal, Wrench, Zap } from "lucide-react";
 import { AccountPanel, AccountButton } from "@/components/auth/AccountControls";
 import { Logo, LogoMark } from "@/components/brand/Logo";
+import { LABS } from "@/components/lab/labs";
 import { useProgress } from "@/components/providers/ProgressProvider";
 import { ProgressGate } from "./ProgressGate";
 
@@ -15,10 +16,7 @@ const LEARNING_NAV = [
   { href: "/progress", label: "Progress", icon: Gauge },
 ];
 
-const TOOLS_NAV = [
-  { href: "/tools/four-forces", label: "Four forces lab", icon: Wind },
-  { href: "/tools/route-planner", label: "Route planner", icon: MapIcon },
-];
+const TOOLS_NAV = LABS.map((lab) => ({ href: `/tools/${lab.slug}`, label: lab.title, icon: lab.icon }));
 
 const SETTINGS_NAV = { href: "/settings", label: "Settings", icon: SlidersHorizontal };
 
@@ -116,7 +114,7 @@ export function AppShell({ children }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-cloud/85 px-4 backdrop-blur lg:hidden">
-          <Link href="/learn" aria-label="Contrail, go to Learn" className="rounded-lg">
+          <Link href="/learn" aria-label="PilotPip, go to Learn" className="rounded-lg">
             <LogoMark tone="dark" className="h-9 w-9" />
           </Link>
           <div className="flex items-center gap-2">

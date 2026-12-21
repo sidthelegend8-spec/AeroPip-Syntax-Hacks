@@ -1,4 +1,4 @@
-// Tally, Contrail's mascot: side-view drawings of its eight stages, as plain data.
+// Pip, PilotPip's mascot (called Tally in the code): side-view drawings of its eight stages, as plain data.
 // Each stage is drawn in a 240 x 120 box, facing right. Shapes carry a style key (see TALLY_STYLE),
 // so the website and the video render the same art their own way. Shapes marked `trail` are the
 // stage's own vapour or dotted path, and `ground` marks a parked shadow; renderers may skip either.

@@ -15,4 +15,4 @@ export function sessionHref(mode, params = {}) {
 }
 
 export const PRACTICE_DISCLAIMER =
-  "These are original practice questions written for Contrail. They are not FAA test questions, and a practice score does not predict or guarantee a result on an FAA knowledge test.";
+  "These are original practice questions written for PilotPip. They are not FAA test questions, and a practice score does not predict or guarantee a result on an FAA knowledge test.";

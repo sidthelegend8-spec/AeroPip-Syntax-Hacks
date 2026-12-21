@@ -194,7 +194,7 @@ export function createProgressClient({ open, now = () => new Date() }) {
         },
         exportData() {
           const { profile, events, drafts } = state.data;
-          return { app: "Contrail", exportedAt: now().toISOString(), storage: store?.mode, profile, events, drafts };
+          return { app: "PilotPip", exportedAt: now().toISOString(), storage: store?.mode, profile, events, drafts };
         },
         dismissNotice() {
           set({ notice: null });

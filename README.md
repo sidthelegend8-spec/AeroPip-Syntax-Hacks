@@ -1,6 +1,6 @@
-# Contrail
+# PilotPip
 
-Contrail is an interactive aviation ground school for high school students and beginners. Short lessons, instant
+PilotPip is an interactive aviation ground school for high school students and beginners. Short lessons, instant
 feedback, practice sets and visible progress cover two subjects:
 
 - **Flight Fundamentals** (8 lessons): how airplanes fly, the four forces, lift and drag, thrust and weight, axes and
@@ -9,7 +9,7 @@ feedback, practice sets and visible progress cover two subjects:
   heading/track/course, variation and deviation, wind correction, distance/speed/time, fuel planning, route planning,
   and a review.
 
-Contrail is an independent educational project. It is not FAA-approved training, its practice questions are original
+PilotPip is an independent educational project. It is not FAA-approved training, its practice questions are original
 (not FAA test questions), and its tools must never be used for real flight planning or navigation.
 
 ## Features
@@ -77,16 +77,16 @@ How it behaves:
 One-time setup (needs your Google and Supabase accounts):
 
 1. **Google Cloud Console** (console.cloud.google.com) > APIs & Services:
-   - OAuth consent screen: app name "Contrail", your support email, scopes `openid`, `email`, `profile`. Set the
+   - OAuth consent screen: app name "PilotPip", your support email, scopes `openid`, `email`, `profile`. Set the
      publishing status to **In production** (in Testing only 100 listed test users can sign in). Basic scopes don't
      need Google's verification review.
    - Credentials > Create credentials > OAuth client ID > **Web application**.
-     - Authorized JavaScript origins: `https://contrail-six.vercel.app` and `http://localhost:3000`
+     - Authorized JavaScript origins: `https://pilotpip.vercel.app` and `http://localhost:3000`
      - Authorized redirect URI: `https://krkukyqztsimfeqqattu.supabase.co/auth/v1/callback`
 2. **Supabase dashboard** > project `contrail`:
    - Authentication > Sign In / Providers > **Google**: enable, paste the Client ID and Client Secret, save.
-   - Authentication > URL Configuration: Site URL `https://contrail-six.vercel.app`; add Redirect URLs
-     `https://contrail-six.vercel.app/auth/callback` and `http://localhost:3000/auth/callback`.
+   - Authentication > URL Configuration: Site URL `https://pilotpip.vercel.app`; add Redirect URLs
+     `https://pilotpip.vercel.app/auth/callback` and `http://localhost:3000/auth/callback`.
 
 No redeploy is needed: the sign-in buttons appear as soon as the provider is enabled.
 

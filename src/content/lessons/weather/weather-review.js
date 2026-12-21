@@ -29,7 +29,7 @@ const lesson = {
       callouts: [
         {
           kind: "note",
-          text: "Every report, forecast and station in this review is example data from Contrail's fictional training area, not live weather. For a real flight, get an official briefing.",
+          text: "Every report, forecast and station in this review is example data from PilotPip's fictional training area, not live weather. For a real flight, get an official briefing.",
         },
       ],
     },

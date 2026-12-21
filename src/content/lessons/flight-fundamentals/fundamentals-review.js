@@ -29,7 +29,7 @@ const lesson = {
       callouts: [
         {
           kind: "note",
-          text: "These are original practice questions written for Contrail. They are not real FAA test questions, but they cover topics you will meet again when you study for the Private Pilot knowledge test.",
+          text: "These are original practice questions written for PilotPip. They are not real FAA test questions, but they cover topics you will meet again when you study for the Private Pilot knowledge test.",
         },
       ],
     },

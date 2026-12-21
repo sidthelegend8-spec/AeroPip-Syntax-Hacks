@@ -46,7 +46,7 @@ const lesson = {
       title: "How fast the engine drinks",
       body: [
         "An engine burns fuel at a rate measured in **gallons per hour (gph)**. The rate depends mainly on the power setting, the altitude and the fuel mixture. You find it in the performance section of the airplane's **Pilot's Operating Handbook (POH)**.",
-        "Contrail's example trainer burns **8 gph** at normal cruise. Climbing at high power burns more than that, and throttling back burns less.",
+        "PilotPip's example trainer burns **8 gph** at normal cruise. Climbing at high power burns more than that, and throttling back burns less.",
       ],
       callouts: [
         {

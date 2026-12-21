@@ -68,7 +68,7 @@ export function RoutePlannerLabContent({ inApp = false }) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
       <LabHeader title="Route planner">
-        Pick a departure and a destination in the fictional Contrail training area, then choose an example wind. The planner draws the route and works through the same steps a
+        Pick a departure and a destination in the fictional PilotPip training area, then choose an example wind. The planner draws the route and works through the same steps a
         pilot uses on a navigation log: course, variation, wind correction, groundspeed, time and fuel.
       </LabHeader>
       <div className="mt-8">

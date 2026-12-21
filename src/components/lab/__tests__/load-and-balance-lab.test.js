@@ -128,8 +128,8 @@ describe("Load and balance lab page and tools card", () => {
   it("renders the lab page in the app and on the public site", () => {
     const app = renderToStaticMarkup(<LoadAndBalanceLabContent inApp />);
     const site = renderToStaticMarkup(<LoadAndBalanceLabContent />);
-    expect(app).toContain('href="/lessons"');
-    expect(site).toContain('href="/curriculum"');
+    expect(app).toContain('href="/learn/performance/computing-weight-and-cg"');
+    expect(site).toContain('href="/curriculum/performance/computing-weight-and-cg"');
     for (const page of [app, site]) {
       expect(page).toContain("Load and balance lab");
       expect(page).toContain("Within limits");

@@ -52,7 +52,7 @@ const lesson = {
         {
           kind: "note",
           title: "Winds in this course",
-          text: "Every example wind in Contrail's fictional training area is given in degrees true, just like a winds aloft forecast.",
+          text: "Every example wind in PilotPip's fictional training area is given in degrees true, just like a winds aloft forecast.",
         },
       ],
     },

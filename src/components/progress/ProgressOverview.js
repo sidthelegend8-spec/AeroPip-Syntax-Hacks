@@ -157,14 +157,14 @@ function Tile({ icon: Icon, label, value, hint }) {
 
 const shortDate = (iso) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 
-/** All eight of Tally's stages: earned ones in color, locked ones as silhouettes. */
+/** All eight of Pip's stages: earned ones in color, locked ones as silhouettes. */
 function TallyHangar({ tally }) {
   return (
     <section aria-labelledby="hangar-title" className="mt-10">
       <h2 id="hangar-title" className="text-xl font-semibold text-navy">
-        Tally&apos;s hangar
+        Pip&apos;s hangar
       </h2>
-      <p className="mt-1 text-sm text-ink-soft">Tally grows as you learn. Stages unlock in order, and once earned they stay earned.</p>
+      <p className="mt-1 text-sm text-ink-soft">Pip grows as you learn. Stages unlock in order, and once earned they stay earned.</p>
       <ol className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {TALLY_STAGES.map((s, i) => {
           const earned = i <= tally.stage;
@@ -180,7 +180,7 @@ function TallyHangar({ tally }) {
                 <span className="font-mono text-xs font-bold text-ink-muted">Stage {i + 1}</span>
                 {current && <span className="rounded-full bg-sky-soft px-2 py-0.5 text-xs font-semibold text-sky-ink">Now</span>}
               </div>
-              <Tally stage={i} silhouette={!earned} title={earned ? `Tally as ${s.name}` : `${s.name}, locked`} className={`my-2 h-auto w-full ${earned ? "" : "text-line"}`} />
+              <Tally stage={i} silhouette={!earned} title={earned ? `Pip as ${s.name}` : `${s.name}, locked`} className={`my-2 h-auto w-full ${earned ? "" : "text-line"}`} />
               <p className={`font-display text-lg font-semibold ${earned ? "text-navy" : "text-ink-soft"}`}>{s.name}</p>
               <p className="text-sm text-ink-soft">{tally.goals?.[i] ?? s.goal}</p>
               <p className="mt-auto pt-1 text-xs font-semibold text-ink-muted">{earned ? (at ? `Reached ${shortDate(at)}` : "Where you started") : "Locked"}</p>

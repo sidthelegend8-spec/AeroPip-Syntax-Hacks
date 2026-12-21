@@ -47,7 +47,7 @@ const lesson = {
       visual: {
         name: "route-map",
         props: {},
-        alt: "Map of the fictional Contrail training area, with true north at the top and six example airfields.",
+        alt: "Map of the fictional PilotPip training area, with true north at the top and six example airfields.",
       },
     },
     {

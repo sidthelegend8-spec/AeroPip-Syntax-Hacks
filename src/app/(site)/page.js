@@ -10,7 +10,7 @@ import { getLesson, getSubjects } from "@/content";
 import { SITE, pageMetadata } from "@/lib/seo";
 
 const home = pageMetadata({
-  title: "Contrail: Learn aviation one short lesson at a time",
+  title: "PilotPip: Learn aviation one short lesson at a time",
   description:
     "Free interactive ground school for beginners. Learn how airplanes fly and how pilots navigate with short lessons, instant feedback, practice questions and visible progress.",
   path: "/",
@@ -71,7 +71,7 @@ export default function HomePage() {
               Learn to think like a pilot, one short lesson at a time.
             </h1>
             <p className="mt-6 max-w-lg text-lg leading-relaxed text-cloud/75">
-              Contrail teaches the knowledge behind flying with five-minute interactive lessons, instant feedback and practice questions. It&apos;s a solid first step toward
+              PilotPip teaches the knowledge behind flying with five-minute interactive lessons, instant feedback and practice questions. It&apos;s a solid first step toward
               the FAA private pilot knowledge test.
             </p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
@@ -184,17 +184,18 @@ export default function HomePage() {
             Built for daily practice, not cramming.
           </h2>
           <div className="mt-12 grid gap-5 md:grid-cols-6">
-            <Link href="/lab/four-forces" className="group rounded-[1.75rem] border border-line bg-white p-6 shadow-card transition-shadow hover:shadow-lift md:col-span-4 md:row-span-2">
+            <Link href="/lab" className="group rounded-[1.75rem] border border-line bg-white p-6 shadow-card transition-shadow hover:shadow-lift md:col-span-4 md:row-span-2">
               <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-sky-ink">Interactive practice</p>
               <h3 className="mt-2 text-2xl font-semibold text-navy">See the physics move.</h3>
               <p className="mt-2 max-w-md text-ink-soft">
-                Change power and angle of attack and watch the four forces respond. Plan a route and see heading, groundspeed, time and fuel update.
+                Change power and angle of attack and watch the four forces respond. Plan a route, fly through each class of airspace, decode a weather report and load an
+                example airplane within its limits.
               </p>
               <div className="mt-6 overflow-hidden rounded-card bg-cloud p-2 ring-1 ring-line">
                 <Diagram name="instrument-panel" props={{ knots: 105, pitch: 3, bank: 20, feet: 4500, turnRate: 1, heading: 135, fpm: 300 }} alt="The six basic flight instruments during a climbing right turn." />
               </div>
               <span className="mt-5 inline-flex items-center gap-1.5 font-display font-semibold text-sky-ink group-hover:underline">
-                Open the four forces lab <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                Explore all five labs <ArrowRight aria-hidden="true" className="h-4 w-4" />
               </span>
             </Link>
             <div className="rounded-[1.75rem] bg-navy p-6 text-cloud md:col-span-2">

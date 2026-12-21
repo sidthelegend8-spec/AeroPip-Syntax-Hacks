@@ -110,14 +110,14 @@ const lesson = {
       id: "same-trip-different-wind",
       title: "Same trip, different wind",
       body: [
-        "In Contrail's fictional training area, **Alder Field (ALD) to Fairhaven (FHV)** is 80.2 NM on a true course of 356°, almost due north. The example trainer cruises at 105 kt true airspeed.",
+        "In PilotPip's fictional training area, **Alder Field (ALD) to Fairhaven (FHV)** is 80.2 NM on a true course of 356°, almost due north. The example trainer cruises at 105 kt true airspeed.",
         "With calm wind, groundspeed equals true airspeed: 80.2 ÷ 105 = 0.76 h, about **46 min**. With a wind from 360° at 20 kt, nearly a direct headwind, groundspeed drops to about 105 - 20 = 85 kt: 80.2 ÷ 85 = 0.94 h, about **57 min**.",
         "Same distance, same airplane, 11 more minutes. That is why time is always worked out from groundspeed.",
       ],
       visual: {
         name: "route-map",
         props: { from: "ALD", to: "FHV" },
-        alt: "Map of the fictional Contrail training area with a route drawn north from Alder Field to Fairhaven.",
+        alt: "Map of the fictional PilotPip training area with a route drawn north from Alder Field to Fairhaven.",
       },
     },
     {
