@@ -47,6 +47,8 @@ function courseCardLayout(index, count) {
 
 export default function HomePage() {
   const subjects = getSubjects();
+  const minutes = subjects.flatMap((s) => s.lessons.map((l) => l.estimatedMinutes));
+  const averageMinutes = Math.round(minutes.reduce((a, b) => a + b, 0) / minutes.length);
   const preview = getLesson("flight-fundamentals", "how-airplanes-fly").steps.find((s) => s.question?.id === "haf-aoa-definition").question;
   const jsonLd = {
     "@context": "https://schema.org",
@@ -71,7 +73,7 @@ export default function HomePage() {
               Learn to think like a pilot, one short lesson at a time.
             </h1>
             <p className="mt-6 max-w-lg text-lg leading-relaxed text-cloud/75">
-              PilotPip teaches the knowledge behind flying with five-minute interactive lessons, instant feedback and practice questions. It&apos;s a solid first step toward
+              PilotPip teaches the knowledge behind flying with short interactive lessons, instant feedback and practice questions. It&apos;s a solid first step toward
               the FAA private pilot knowledge test.
             </p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
@@ -103,7 +105,7 @@ export default function HomePage() {
               {[
                 ["Eight question types", "Multiple choice, matching, ordering, calculations, scenarios and diagram questions where you pick out a part of an airplane or instrument."],
                 ["No penalties for mistakes", "Missed questions come back at the end of the lesson, then wait in your review list."],
-                ["About six minutes each", "Small enough for a bus ride, detailed enough to build on."],
+                [`About ${averageMinutes} minutes each`, "Small enough for a bus ride, detailed enough to build on."],
               ].map(([t, d]) => (
                 <li key={t} className="flex gap-3">
                   <CircleCheck aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-success" />
