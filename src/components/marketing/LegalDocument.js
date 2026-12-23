@@ -5,8 +5,9 @@ import { LEGAL } from "@/lib/legal";
 const BODY =
   "grid gap-4 text-[1.05rem] leading-relaxed text-ink-soft [overflow-wrap:anywhere] [&_h3]:mt-3 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-navy [&_ul]:grid [&_ul]:gap-2 [&_li]:ml-5 [&_li]:list-disc [&_strong]:text-navy [&_a]:font-semibold [&_a]:text-sky-ink [&_a]:underline [&_a]:underline-offset-2 [&_a:hover]:text-navy";
 
-/** The contact address as a mailto link. */
+/** The contact address as a mailto link, or a plain note while LEGAL.email is blank. */
 export function ContactEmail() {
+  if (!LEGAL.email) return "our contact address (coming soon)";
   return <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>;
 }
 

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import PrivacyPage from "@/app/(site)/privacy/page";
 import TermsPage from "@/app/(site)/terms/page";
@@ -14,9 +14,9 @@ const pages = {
 const footer = renderToStaticMarkup(<SiteFooter />);
 
 describe("legal details", () => {
-  it("names a real operator, contact email and state", () => {
+  it("names a real operator and state, and an email that is real or still blank", () => {
     expect(LEGAL.owner.trim().length).toBeGreaterThan(1);
-    expect(LEGAL.email).toMatch(/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i);
+    expect(LEGAL.email).toMatch(/^([^@\s]+@[^@\s]+\.[a-z]{2,})?$/i);
     expect(LEGAL.state.trim().length).toBeGreaterThan(1);
     expect(LEGAL.effective).toMatch(/^[A-Z][a-z]+ \d{1,2}, \d{4}$/);
   });
@@ -29,8 +29,8 @@ describe.each(["privacy", "terms", "disclaimer"])("%s page", (name) => {
     expect(html).not.toMatch(/\[[A-Z][A-Z ,/]+\]/);
   });
 
-  it("gives the contact email as a mailto link", () => {
-    expect(html).toContain(`href="mailto:${LEGAL.email}"`);
+  it("never shows an empty contact link", () => {
+    expect(html).not.toContain('href="mailto:"');
   });
 
   it("does not mention Google sign-in or accounts that do not exist", () => {
@@ -80,6 +80,25 @@ describe("site footer", () => {
       expect(footer).toContain(`href="/lab/${path}"`);
     }
     for (const path of ["/privacy", "/terms", "/disclaimer"]) expect(footer).toContain(`href="${path}"`);
-    expect(footer).toContain(`href="mailto:${LEGAL.email}"`);
+    expect(footer).not.toContain('href="mailto:"');
+  });
+});
+
+describe("contact email", () => {
+  const saved = LEGAL.email;
+  afterEach(() => {
+    LEGAL.email = saved;
+  });
+  const render = () => [<PrivacyPage key="p" />, <TermsPage key="t" />, <DisclaimerPage key="d" />].map((page) => renderToStaticMarkup(page));
+
+  it("is a mailto link everywhere once it is set", () => {
+    LEGAL.email = "hello@example.com";
+    for (const html of [...render(), renderToStaticMarkup(<SiteFooter />)]) expect(html).toContain('href="mailto:hello@example.com"');
+  });
+
+  it("says the address is coming while it is blank, and leaves it out of the footer", () => {
+    LEGAL.email = "";
+    for (const html of render()) expect(html).toContain("our contact address (coming soon)");
+    expect(renderToStaticMarkup(<SiteFooter />)).not.toContain("Contact:");
   });
 });

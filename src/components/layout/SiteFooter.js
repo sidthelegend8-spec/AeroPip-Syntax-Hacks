@@ -72,11 +72,13 @@ export function SiteFooter() {
                 Terms of Use
               </Link>
             </li>
-            <li>
-              <a href={`mailto:${LEGAL.email}`} className="text-cloud/80 [overflow-wrap:anywhere] hover:text-cloud hover:underline">
-                Contact: {LEGAL.email}
-              </a>
-            </li>
+            {LEGAL.email && (
+              <li>
+                <a href={`mailto:${LEGAL.email}`} className="text-cloud/80 [overflow-wrap:anywhere] hover:text-cloud hover:underline">
+                  Contact: {LEGAL.email}
+                </a>
+              </li>
+            )}
           </ul>
         </nav>
       </div>
