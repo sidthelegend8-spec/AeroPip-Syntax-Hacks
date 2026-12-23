@@ -232,7 +232,7 @@ const lesson = {
         id: "pf7-too-much",
         format: "scenario",
         conceptIds: ["demonstrated-crosswind", "crosswind-component"],
-        scenario: `You plan to land the example trainer on runway 18 at fictional Cedar Valley, the only runway there. The ATIS gives the wind as 120° at 20 kt. Example data, not live weather. ${EXAMPLE_NOTICE}`,
+        scenario: `You plan to land the example trainer on runway 18 at fictional Birch Point, the only runway there. The airport's automated weather gives the wind as 120° at 20 kt. Example data, not live weather. ${EXAMPLE_NOTICE}`,
         prompt: "What should you do?",
         options: [
           { id: "divert", text: "Go to an airport with a runway more nearly into the wind, because the crosswind is about 17 kt" },

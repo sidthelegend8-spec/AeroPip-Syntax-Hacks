@@ -75,8 +75,8 @@ describe("privacy policy", () => {
 });
 
 describe("site footer", () => {
-  it("links all five labs and the legal pages", () => {
-    for (const path of ["four-forces", "route-planner", "airspace-explorer", "metar-decoder", "load-and-balance-lab"]) {
+  it("links all six labs and the legal pages", () => {
+    for (const path of ["four-forces", "route-planner", "airspace-explorer", "metar-decoder", "load-and-balance-lab", "radio-practice"]) {
       expect(footer).toContain(`href="/lab/${path}"`);
     }
     for (const path of ["/privacy", "/terms", "/disclaimer"]) expect(footer).toContain(`href="${path}"`);

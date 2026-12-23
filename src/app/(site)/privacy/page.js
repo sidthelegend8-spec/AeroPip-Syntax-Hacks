@@ -85,6 +85,13 @@ const SECTIONS = [
           If you email us, for example to report an error, ask a question or make a privacy request, we receive your email address and whatever you include in your message. Do
           not send sensitive personal data. We use messages only to reply to you and to improve the Service.
         </p>
+
+        <h3>3.5 Microphone, in the Radio practice lab</h3>
+        <p>
+          The Radio practice lab has an optional button that records you saying a radio call, so you can hear yourself. Your browser asks for permission the first time you press
+          it, and the microphone is off again as soon as the recording ends. The recording stays in the open page on your device. It is never sent to us or anyone else, and it is
+          never saved: it is gone when you record again, go to another call or leave the page. Everything else in the lab works without a microphone.
+        </p>
       </>
     ),
   },

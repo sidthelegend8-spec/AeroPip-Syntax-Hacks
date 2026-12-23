@@ -4,7 +4,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "Interactive labs",
   description:
-    "Five free aviation labs: the four forces, a route planner, an airspace explorer, a METAR decoder and a load and balance lab. Simplified models for learning, not flight tools.",
+    "Six free aviation labs: the four forces, a route planner, an airspace explorer, a METAR decoder, a load and balance lab and radio practice. Simplified models for learning, not flight tools.",
   path: "/lab",
 });
 

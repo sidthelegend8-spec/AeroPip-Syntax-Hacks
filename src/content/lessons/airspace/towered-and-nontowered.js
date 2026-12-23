@@ -8,7 +8,7 @@ const lesson = {
   summary: "Talk your way in and out of any airport: self-announce on the CTAF, use ATIS, ground and tower, read light gun signals and avoid wake turbulence.",
   objective:
     "Make self-announced calls on the CTAF at an airport without an operating tower, use ATIS, explain what ground control and the tower each handle, interpret ATC light gun signals on the ground and in the air, and describe how to avoid wake turbulence when landing or departing behind a larger airplane.",
-  estimatedMinutes: 9,
+  estimatedMinutes: 11,
   concepts: [
     {
       id: "ctaf-self-announce",
@@ -80,7 +80,7 @@ const lesson = {
         {
           kind: "example",
           title: "Sample calls at Birch Point",
-          text: "Example only, at the fictional Birch Point, CTAF 122.8: 'Birch Point traffic, Skyhawk Four Two Bravo, ten miles south, three thousand five hundred, landing Birch Point.' Later: 'Birch Point traffic, Skyhawk Four Two Bravo, entering left downwind, Runway one eight, full stop, Birch Point.'",
+          text: "Example only, at the fictional Birch Point, CTAF 122.8: 'Birch Point traffic, Skyhawk Eight Four Two Bravo, one zero miles south, three thousand five hundred, inbound for landing, Birch Point.' Later: 'Birch Point traffic, Skyhawk Eight Four Two Bravo, entering left downwind, Runway one eight, full stop, Birch Point.'",
         },
         {
           kind: "safety",
@@ -206,7 +206,7 @@ const lesson = {
         {
           kind: "example",
           title: "Taxiing out at Cedar Valley",
-          text: "Example only: 'Cedar Valley Ground, Skyhawk Four Two Bravo, at the flight school ramp, ready to taxi, VFR to the north, with information Charlie.' Ground replies: 'Skyhawk Four Two Bravo, Runway four, taxi via Alpha.' You read it back, taxi to the Runway 4 hold line, and call the tower when you are ready for takeoff.",
+          text: "Example only: 'Cedar Valley Ground, Skyhawk Eight Four Two Bravo, at the flight school ramp, ready to taxi, VFR to the north, with information Charlie.' Ground replies: 'Skyhawk Four Two Bravo, Runway four, taxi via Alpha.' Ground shortened the call sign, so now you can too. You read it back, taxi to the Runway 4 hold line, and call the tower when you are ready for takeoff.",
         },
         {
           kind: "note",
@@ -228,6 +228,17 @@ const lesson = {
           "False. A clearance is needed before crossing any runway, and ATC issues an explicit clearance for every runway crossing. If you are not sure, stop at the hold line and ask.",
         difficulty: 2,
       },
+    },
+    {
+      type: "interactive",
+      id: "try-radio-practice",
+      title: "Try it on the radio",
+      widget: "radio-practice",
+      body: [
+        "Now make the calls yourself. Do mission 1, **First call**, and mission 2, **Taxi and hold short**. Tap phrases to build each call, then send it and read what comes back.",
+        "The other missions cover takeoff, landing, an airport with **no tower** and what to do when something goes wrong. You can come back to them any time under Tools.",
+        "These airports and airplanes are made up. Never send practice calls on a real radio.",
+      ],
     },
     {
       type: "concept",

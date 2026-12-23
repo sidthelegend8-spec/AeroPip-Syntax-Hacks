@@ -4,6 +4,7 @@ import { AirspaceExplorer } from "./AirspaceExplorer";
 import { FourForcesExplorer } from "./FourForcesExplorer";
 import { LoadAndBalanceLab } from "./LoadAndBalanceLab";
 import { MetarDecoder } from "./MetarDecoder";
+import { RadioPractice } from "./RadioPractice";
 import { RoutePlanner } from "./RoutePlanner";
 
 const WIDGETS = {
@@ -12,6 +13,7 @@ const WIDGETS = {
   "airspace-explorer": AirspaceExplorer,
   "metar-decoder": MetarDecoder,
   "load-and-balance-lab": LoadAndBalanceLab,
+  "radio-practice": RadioPractice,
 };
 
 export function InteractiveWidget({ widget }) {

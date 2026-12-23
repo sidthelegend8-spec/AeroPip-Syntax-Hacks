@@ -95,7 +95,7 @@ export const stepSchema = z.discriminatedUnion("type", [
     type: z.literal("interactive"),
     id: slug,
     title: text,
-    widget: z.enum(["four-forces", "route-planner", "airspace-explorer", "metar-decoder", "load-and-balance-lab"]),
+    widget: z.enum(["four-forces", "route-planner", "airspace-explorer", "metar-decoder", "load-and-balance-lab", "radio-practice"]),
     body: z.array(text).min(1).max(3),
   }),
 ]);

@@ -190,14 +190,14 @@ export default function HomePage() {
               <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-sky-ink">Interactive practice</p>
               <h3 className="mt-2 text-2xl font-semibold text-navy">See the physics move.</h3>
               <p className="mt-2 max-w-md text-ink-soft">
-                Change power and angle of attack and watch the four forces respond. Plan a route, fly through each class of airspace, decode a weather report and load an
-                example airplane within its limits.
+                Change power and angle of attack and watch the four forces respond. Plan a route, fly through each class of airspace, decode a weather report, load an
+                example airplane within its limits and practice talking to the tower.
               </p>
               <div className="mt-6 overflow-hidden rounded-card bg-cloud p-2 ring-1 ring-line">
                 <Diagram name="instrument-panel" props={{ knots: 105, pitch: 3, bank: 20, feet: 4500, turnRate: 1, heading: 135, fpm: 300 }} alt="The six basic flight instruments during a climbing right turn." />
               </div>
               <span className="mt-5 inline-flex items-center gap-1.5 font-display font-semibold text-sky-ink group-hover:underline">
-                Explore all five labs <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                Explore all six labs <ArrowRight aria-hidden="true" className="h-4 w-4" />
               </span>
             </Link>
             <div className="rounded-[1.75rem] bg-navy p-6 text-cloud md:col-span-2">

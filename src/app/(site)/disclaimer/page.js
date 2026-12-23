@@ -36,6 +36,7 @@ export default function DisclaimerPage() {
         <li>The airspace explorer is a simplified side view, not an aeronautical chart.</li>
         <li>The METAR decoder uses example weather reports, not live weather.</li>
         <li>The load and balance lab uses a made-up example airplane. Never use its numbers for a real flight; use your airplane&apos;s POH.</li>
+        <li>The radio practice lab uses made-up airports, frequencies and airplanes. Never send its calls on a real radio.</li>
       </ul>
       <p>None of them may be used for real flight planning, navigation or any decision about an actual flight.</p>
       <h2>Learning to fly</h2>

@@ -5,6 +5,7 @@ import { AirspaceExplorer } from "./AirspaceExplorer";
 import { FourForcesExplorer } from "./FourForcesExplorer";
 import { LoadAndBalanceLab } from "./LoadAndBalanceLab";
 import { MetarDecoder } from "./MetarDecoder";
+import { RadioPractice } from "./RadioPractice";
 import { RoutePlanner } from "./RoutePlanner";
 
 // Lab page bodies, shared by the public /lab pages and the in-app Tools section.
@@ -236,6 +237,50 @@ export function LoadAndBalanceLabContent({ inApp = false }) {
         />
       </div>
       <p className="mt-8 text-sm text-ink-muted">{EXAMPLE_AIRPLANE_NOTICE} This lab is a learning model, not a flight planning tool.</p>
+    </div>
+  );
+}
+
+export function RadioPracticeLabContent({ inApp = false }) {
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
+      <LabHeader title="Radio practice">
+        Talk to ground, talk to the tower, and look after yourself where there is no tower at all. Tap phrases to build each call, send it, and see what comes back.
+      </LabHeader>
+      <div className="mt-8">
+        <RadioPractice />
+      </div>
+      <div className="mt-8 grid gap-6 md:grid-cols-2">
+        <section className="rounded-card border border-line bg-white p-6">
+          <h2 className="text-xl font-semibold text-navy">Try this</h2>
+          <ol className="mt-3 grid list-decimal gap-2 pl-5 text-ink-soft">
+            <li>In Taxi and hold short, send the readback without the hold short part. What does ground say?</li>
+            <li>In Takeoff, read back line up and wait as cleared for takeoff. Why does the tower say negative?</li>
+            <li>In No tower, leave out the airport name at the end. Who could that confuse?</li>
+            <li>Once a call feels easy, say it out loud before you tap anything.</li>
+          </ol>
+        </section>
+        <section className="rounded-card border border-line bg-white p-6">
+          <h2 className="text-xl font-semibold text-navy">What this lab leaves out</h2>
+          <ul className="mt-3 grid list-disc gap-2 pl-5 text-ink-soft">
+            <li>Real controllers and pilots talk faster, vary their wording and share the frequency with many others.</li>
+            <li>It covers visual flights at a small towered airport and one with no tower. Busy airports, flight following and instrument flights work differently.</li>
+            <li>It does not teach emergency calls. Learn those with your flight instructor.</li>
+            <li>The wording follows the FAA Aeronautical Information Manual and controller handbook as checked in December 2026. Both change, so use the current editions.</li>
+          </ul>
+        </section>
+      </div>
+      <div className="mt-6">
+        <NextStep
+          title="Learn who talks to whom"
+          text="The Towered and Non-Towered Airports lesson explains ground, tower, CTAF and light signals."
+          href={inApp ? "/learn/airspace/towered-and-nontowered" : "/curriculum/airspace/towered-and-nontowered"}
+          cta={inApp ? "Open the lesson" : "Read the lesson overview"}
+        />
+      </div>
+      <p className="mt-8 text-sm text-ink-muted">
+        PilotPip is a study aid, not flight training. Only transmit on aviation frequencies when you are flying or training with an instructor.
+      </p>
     </div>
   );
 }

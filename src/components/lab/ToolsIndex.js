@@ -47,6 +47,12 @@ const TOOLS = [
       alt: "CG envelope of the example airplane with one loaded point inside the limits.",
     },
   },
+  {
+    slug: "radio-practice",
+    title: "Radio practice",
+    text: "Build a call to ground or tower, send it, and hear what comes back. Six short missions, from the first call to going around.",
+    preview: <RadioPreview />,
+  },
 ];
 
 // Card picture for the METAR decoder: the thunderstorm example split into groups, with one picked.
@@ -64,6 +70,20 @@ function MetarPreview() {
       </div>
       <p aria-hidden="true" className="text-sm text-cloud/80">
         {picked.meaning.split(". ")[0]}.
+      </p>
+    </div>
+  );
+}
+
+// Card picture for Radio practice: a hold short instruction and the readback.
+function RadioPreview() {
+  return (
+    <div role="img" aria-label="Ground control says hold short of Runway one three, and the pilot reads it back." className="grid aspect-[16/11] content-center gap-3 rounded-control bg-navy p-4 text-sm font-semibold sm:p-6 sm:text-base">
+      <p aria-hidden="true" className="mr-8 justify-self-start rounded-control bg-white/10 px-3 py-2 text-cloud">
+        Hold short of Runway one three.
+      </p>
+      <p aria-hidden="true" className="ml-8 justify-self-end rounded-control bg-sky px-3 py-2 text-navy">
+        Hold short of Runway one three, Skyhawk Four Two Bravo.
       </p>
     </div>
   );

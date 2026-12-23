@@ -20,8 +20,10 @@ PilotPip is an independent educational project. It is not FAA-approved training,
 - Hand-built SVG diagrams: airfoil with flow lines, side and top views with control surfaces, four forces, axes, bank
   and load factor, drag curve, all six flight instruments, compass rose, globe grid, a stylised chart excerpt, wind
   triangle and a route map.
-- Two interactive labs: a four forces explorer (`/lab/four-forces`) and a route planner (`/lab/route-planner`), also
-  embedded in lessons.
+- Six interactive labs under `/lab` and `/tools`, also embedded in lessons: four forces, route planner, airspace explorer,
+  METAR decoder, load and balance, and radio practice.
+- Radio practice: missions are plain data in `src/content/radio`, graded by `src/lib/radio/check.js`. The voice clips in
+  `public/radio` are recorded with `node scripts/radio-voice.mjs` from `video/`; re-record a clip whenever its line changes.
 - XP, daily goals, streaks, 10 achievements and per-concept mastery, all derived from an event log.
 - Practice center: mixed, timed (15 questions in 15 minutes), by subject, by lesson, review mistakes and weak areas,
   with topic-level results, recommendations and attempt history.

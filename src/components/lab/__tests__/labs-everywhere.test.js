@@ -10,11 +10,11 @@ import { SITE } from "@/lib/seo";
 import { LABS } from "../labs";
 import { ToolsIndex } from "../ToolsIndex";
 
-const SLUGS = ["four-forces", "route-planner", "airspace-explorer", "metar-decoder", "load-and-balance-lab"];
+const SLUGS = ["four-forces", "route-planner", "airspace-explorer", "metar-decoder", "load-and-balance-lab", "radio-practice"];
 const appDir = fileURLToPath(new URL("../../../app/", import.meta.url));
 const links = (html, base) => [...new Set([...html.matchAll(new RegExp(`href="${base}/([a-z-]+)"`, "g"))].map((m) => m[1]))];
 
-describe("the five labs", () => {
+describe("the six labs", () => {
   it("are listed once each, and each has an app page and a public page", () => {
     expect(LABS.map((l) => l.slug)).toEqual(SLUGS);
     for (const slug of SLUGS) {
