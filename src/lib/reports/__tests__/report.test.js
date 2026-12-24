@@ -47,6 +47,11 @@ describe("readReport", () => {
     }
   });
 
+  it("adds the code from the error page, and ignores anything that isn't one", () => {
+    expect(readReport({ ...bug, code: "4F2A91" }, IPHONE).p_device).toBe("Safari on iPhone, 390 x 844, error 4F2A91");
+    for (const code of ["<script>", "a b", "x".repeat(200), 7, null]) expect(readReport({ ...bug, code }, IPHONE).p_device).toBe("Safari on iPhone, 390 x 844");
+  });
+
   it("describes a bug on a lesson and the device it happened on", () => {
     const row = readReport(bug, IPHONE);
     expect(row).toMatchObject({ p_kind: "bug", p_question: null, p_question_id: null, p_device: "Safari on iPhone, 390 x 844" });

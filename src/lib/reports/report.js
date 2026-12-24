@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { getLesson, getQuestionPool, getSubject } from "@/content";
 import { LABS } from "@/components/lab/labs";
+import { ERROR_CODE } from "@/lib/problems";
 import { NOTE_LIMIT, REPORT_FORMS } from "./forms";
 
 // Turns what the browser sent into one row for the reports table, or null if anything about it is off.
@@ -15,6 +16,7 @@ const reportSchema = z.object({
   page: z.string().max(200).regex(/^\/[a-z0-9/_-]*$/i),
   questionId: z.string().optional(),
   screen: z.object({ width: side, height: side }).optional().catch(undefined),
+  code: z.string().regex(ERROR_CODE).optional().catch(undefined), // from the "Something broke" screen
 });
 
 const PAGE_NAMES = {
@@ -85,7 +87,7 @@ const INVISIBLE = /[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u200b\u200e\u200f\u2
 export function readReport(body, userAgent) {
   const { success, data } = reportSchema.safeParse(body);
   if (!success) return null;
-  const { kind, page, screen } = data;
+  const { kind, page, screen, code } = data;
 
   const reason = REPORT_FORMS[kind].reasons.find((r) => r.id === data.reason);
   const note = data.note.replace(INVISIBLE, "").trim();
@@ -100,7 +102,7 @@ export function readReport(body, userAgent) {
     about = lessonName(found.subjectId, found.lessonId);
   }
 
-  const device = [describeDevice(userAgent), screen && `${screen.width} x ${screen.height}`].filter(Boolean).join(", ");
+  const device = [describeDevice(userAgent), screen && `${screen.width} x ${screen.height}`, code && `error ${code}`].filter(Boolean).join(", ");
   return {
     p_kind: kind,
     p_reason: reason.label,

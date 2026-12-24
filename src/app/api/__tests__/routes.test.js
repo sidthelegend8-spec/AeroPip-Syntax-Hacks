@@ -310,7 +310,7 @@ describe("signing in", () => {
     const routes = globSync("src/app/api/**/route.js").map((p) => p.replaceAll("\\", "/").replace("src/app/api/", "")).sort();
     expect(routes).toEqual([
       "account/route.js", "auth/callback/google/route.js", "auth/google/route.js", "auth/session/route.js", "auth/sign-out/route.js",
-      "clean-up/route.js", "progress/route.js", "report/route.js",
+      "clean-up/route.js", "progress/route.js", "report/route.js", "version/route.js",
     ]);
     expect(Object.keys(callback)).toEqual(["GET"]);
     expect(Object.keys(session)).toEqual(["GET"]);

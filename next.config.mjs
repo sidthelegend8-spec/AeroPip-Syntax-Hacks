@@ -10,6 +10,8 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // Which release this is, so an open tab can notice a newer one (src/lib/version.js). Empty when running locally.
+  env: { NEXT_PUBLIC_VERSION: process.env.VERCEL_DEPLOYMENT_ID ?? "" },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

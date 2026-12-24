@@ -10,6 +10,7 @@ export const AUTH_INITIAL = Object.freeze({
   status: "loading", // "loading" | "signed-in" | "signed-out"
   user: null,
   available: false, // sign-in is switched on
+  ended: false, // the last sign-in ran out by itself
   busy: false,
   error: null,
 });
@@ -56,8 +57,8 @@ export function createAuthClient({ enabled, api, storage, session, openPage }) {
     }
   }
 
-  const show = (account) => set({ status: account ? "signed-in" : "signed-out", user: account });
-  function remember(account) {
+  const show = (account, ended = false) => set({ status: account ? "signed-in" : "signed-out", user: account, ended });
+  function remember(account, ended) {
     try {
       if (account) storage?.setItem(ACCOUNT_KEY, JSON.stringify(account));
       else storage?.removeItem(ACCOUNT_KEY);
@@ -65,7 +66,7 @@ export function createAuthClient({ enabled, api, storage, session, openPage }) {
     } catch {
       noted = false; // Storage is full. The learner is signed in until this tab closes.
     }
-    show(account);
+    show(account, ended);
   }
 
   async function start() {
@@ -106,7 +107,7 @@ export function createAuthClient({ enabled, api, storage, session, openPage }) {
 
   /** The server refused `account`: its sign-in has ended, or someone else has signed in since. They stay signed in. */
   function sessionEnded(account) {
-    if (!catchUp() && state.user?.id === account) remember(null);
+    if (!catchUp() && state.user?.id === account) remember(null, true);
   }
 
   return {

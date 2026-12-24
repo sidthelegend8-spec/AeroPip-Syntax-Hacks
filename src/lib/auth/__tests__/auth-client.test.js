@@ -220,8 +220,22 @@ describe("signing out and deleting the account", () => {
     client.sessionEnded("u-1");
     expect(client.getState()).toMatchObject({ status: "signed-in", user: { id: "u-2" } });
     client.sessionEnded("u-2");
-    expect(client.getState()).toMatchObject({ status: "signed-out", user: null });
+    expect(client.getState()).toMatchObject({ status: "signed-out", user: null, ended: true });
     expect(storage.getItem(ACCOUNT_KEY)).toBeNull();
+  });
+
+  it("knows a sign-in that ran out from one the learner ended, until the next sign-in", async () => {
+    const { client } = await started({ "POST /api/auth/sign-out": { status: 204, body: null } });
+    expect(client.getState().ended).toBe(false);
+    await client.signOut();
+    expect(client.getState()).toMatchObject({ status: "signed-out", ended: false });
+
+    const again = await started({});
+    again.client.sessionEnded("u-1");
+    expect(again.client.getState().ended).toBe(true);
+    someoneElse(again.storage);
+    again.client.otherTabChanged();
+    expect(again.client.getState()).toMatchObject({ status: "signed-in", ended: false });
   });
 
   // On public pages the header follows the new person, but the last person's progress stays open until a learning page.
