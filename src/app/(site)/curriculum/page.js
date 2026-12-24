@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Clock } from "lucide-react";
+import { ArrowRight, Clock } from "@/components/icons";
 import { subjectIconFor } from "@/components/brand/SubjectIcon";
 import { Button } from "@/components/ui/Button";
 import { getSubjects } from "@/content";
@@ -16,13 +16,13 @@ export default function CurriculumPage() {
   const subjects = getSubjects();
   return (
     <>
-      <section className="bg-navy bg-graticule text-cloud">
+      <section className="border-b border-hair bg-rail text-ink">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
-          <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-sky">Curriculum</p>
+          <p className="font-display text-sm font-medium text-link">Curriculum</p>
           <h1 className="mt-3 max-w-3xl text-4xl font-semibold leading-tight sm:text-5xl">
             {subjects.length} courses, {subjects.reduce((n, s) => n + s.lessons.length, 0)} lessons, one route.
           </h1>
-          <p className="mt-4 max-w-2xl text-lg text-cloud/75">
+          <p className="mt-4 max-w-2xl text-lg text-soft">
             Start with how airplanes fly, then learn how pilots find their way, where they can fly, how to read the weather and how to load the airplane and check its performance. Each lesson has a clear objective, worked examples and questions, with references to FAA
             handbooks for further reading.
           </p>
@@ -35,16 +35,16 @@ export default function CurriculumPage() {
             <section key={s.id} aria-labelledby={`c-${s.id}`}>
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div className="flex items-center gap-4">
-                  <span className="grid h-12 w-12 place-items-center rounded-control bg-navy text-sky">
+                  <span className="grid h-12 w-12 place-items-center rounded-control bg-card text-link">
                     <Icon aria-hidden="true" className="h-6 w-6" />
                   </span>
                   <div>
-                    <h2 id={`c-${s.id}`} className="text-3xl font-semibold text-navy">
+                    <h2 id={`c-${s.id}`} className="text-3xl font-semibold text-ink">
                       <Link href={`/curriculum/${s.id}`} className="hover:underline">
                         {s.title}
                       </Link>
                     </h2>
-                    <p className="text-ink-soft">{s.tagline}</p>
+                    <p className="text-soft">{s.tagline}</p>
                   </div>
                 </div>
                 <Button href={`/curriculum/${s.id}`} variant="secondary">
@@ -54,12 +54,12 @@ export default function CurriculumPage() {
               <ol className="mt-6 grid gap-3 md:grid-cols-2">
                 {s.lessons.map((l) => (
                   <li key={l.id}>
-                    <Link href={`/curriculum/${s.id}/${l.id}`} className="flex h-full gap-4 rounded-card border border-line bg-white p-5 shadow-card transition-shadow hover:shadow-lift">
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-mist font-mono font-bold text-navy">{l.order}</span>
+                    <Link href={`/curriculum/${s.id}/${l.id}`} className="flex h-full gap-4 rounded-card bg-card p-5 shadow-card transition-shadow hover:shadow-lift">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-button bg-key font-mono font-bold text-ink">{l.order}</span>
                       <span>
-                        <span className="block font-display text-lg font-semibold text-navy">{l.title}</span>
-                        <span className="mt-1 block text-sm leading-relaxed text-ink-soft">{l.summary}</span>
-                        <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-ink-muted">
+                        <span className="block font-display text-lg font-semibold text-ink">{l.title}</span>
+                        <span className="mt-1 block text-sm leading-relaxed text-soft">{l.summary}</span>
+                        <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-muted">
                           <Clock aria-hidden="true" className="h-3.5 w-3.5" /> About {l.estimatedMinutes} minutes
                         </span>
                       </span>

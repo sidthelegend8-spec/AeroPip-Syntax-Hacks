@@ -137,6 +137,7 @@ const SECTIONS = [
           <li>The option you chose and anything you wrote.</li>
           <li>The page you were on and, if you reported a question, which question it was.</li>
           <li>Your type of browser and device, and the size of your screen.</li>
+          <li>If a page stopped working, a short error code that helps us find the cause. It says nothing about you.</li>
           <li>The date and time.</li>
         </ul>
         <p>

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { Menu, X } from "@/components/icons";
 import { SiteAccountButton } from "@/components/auth/AccountControls";
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/Button";
@@ -28,8 +28,8 @@ export function SiteHeader() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-navy/90 text-cloud backdrop-blur-md">
-      <a href="#main" className="sr-only z-50 rounded-lg bg-sky px-4 py-2 text-navy focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+    <header className="sticky top-0 z-40 border-b border-hair bg-ground text-ink">
+      <a href="#main" className="sr-only z-50 rounded-lg bg-sign px-4 py-2 text-on-sign focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Skip to content
       </a>
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6">
@@ -40,7 +40,7 @@ export function SiteHeader() {
               key={l.href}
               href={l.href}
               aria-current={isCurrent(pathname, l.href) ? "page" : undefined}
-              className="rounded-lg px-3 py-2 font-display text-[0.95rem] font-semibold tracking-wide text-cloud/80 transition-colors hover:bg-white/8 hover:text-cloud aria-[current=page]:text-sky"
+              className="rounded-lg px-3 py-2 font-display text-[0.95rem] font-semibold text-soft transition-colors hover:bg-key hover:text-ink aria-[current=page]:text-link"
             >
               {l.label}
             </Link>
@@ -55,7 +55,7 @@ export function SiteHeader() {
           </Button>
           <button
             type="button"
-            className="grid h-11 w-11 place-items-center rounded-lg text-cloud hover:bg-white/10 md:hidden"
+            className="grid h-11 w-11 place-items-center rounded-lg text-ink hover:bg-key md:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -66,11 +66,11 @@ export function SiteHeader() {
         </div>
       </div>
       {open && (
-        <nav id="mobile-nav" aria-label="Main" className="border-t border-white/10 px-4 pb-5 pt-2 md:hidden">
+        <nav id="mobile-nav" aria-label="Main" className="border-t border-hair px-4 pb-5 pt-2 md:hidden">
           <ul className="grid gap-1">
             {LINKS.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} onClick={() => setOpen(false)} className="flex h-12 items-center rounded-lg px-3 font-display text-lg font-semibold text-cloud/90 hover:bg-white/8">
+                <Link href={l.href} onClick={() => setOpen(false)} className="flex h-12 items-center rounded-lg px-3 font-display text-lg font-semibold text-soft hover:bg-key">
                   {l.label}
                 </Link>
               </li>

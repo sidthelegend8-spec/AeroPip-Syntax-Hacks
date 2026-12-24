@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, BookMarked, CircleCheck, Clock } from "lucide-react";
+import { ArrowRight, BookMarked, CircleCheck, Clock } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
 import { getSubject, getSubjects, lessonQuestions } from "@/content";
 import { CurriculumSkeleton } from "@/components/marketing/CurriculumSkeleton";
@@ -53,24 +53,24 @@ async function SubjectContent({ params }) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <section className="bg-navy bg-graticule text-cloud">
+      <section className="border-b border-hair bg-rail text-ink">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
-          <nav aria-label="Breadcrumb" className="text-sm text-cloud/60">
-            <Link href="/curriculum" className="hover:text-cloud hover:underline">
+          <nav aria-label="Breadcrumb" className="text-sm text-muted">
+            <Link href="/curriculum" className="hover:text-ink hover:underline">
               Curriculum
             </Link>{" "}
-            / <span className="text-cloud/90">{s.title}</span>
+            / <span className="text-soft">{s.title}</span>
           </nav>
           <h1 className="mt-4 max-w-3xl text-4xl font-semibold leading-tight sm:text-5xl">{s.title}</h1>
-          <p className="mt-4 max-w-2xl text-lg text-cloud/75">{s.description}</p>
-          <p className="mt-4 text-sm text-cloud/60">
+          <p className="mt-4 max-w-2xl text-lg text-soft">{s.description}</p>
+          <p className="mt-4 text-sm text-muted">
             {s.lessons.length} lessons · {questionCount} original practice questions · Free, no account needed
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Button href={`/learn/${s.id}/${s.lessons[0].id}`} size="lg">
               Start lesson 1 <ArrowRight aria-hidden="true" className="h-5 w-5" />
             </Button>
-            <Button href="/learn" size="lg" variant="ghost-light" className="ring-1 ring-inset ring-white/20">
+            <Button href="/learn" size="lg" variant="secondary">
               Open your dashboard
             </Button>
           </div>
@@ -79,31 +79,31 @@ async function SubjectContent({ params }) {
 
       <div className="mx-auto grid max-w-6xl gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_20rem] lg:py-20">
         <section aria-labelledby="lessons-title">
-          <h2 id="lessons-title" className="text-2xl font-semibold text-navy">
+          <h2 id="lessons-title" className="text-2xl font-semibold text-ink">
             Lessons
           </h2>
           <ol className="mt-6 grid gap-4">
             {s.lessons.map((l) => (
-              <li key={l.id} className="rounded-card border border-line bg-white p-5 shadow-card sm:p-6">
+              <li key={l.id} className="rounded-card bg-card p-5 shadow-card sm:p-6">
                 <div className="flex items-start gap-4">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-navy font-mono font-bold text-sky">{l.order}</span>
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-chip bg-key font-bold tabular text-ink">{l.order}</span>
                   <div className="min-w-0">
-                    <h3 className="text-xl font-semibold text-navy">
+                    <h3 className="text-xl font-semibold text-ink">
                       <Link href={`/curriculum/${s.id}/${l.id}`} className="hover:underline">
                         {l.title}
                       </Link>
                     </h3>
-                    <p className="mt-1 text-ink-soft">{l.objective}</p>
+                    <p className="mt-1 text-soft">{l.objective}</p>
                     {l.concepts.length > 0 && (
                       <ul className="mt-3 flex flex-wrap gap-2">
                         {l.concepts.map((c) => (
-                          <li key={c.id} className="rounded-full bg-mist px-3 py-1 text-xs font-medium text-navy">
+                          <li key={c.id} className="rounded-chip bg-key px-3 py-1 text-xs font-medium text-ink">
                             {c.label}
                           </li>
                         ))}
                       </ul>
                     )}
-                    <p className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-ink-muted">
+                    <p className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-muted">
                       <Clock aria-hidden="true" className="h-3.5 w-3.5" /> About {l.estimatedMinutes} minutes
                     </p>
                   </div>
@@ -113,34 +113,34 @@ async function SubjectContent({ params }) {
           </ol>
         </section>
         <aside className="grid content-start gap-6">
-          <section aria-labelledby="outcomes-title" className="rounded-card border border-line bg-white p-5 shadow-card">
-            <h2 id="outcomes-title" className="font-display text-lg font-semibold text-navy">
+          <section aria-labelledby="outcomes-title" className="rounded-card bg-card p-5 shadow-card">
+            <h2 id="outcomes-title" className="font-display text-lg font-semibold text-ink">
               You&apos;ll be able to
             </h2>
             <ul className="mt-3 grid gap-2">
               {s.outcomes.map((o) => (
-                <li key={o} className="flex gap-2 text-sm text-navy">
-                  <CircleCheck aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-success" />
+                <li key={o} className="flex gap-2 text-sm text-ink">
+                  <CircleCheck aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-good" />
                   {o}
                 </li>
               ))}
             </ul>
           </section>
-          <section aria-labelledby="refs-title" className="rounded-card border border-line bg-white p-5 shadow-card">
-            <h2 id="refs-title" className="flex items-center gap-2 font-display text-lg font-semibold text-navy">
-              <BookMarked aria-hidden="true" className="h-5 w-5 text-sky-ink" /> References
+          <section aria-labelledby="refs-title" className="rounded-card bg-card p-5 shadow-card">
+            <h2 id="refs-title" className="flex items-center gap-2 font-display text-lg font-semibold text-ink">
+              <BookMarked aria-hidden="true" className="h-5 w-5 text-link" /> References
             </h2>
             <ul className="mt-3 grid gap-3 text-sm">
               {refs.map((r) => (
                 <li key={r.url + r.title}>
-                  <a href={r.url} className="font-medium text-sky-ink hover:underline" rel="noopener noreferrer" target="_blank">
+                  <a href={r.url} className="font-medium text-link hover:underline" rel="noopener noreferrer" target="_blank">
                     {r.title}
                   </a>
-                  {r.docId && <span className="block text-xs text-ink-muted">{r.docId}</span>}
+                  {r.docId && <span className="block text-xs text-muted">{r.docId}</span>}
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-xs leading-relaxed text-ink-muted">
+            <p className="mt-4 text-xs leading-relaxed text-muted">
               Lessons are original explanations written for beginners. They are organized with the Private Pilot ACS in mind but are not FAA-approved training.
             </p>
           </section>

@@ -139,6 +139,7 @@ describe("reports and feedback", () => {
 
   it("are described before anyone sends one: what, where, how long and how to delete", () => {
     expect(privacy).toMatch(/3\.7 Reports and feedback/);
+    expect(privacy).toMatch(/a short error code/);
     expect(privacy).toMatch(/3\.8 Microphone/);
     expect(privacy).toMatch(/deleted after 12 months/);
     expect(privacy).toMatch(/send another one/);
