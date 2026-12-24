@@ -14,10 +14,14 @@ const jsxInJs = {
 export default defineConfig({
   plugins: [jsxInJs],
   resolve: {
-    alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
+    alias: {
+      "@": fileURLToPath(new URL("./src", import.meta.url)),
+      "server-only": fileURLToPath(new URL("./src/test/server-only.js", import.meta.url)),
+    },
   },
   test: {
     environment: "node",
     include: ["src/**/*.test.js"],
+    server: { deps: { inline: ["@neon/auth"] } }, // it imports "next/headers", which only a bundler can find
   },
 });

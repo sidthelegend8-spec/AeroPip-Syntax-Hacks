@@ -1,60 +1,112 @@
 import { NEXT_KEY, safeNextPath } from "./redirect";
 
 // Google sign-in state for one browser tab, shared by every component through useSyncExternalStore.
-// The Supabase client and the auth-settings request are injected so this can be tested without a network.
+// The sign-in itself is an HttpOnly cookie this code can't read. What is kept here is only who the account belongs to,
+// so signed-in learners see their progress at once and offline, and guests cost no request at all.
+
+export const ACCOUNT_KEY = "contrail.account.v1";
 
 export const AUTH_INITIAL = Object.freeze({
   status: "loading", // "loading" | "signed-in" | "signed-out"
   user: null,
-  configured: false,
-  googleEnabled: false,
+  available: false, // sign-in is switched on
   busy: false,
   error: null,
 });
 
-export function userFromSession(session) {
-  const u = session?.user;
-  if (!u) return null;
-  const meta = u.user_metadata ?? {};
-  const name = meta.full_name || meta.name || (u.email ? u.email.split("@")[0] : "Learner");
-  return {
-    id: u.id,
-    email: u.email ?? null,
-    name,
-    firstName: meta.given_name || name.split(" ")[0],
-    avatarUrl: meta.avatar_url || meta.picture || null,
-  };
+const SESSION = "/api/auth/session";
+const PROBLEMS = {
+  0: "Check your connection and try again.",
+  401: "Your sign-in has ended. Please sign in again first.",
+  429: "Too many people are signing in. Please try again in a minute.",
+};
+const problem = (what, status) => `${what} ${PROBLEMS[status] ?? "It isn't working right now. Please try again later."}`;
+
+/** The account as the screens use it. */
+export function accountFromUser(user) {
+  if (!user) return null;
+  const name = user.name || user.email?.split("@")[0] || "Learner";
+  return { id: user.id, email: user.email ?? null, name, firstName: name.split(" ")[0], avatarUrl: user.image ?? null };
 }
 
 /**
  * @param {{
- *   loadSupabase: () => Promise<any | null>,
- *   fetchSettings: () => Promise<any>,
- *   storage?: Storage | null,
- *   origin?: () => string,
- * }} deps
+ *   enabled: boolean,
+ *   api: (method: string, path: string, body?: object, account?: string) => Promise<{ status: number, body: any }>,
+ *   storage: Storage | null, session: Storage | null,
+ *   openPage: (url: string) => void,
+ * }} deps `storage` remembers the account on this device, `session` where to return after Google. Null if blocked.
  */
-export function createAuthClient({ loadSupabase, fetchSettings, storage = null, origin = () => window.location.origin }) {
+export function createAuthClient({ enabled, api, storage, session, openPage }) {
   let state = AUTH_INITIAL;
-  let supabase = null;
   let started = null;
+  let noted = Boolean(storage); // the browser's note of who is signed in is up to date
   const listeners = new Set();
   const set = (patch) => {
     state = { ...state, ...patch };
     listeners.forEach((l) => l());
   };
-  const fromSession = (session) => ({ status: session ? "signed-in" : "signed-out", user: userFromSession(session) });
+
+  function savedAccount() {
+    try {
+      const account = JSON.parse(storage.getItem(ACCOUNT_KEY));
+      return typeof account?.id === "string" && typeof account.name === "string" ? account : null;
+    } catch {
+      return null;
+    }
+  }
+
+  const show = (account) => set({ status: account ? "signed-in" : "signed-out", user: account });
+  function remember(account) {
+    try {
+      if (account) storage?.setItem(ACCOUNT_KEY, JSON.stringify(account));
+      else storage?.removeItem(ACCOUNT_KEY);
+      noted = Boolean(storage);
+    } catch {
+      noted = false; // Storage is full. The learner is signed in until this tab closes.
+    }
+    show(account);
+  }
 
   async function start() {
-    supabase = await loadSupabase();
-    if (!supabase) {
-      set({ status: "signed-out", configured: false });
-      return;
+    if (!enabled) return show(null);
+    set({ available: true });
+    const saved = savedAccount();
+    if (saved || storage) show(saved);
+    if (!saved && storage) return;
+    const { status, body } = await api("GET", SESSION);
+    // No answer (offline, or our server is down) is no reason to sign anyone out.
+    if (status === 200 && (state.user?.id ?? null) === (saved?.id ?? null)) remember(accountFromUser(body.user));
+    else if (state.status === "loading") show(null);
+  }
+
+  /** Runs one request that keeps the buttons busy. Resolves to true if it worked. */
+  async function change(method, path, what, onDone) {
+    set({ busy: true, error: null });
+    const { status } = await api(method, path, undefined, state.user?.id);
+    if (status !== 204) {
+      set({ busy: false, error: problem(what, status) });
+      if (status === 401) sessionEnded(state.user?.id);
+      return false;
     }
-    // Keep state in step with sign-in, sign-out and token changes, including from other tabs.
-    supabase.auth.onAuthStateChange((_event, session) => set(fromSession(session)));
-    const [{ data }, settings] = await Promise.all([supabase.auth.getSession(), fetchSettings().catch(() => null)]);
-    set({ ...fromSession(data.session), configured: true, googleEnabled: Boolean(settings?.external?.google) });
+    onDone?.();
+    set({ busy: false });
+    remember(null);
+    return true;
+  }
+
+  /** Someone signed in or out elsewhere in this browser. Resolves to true if this page showed the wrong person. */
+  function catchUp() {
+    const saved = savedAccount();
+    if (!saved && !noted) return false; // a missing note says nothing if it couldn't be written
+    const wrong = enabled && (saved?.id ?? null) !== (state.user?.id ?? null);
+    if (wrong) show(saved);
+    return wrong;
+  }
+
+  /** The server refused `account`: its sign-in has ended, or someone else has signed in since. They stay signed in. */
+  function sessionEnded(account) {
+    if (!catchUp() && state.user?.id === account) remember(null);
   }
 
   return {
@@ -65,64 +117,70 @@ export function createAuthClient({ loadSupabase, fetchSettings, storage = null, 
       return () => listeners.delete(listener);
     },
 
-    /** Read the session once per tab. Later calls return the same promise. */
+    /** Finds out who is signed in, once per tab. Later calls return the same promise. */
     start() {
-      started ??= start().catch(() => set({ status: "signed-out", configured: false }));
+      started ??= start();
       return started;
     },
 
     /** Leaves the page for Google. `next` is where to land afterwards. */
     async signInWithGoogle({ next } = {}) {
-      if (!supabase) return;
+      if (!enabled) return;
       set({ busy: true, error: null });
       try {
-        storage?.setItem(NEXT_KEY, safeNextPath(next));
+        session?.setItem(NEXT_KEY, safeNextPath(next));
       } catch {
         // Without sessionStorage the learner lands on the dashboard instead.
       }
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: `${origin()}/auth/callback`, queryParams: { prompt: "select_account" } },
-      });
-      if (error) set({ busy: false, error: "Google sign-in could not start. Please try again." });
+      const { status, body } = await api("POST", "/api/auth/google", {});
+      if (status === 200 && URL.canParse(body?.url) && new URL(body.url).protocol === "https:") openPage(body.url);
+      else set({ busy: false, error: problem("Google sign-in could not start.", status) });
     },
 
-    /** Finishes the redirect from Google. Returns where to go next, or an error message. */
+    /** Finishes the redirect from Google. Resolves to where to go next, or an error message. */
     async completeSignIn(href) {
-      await this.start();
-      const url = new URL(href);
-      const fail = (message) => {
-        set({ busy: false, error: message });
-        return { ok: false, error: message };
+      const fail = (error) => {
+        set({ busy: false, error });
+        return { ok: false, error };
       };
-      if (!supabase) return fail("Sign-in isn't available right now.");
-      const oauthError = url.searchParams.get("error_description") || url.searchParams.get("error");
-      if (oauthError) return fail(oauthError === "access_denied" ? "Sign-in was cancelled." : "Google sign-in didn't complete. Please try again.");
-      const code = url.searchParams.get("code");
-      if (!code) return fail("This sign-in link is missing its code. Please try signing in again.");
-      const { data, error } = await supabase.auth.exchangeCodeForSession(code);
-      if (error) return fail("That sign-in link has expired or was already used. Please try again.");
+      if (!enabled) return fail("Sign-in isn't available right now.");
+      const { searchParams } = new URL(href);
+      const refused = searchParams.get("error");
+      if (refused) return fail(refused === "access_denied" ? "Sign-in was cancelled." : "Google sign-in didn't complete. Please try again.");
+      const verifier = searchParams.get("neon_auth_session_verifier");
+      if (!verifier) return fail("This sign-in link is missing its code. Please try signing in again.");
+      const { status, body } = await api("POST", SESSION, { verifier });
+      if (status !== 200) return fail(problem("Sign-in didn't finish.", status));
+      if (!body.user) return fail("That sign-in link has expired or was already used. Please try again.");
       let next = null;
       try {
-        next = storage?.getItem(NEXT_KEY);
-        storage?.removeItem(NEXT_KEY);
+        next = session?.getItem(NEXT_KEY);
+        session?.removeItem(NEXT_KEY);
       } catch {
         next = null;
       }
-      set({ ...fromSession(data.session), busy: false, error: null });
+      set({ busy: false, error: null, available: true });
+      remember(accountFromUser(body.user));
       return { ok: true, next: safeNextPath(next) };
     },
 
     /** Signs out on this device only. Other devices stay signed in. */
-    async signOut() {
-      if (!supabase) return;
-      set({ busy: true });
-      await supabase.auth.signOut({ scope: "local" });
-      set({ status: "signed-out", user: null, busy: false });
+    signOut: () => change("POST", "/api/auth/sign-out", "You're still signed in."),
+
+    /** Deletes the account for good. `clearDevice` runs once it is gone, before the screens change. */
+    deleteAccount: (clearDevice) => change("DELETE", "/api/account", "Your account wasn't deleted.", clearDevice),
+
+    sessionEnded,
+
+    /** Another tab signed in or out. */
+    otherTabChanged: catchUp,
+
+    /** The page came back from the browser's memory, for example after Back from Google. It may be out of date. */
+    pageShown() {
+      if (state.busy) set({ busy: false });
+      catchUp();
     },
 
-    clearError() {
-      set({ error: null });
-    },
+    clearError: () => set({ error: null }),
   };
 }

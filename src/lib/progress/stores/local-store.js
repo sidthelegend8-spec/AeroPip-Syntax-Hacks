@@ -14,9 +14,13 @@ const docSchema = z.object({
   drafts: z.record(z.string(), z.unknown()).default({}),
 });
 
-function freshDoc(timeZone, learnerId) {
+export function freshProfile(timeZone, learnerId) {
   const profile = newProfile({ timeZone });
-  return { version: 1, profile: learnerId ? { ...profile, learnerId } : profile, events: [], drafts: {} };
+  return learnerId ? { ...profile, learnerId } : profile;
+}
+
+function freshDoc(timeZone, learnerId) {
+  return { version: 1, profile: freshProfile(timeZone, learnerId), events: [], drafts: {} };
 }
 
 /** Storage key for a learner. Guests use the original key, so existing guest progress keeps working. */
@@ -97,6 +101,10 @@ export function createLocalStore({ storage, timeZone, namespace = null }) {
     async load() {
       return read();
     },
+    /** The latest saved copy, including changes made in another tab. */
+    refresh: read,
+    /** Saves a whole copy that has already been checked. */
+    write: ({ profile, events, drafts }) => write({ version: 1, profile, events, drafts }),
     async appendEvents(events) {
       const valid = events.map((e) => eventSchema.parse(e));
       const base = current();
@@ -141,15 +149,22 @@ export function createLocalStore({ storage, timeZone, namespace = null }) {
   };
 }
 
-/** Used when the browser blocks localStorage. Nothing survives closing the tab. */
-export function createMemoryStore({ timeZone, namespace = null }) {
+/** Stands in for localStorage when the browser blocks it. Nothing survives closing the tab. */
+export function memoryStorage() {
   const map = new Map();
-  const storage = {
-    getItem: (k) => (map.has(k) ? map.get(k) : null),
+  return {
+    getItem: (k) => map.get(k) ?? null,
     setItem: (k, v) => map.set(k, v),
     removeItem: (k) => map.delete(k),
+    key: (i) => [...map.keys()][i] ?? null,
+    get length() {
+      return map.size;
+    },
   };
-  return { ...createLocalStore({ storage, timeZone, namespace }), mode: "memory", subscribe: () => () => {} };
+}
+
+export function createMemoryStore({ timeZone, namespace = null }) {
+  return { ...createLocalStore({ storage: memoryStorage(), timeZone, namespace }), mode: "memory", subscribe: () => () => {} };
 }
 
 export function browserStorageAvailable() {

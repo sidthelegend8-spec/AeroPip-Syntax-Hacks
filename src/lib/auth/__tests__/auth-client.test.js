@@ -1,150 +1,235 @@
 import { describe, expect, it, vi } from "vitest";
-import { AUTH_INITIAL, createAuthClient, userFromSession } from "../auth-client";
+import { ACCOUNT_KEY, AUTH_INITIAL, accountFromUser, createAuthClient } from "../auth-client";
 import { NEXT_KEY, safeNextPath } from "../redirect";
 
-const session = {
-  user: {
-    id: "u-1",
-    email: "ava@example.com",
-    user_metadata: { full_name: "Ava Lin", given_name: "Ava", avatar_url: "https://example.com/a.png" },
-  },
-};
+const user = { id: "u-1", name: "Ava Lin", email: "ava@example.com", image: "https://example.com/a.png" };
 
-function fakeSupabase({ initial = null, exchangeError = null } = {}) {
-  let listener = null;
-  const sb = {
-    auth: {
-      onAuthStateChange: vi.fn((cb) => {
-        listener = cb;
-        return { data: { subscription: { unsubscribe() {} } } };
-      }),
-      getSession: vi.fn(async () => ({ data: { session: initial } })),
-      signInWithOAuth: vi.fn(async () => ({ error: null })),
-      exchangeCodeForSession: vi.fn(async () => (exchangeError ? { data: {}, error: exchangeError } : { data: { session }, error: null })),
-      signOut: vi.fn(async () => {
-        listener?.("SIGNED_OUT", null);
-        return { error: null };
-      }),
-    },
-    emit: (event, s) => listener?.(event, s),
-  };
-  return sb;
-}
-
-function memoryStorage() {
-  const m = new Map();
+function memoryStorage(entries = {}) {
+  const m = new Map(Object.entries(entries));
   return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) };
 }
+const signedInBefore = () => memoryStorage({ [ACCOUNT_KEY]: JSON.stringify(accountFromUser(user)) });
 
-const make = (sb, { google = true, storage = memoryStorage() } = {}) =>
-  createAuthClient({
-    loadSupabase: async () => sb,
-    fetchSettings: async () => ({ external: { google } }),
-    storage,
-    origin: () => "https://contrail.test",
-  });
+/** `answers` maps "METHOD /path" to { status, body }. Anything else is a lost connection. */
+function make(answers = {}, { storage = memoryStorage(), session = memoryStorage(), enabled = true } = {}) {
+  const api = vi.fn(async (method, path) => answers[`${method} ${path}`] ?? { status: 0, body: null });
+  const openPage = vi.fn();
+  return { client: createAuthClient({ enabled, api, storage, session, openPage }), api, openPage, storage, session };
+}
 
 describe("safeNextPath", () => {
   it("only allows same-site paths", () => {
     expect(safeNextPath("/practice")).toBe("/practice");
     expect(safeNextPath("/learn/flight-fundamentals/lift-and-drag")).toBe("/learn/flight-fundamentals/lift-and-drag");
-    expect(safeNextPath("https://evil.example")).toBe("/learn");
-    expect(safeNextPath("//evil.example")).toBe("/learn");
-    expect(safeNextPath("/\\evil.example")).toBe("/learn");
-    expect(safeNextPath("/auth/callback")).toBe("/learn");
-    expect(safeNextPath(null)).toBe("/learn");
+    for (const bad of ["https://evil.example", "//evil.example", "/\\evil.example", "/\t/evil.example", "/\n/evil.example", "/auth/callback", null]) {
+      expect(safeNextPath(bad), JSON.stringify(bad)).toBe("/learn");
+    }
   });
 });
 
-describe("userFromSession", () => {
-  it("maps Google profile fields", () => {
-    expect(userFromSession(session)).toEqual({
-      id: "u-1",
-      email: "ava@example.com",
-      name: "Ava Lin",
-      firstName: "Ava",
-      avatarUrl: "https://example.com/a.png",
-    });
-    expect(userFromSession(null)).toBeNull();
+describe("accountFromUser", () => {
+  it("keeps what the screens need", () => {
+    expect(accountFromUser(user)).toEqual({ id: "u-1", email: "ava@example.com", name: "Ava Lin", firstName: "Ava", avatarUrl: "https://example.com/a.png" });
+    expect(accountFromUser(null)).toBeNull();
   });
-
   it("falls back to the email name", () => {
-    expect(userFromSession({ user: { id: "x", email: "sam@example.com", user_metadata: {} } })).toMatchObject({ name: "sam", firstName: "sam" });
+    expect(accountFromUser({ id: "x", name: "", email: "sam@example.com", image: null })).toMatchObject({ name: "sam", firstName: "sam", avatarUrl: null });
   });
 });
 
-describe("auth client", () => {
+describe("opening the site", () => {
   it("starts in the same loading state as the server", () => {
-    const client = make(fakeSupabase());
-    expect(client.getState()).toBe(AUTH_INITIAL);
+    expect(make().client.getState()).toBe(AUTH_INITIAL);
   });
 
-  it("reports signed out, and whether Google is enabled", async () => {
-    const client = make(fakeSupabase());
+  it("treats a guest as signed out at once, without a request", async () => {
+    const { client, api } = make();
     await client.start();
-    expect(client.getState()).toMatchObject({ status: "signed-out", configured: true, googleEnabled: true, user: null });
-    const disabled = make(fakeSupabase(), { google: false });
-    await disabled.start();
-    expect(disabled.getState().googleEnabled).toBe(false);
+    expect(client.getState()).toMatchObject({ status: "signed-out", available: true, user: null });
+    expect(api).not.toHaveBeenCalled();
   });
 
-  it("is signed out and unconfigured when Supabase isn't set up", async () => {
-    const client = createAuthClient({ loadSupabase: async () => null, fetchSettings: async () => ({}) });
+  it("hides sign-in while it is switched off, and keeps the account for later", async () => {
+    const { client, api, storage } = make({}, { enabled: false, storage: signedInBefore() });
     await client.start();
-    expect(client.getState()).toMatchObject({ status: "signed-out", configured: false, googleEnabled: false });
+    expect(client.getState()).toMatchObject({ status: "signed-out", available: false });
+    expect(api).not.toHaveBeenCalled();
+    expect(storage.getItem(ACCOUNT_KEY)).not.toBeNull();
   });
 
-  it("restores an existing session", async () => {
-    const client = make(fakeSupabase({ initial: session }));
+  it("shows the account at once and checks it in the background", async () => {
+    const { client } = make({ "GET /api/auth/session": { status: 200, body: { user: { ...user, name: "Ava L" } } } }, { storage: signedInBefore() });
+    const started = client.start();
+    expect(client.getState()).toMatchObject({ status: "signed-in", user: { name: "Ava Lin" } });
+    await started;
+    expect(client.getState().user.name).toBe("Ava L");
+  });
+
+  it.each([["offline", undefined], ["with our server down", { status: 503, body: null }]])("stays signed in %s", async (_, answer) => {
+    const { client } = make(answer ? { "GET /api/auth/session": answer } : {}, { storage: signedInBefore() });
     await client.start();
-    expect(client.getState()).toMatchObject({ status: "signed-in", user: { id: "u-1", firstName: "Ava" } });
+    expect(client.getState().status).toBe("signed-in");
   });
 
-  it("starts Google sign-in with the callback URL and remembers where to return", async () => {
-    const sb = fakeSupabase();
-    const storage = memoryStorage();
-    const client = make(sb, { storage });
+  it("signs out when the sign-in has ended", async () => {
+    const { client, storage } = make({ "GET /api/auth/session": { status: 200, body: { user: null } } }, { storage: signedInBefore() });
+    await client.start();
+    expect(client.getState()).toMatchObject({ status: "signed-out", user: null });
+    expect(storage.getItem(ACCOUNT_KEY)).toBeNull();
+  });
+
+  it("asks the server when the browser blocks storage", async () => {
+    const { client } = make({ "GET /api/auth/session": { status: 200, body: { user } } }, { storage: null });
+    await client.start();
+    expect(client.getState().status).toBe("signed-in");
+  });
+
+  it("ignores a damaged saved account", async () => {
+    const { client } = make({}, { storage: memoryStorage({ [ACCOUNT_KEY]: "{oops" }) });
+    await client.start();
+    expect(client.getState().status).toBe("signed-out");
+  });
+});
+
+describe("signing in", () => {
+  it("opens Google and remembers where to return", async () => {
+    const { client, openPage, session } = make({ "POST /api/auth/google": { status: 200, body: { url: "https://accounts.google.com/x" } } });
     await client.start();
     await client.signInWithGoogle({ next: "/practice" });
-    expect(sb.auth.signInWithOAuth).toHaveBeenCalledWith({
-      provider: "google",
-      options: { redirectTo: "https://contrail.test/auth/callback", queryParams: { prompt: "select_account" } },
-    });
-    expect(storage.getItem(NEXT_KEY)).toBe("/practice");
+    expect(openPage).toHaveBeenCalledWith("https://accounts.google.com/x");
+    expect(session.getItem(NEXT_KEY)).toBe("/practice");
+    expect(client.getState().busy).toBe(true);
+    client.pageShown(); // back from Google with the Back button
+    expect(client.getState().busy).toBe(false);
   });
 
-  it("completes sign-in from the callback and returns the saved destination", async () => {
-    const storage = memoryStorage();
-    storage.setItem(NEXT_KEY, "/lessons");
-    const client = make(fakeSupabase(), { storage });
-    const result = await client.completeSignIn("https://contrail.test/auth/callback?code=abc");
-    expect(result).toEqual({ ok: true, next: "/lessons" });
+  it.each([
+    ["no connection", undefined, /connection/],
+    ["too many at once", { status: 429, body: null }, /minute/],
+    ["a problem on our side", { status: 503, body: null }, /right now/],
+    ["an unsafe address", { status: 200, body: { url: "javascript:alert(1)" } }, /right now/],
+  ])("explains %s", async (_, answer, message) => {
+    const { client, openPage } = make(answer ? { "POST /api/auth/google": answer } : {});
+    await client.start();
+    await client.signInWithGoogle();
+    expect(client.getState()).toMatchObject({ busy: false, error: expect.stringMatching(message) });
+    expect(openPage).not.toHaveBeenCalled();
+  });
+
+  it("finishes sign-in and returns the saved destination", async () => {
+    const session = memoryStorage({ [NEXT_KEY]: "/lessons" });
+    const { client, api, storage } = make({ "POST /api/auth/session": { status: 200, body: { user } } }, { session });
+    expect(await client.completeSignIn("https://pilotpip.test/auth/callback?neon_auth_session_verifier=abc")).toEqual({ ok: true, next: "/lessons" });
+    expect(api).toHaveBeenCalledWith("POST", "/api/auth/session", { verifier: "abc" });
     expect(client.getState()).toMatchObject({ status: "signed-in", user: { email: "ava@example.com" } });
-    expect(storage.getItem(NEXT_KEY)).toBeNull();
+    expect(JSON.parse(storage.getItem(ACCOUNT_KEY)).id).toBe("u-1");
+    expect(session.getItem(NEXT_KEY)).toBeNull();
   });
 
   it("explains a cancelled or failed sign-in", async () => {
-    const client = make(fakeSupabase());
-    expect(await client.completeSignIn("https://contrail.test/auth/callback?error=access_denied")).toEqual({ ok: false, error: "Sign-in was cancelled." });
-    expect((await client.completeSignIn("https://contrail.test/auth/callback")).ok).toBe(false);
-    const expired = make(fakeSupabase({ exchangeError: { message: "invalid" } }));
-    expect((await expired.completeSignIn("https://contrail.test/auth/callback?code=old")).error).toMatch(/expired/);
+    const at = (query, answer) => make(answer ? { "POST /api/auth/session": answer } : {}).client.completeSignIn(`https://pilotpip.test/auth/callback${query}`);
+    expect(await at("?error=access_denied")).toEqual({ ok: false, error: "Sign-in was cancelled." });
+    expect((await at("?error=server_error")).error).toMatch(/didn't complete/);
+    expect((await at("")).error).toMatch(/missing its code/);
+    expect((await at("?neon_auth_session_verifier=old", { status: 200, body: { user: null } })).error).toMatch(/expired/);
+    expect((await at("?neon_auth_session_verifier=x")).error).toMatch(/connection/);
+    const off = make({}, { enabled: false }).client;
+    expect((await off.completeSignIn("https://pilotpip.test/auth/callback?neon_auth_session_verifier=x")).error).toMatch(/isn't available/);
   });
+});
 
-  it("signs out on this device only", async () => {
-    const sb = fakeSupabase({ initial: session });
-    const client = make(sb);
-    await client.start();
-    await client.signOut();
-    expect(sb.auth.signOut).toHaveBeenCalledWith({ scope: "local" });
+describe("signing out and deleting the account", () => {
+  const started = async (answers) => {
+    const made = make({ "GET /api/auth/session": { status: 200, body: { user } }, ...answers }, { storage: signedInBefore() });
+    await made.client.start();
+    return made;
+  };
+
+  it("signs out", async () => {
+    const { client, storage } = await started({ "POST /api/auth/sign-out": { status: 204, body: null } });
+    expect(await client.signOut()).toBe(true);
     expect(client.getState()).toMatchObject({ status: "signed-out", user: null, busy: false });
+    expect(storage.getItem(ACCOUNT_KEY)).toBeNull();
   });
 
-  it("follows auth changes from other tabs", async () => {
-    const sb = fakeSupabase();
-    const client = make(sb);
+  it("doesn't claim to be signed out when it couldn't reach the server", async () => {
+    const { client } = await started({});
+    expect(await client.signOut()).toBe(false);
+    expect(client.getState()).toMatchObject({ status: "signed-in", busy: false, error: expect.stringMatching(/connection/) });
+  });
+
+  it("deletes the account, clearing this device before anything else reacts", async () => {
+    const { client, api } = await started({ "DELETE /api/account": { status: 204, body: null } });
+    const clear = vi.fn(() => expect(client.getState().status).toBe("signed-in"));
+    expect(await client.deleteAccount(clear)).toBe(true);
+    expect(clear).toHaveBeenCalledOnce();
+    expect(client.getState().status).toBe("signed-out");
+    expect(api).toHaveBeenLastCalledWith("DELETE", "/api/account", undefined, "u-1"); // only the account on screen
+  });
+
+  it.each([[0, /connection/], [503, /right now/], [401, /sign in again/i]])("explains why an account wasn't deleted (%i)", async (status, message) => {
+    const { client } = await started({ "DELETE /api/account": { status, body: null } });
+    const clear = vi.fn();
+    expect(await client.deleteAccount(clear)).toBe(false);
+    expect(clear).not.toHaveBeenCalled();
+    expect(client.getState().error).toMatch(message);
+  });
+
+  it("follows another tab", async () => {
+    const { client, storage } = await started({});
+    storage.removeItem(ACCOUNT_KEY);
+    client.otherTabChanged();
+    expect(client.getState().status).toBe("signed-out");
+    storage.setItem(ACCOUNT_KEY, JSON.stringify(accountFromUser({ ...user, id: "u-2" })));
+    client.otherTabChanged();
+    expect(client.getState()).toMatchObject({ status: "signed-in", user: { id: "u-2" } });
+  });
+
+  const someoneElse = (storage) => storage.setItem(ACCOUNT_KEY, JSON.stringify(accountFromUser({ ...user, id: "u-2" })));
+
+  it("catches up when the Back button brings back an old page", async () => {
+    const { client, storage } = await started({});
+    someoneElse(storage);
+    client.pageShown();
+    expect(client.getState()).toMatchObject({ status: "signed-in", user: { id: "u-2" }, busy: false });
+  });
+
+  it.each([
+    ["full", () => ({ ...memoryStorage(), setItem: () => { throw new Error("full"); } })],
+    ["blocked", () => null],
+  ])("stays signed in after the Back button when browser storage is %s", async (_, storage) => {
+    const { client } = make({ "POST /api/auth/session": { status: 200, body: { user } } }, { storage: storage() });
     await client.start();
-    sb.emit("SIGNED_IN", session);
+    await client.completeSignIn("https://pilotpip.test/auth/callback?neon_auth_session_verifier=good");
     expect(client.getState().status).toBe("signed-in");
+    client.pageShown();
+    expect(client.getState()).toMatchObject({ status: "signed-in", user: { id: "u-1" } });
+  });
+
+  it("shows who is signed in now when an old page may not delete the account", async () => {
+    const { client, storage } = await started({ "DELETE /api/account": { status: 401, body: null } });
+    someoneElse(storage);
+    expect(await client.deleteAccount(vi.fn())).toBe(false);
+    expect(client.getState()).toMatchObject({ status: "signed-in", user: { id: "u-2" }, busy: false, error: expect.stringMatching(/wasn't deleted/) });
+  });
+
+  it("shows whoever signed in since, instead of signing them out, when an old page is refused", async () => {
+    const { client, storage } = await started({});
+    someoneElse(storage);
+    client.sessionEnded("u-1");
+    expect(client.getState()).toMatchObject({ status: "signed-in", user: { id: "u-2" } });
+    client.sessionEnded("u-2");
+    expect(client.getState()).toMatchObject({ status: "signed-out", user: null });
+    expect(storage.getItem(ACCOUNT_KEY)).toBeNull();
+  });
+
+  // On public pages the header follows the new person, but the last person's progress stays open until a learning page.
+  it("keeps the new person signed in when only the last person's leftover progress is refused", async () => {
+    const { client, storage } = await started({});
+    someoneElse(storage);
+    client.otherTabChanged();
+    client.sessionEnded("u-1");
+    expect(client.getState()).toMatchObject({ status: "signed-in", user: { id: "u-2" } });
+    expect(JSON.parse(storage.getItem(ACCOUNT_KEY)).id).toBe("u-2");
   });
 });

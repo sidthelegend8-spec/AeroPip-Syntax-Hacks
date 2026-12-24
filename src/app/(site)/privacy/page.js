@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "Privacy Policy",
   description:
-    "How PilotPip handles information: no accounts, progress saved only in your browser, no cookies, analytics, tracking or advertising.",
+    "How PilotPip handles information: no account needed, no ads and no data sales. Progress stays in your browser unless you sign in with Google to save it to an account.",
   path: "/privacy",
 });
 
@@ -16,10 +16,12 @@ const SECTIONS = [
     title: "Short version",
     body: (
       <ul>
-        <li>You do not need an account, and there is no sign-in.</li>
-        <li>Your progress is saved only in your browser. We never receive it.</li>
-        <li>We do not sell your data. We do not run ads. We do not use analytics or tracking tools.</li>
-        <li>You can delete your progress at any time on the Settings page.</li>
+        <li>You do not need an account. Without one, your progress is saved only in your browser and we never receive it.</li>
+        <li>If you choose to sign in with Google, we store your name, email address, profile picture and progress, so you can use them on any device.</li>
+        <li>We do not sell your data, run ads or follow you to other sites.</li>
+        <li>We count page views with a tool from our hosting provider that does not use cookies, so we know which pages people use.</li>
+        <li>If you send a report or feedback, we receive what you wrote, the page you were on and your type of browser. We do not ask who you are.</li>
+        <li>You can delete your progress, or your whole account, at any time on the Settings page.</li>
         <li>The Service is for people aged 13 and older.</li>
         <li>The Service is not affiliated with, endorsed by, or approved by the FAA.</li>
       </ul>
@@ -35,8 +37,8 @@ const SECTIONS = [
           under 13, do not use the Service.
         </p>
         <p>
-          The Service never asks for your name, email address or other contact details. If you believe a child under 13 has sent us personal data, for example by email,
-          contact <ContactEmail /> and we will delete it as soon as we can.
+          You can use every lesson without giving us your name, email address or other contact details. Signing in is optional and only for people aged 13 and older. If you
+          believe a child under 13 has signed in or sent us personal data, for example by email or in a report, contact <ContactEmail /> and we will delete it as soon as we can.
         </p>
       </>
     ),
@@ -46,11 +48,11 @@ const SECTIONS = [
     title: "What we collect",
     body: (
       <>
-        <h3>3.1 Your learning progress stays in your browser</h3>
+        <h3>3.1 Without an account, your progress stays in your browser</h3>
         <p>
-          You use PilotPip without an account. Your lesson progress, answers, XP, streaks, achievements, daily goal, review list, reminder preferences, Pip&apos;s stage and any
-          display name you choose are saved only in your browser on the device you use. Your device&apos;s time zone is saved with them so that streaks and daily goals follow
-          your local calendar days.
+          If you use PilotPip without signing in, your lesson progress, answers, XP, streaks, achievements, daily goal, review list, reminder preferences, Pip&apos;s stage and
+          any display name you choose are saved only in your browser on the device you use. Your device&apos;s time zone is saved with them so that streaks and daily goals
+          follow your local calendar days.
         </p>
         <p>This progress is not sent to us, and we do not keep a copy. Because it is only on your device:</p>
         <ul>
@@ -62,9 +64,33 @@ const SECTIONS = [
           You can download a copy at any time from the <Link href="/settings">Settings</Link> page.
         </p>
 
-        <h3>3.2 Information collected automatically</h3>
+        <h3>3.2 If you sign in with Google</h3>
+        <p>Signing in is optional. It saves your progress to an account, so you can use it on any device. When you sign in, we store:</p>
+        <ul>
+          <li>
+            <strong>From Google:</strong> your name, email address, profile picture and Google account ID, and the sign-in tokens Google gives us to confirm it is you. We never
+            see your Google password, and we do not ask for your contacts, your files or anything else in your Google account.
+          </li>
+          <li>
+            <strong>About each sign-in:</strong> the date and time, the internet (IP) address and the type of browser. These help keep accounts secure.
+          </li>
+          <li>
+            <strong>Your progress and settings:</strong> each answer, finished lesson and practice session with its date and time, half-finished lessons, display name, daily goal,
+            time zone and reminder choices.
+          </li>
+        </ul>
         <p>
-          We do not keep a database of learners. Our hosting provider, Vercel Inc., receives standard technical information when your browser asks for a page: your IP address,
+          When you sign in for the first time on a device, what you did there without an account moves into your account. A copy of your account&apos;s progress is also kept in
+          your browser, so lessons work without a connection. Signing out removes that copy once everything in it has been saved to your account.
+        </p>
+        <p>
+          Accounts are stored for us in the United States by Neon, our database and sign-in provider. Only you can see your progress on the Service: there are no public profiles
+          or leaderboards. We look at an account only to fix a problem, keep the Service secure or answer a request from you.
+        </p>
+
+        <h3>3.3 Information collected automatically</h3>
+        <p>
+          Our hosting provider, Vercel Inc., receives standard technical information when your browser asks for a page: your IP address,
           browser and device type, the pages requested, and the time of each request. These request logs are used only to deliver the Service, keep it secure and reliable, and
           fix errors. Vercel handles them under its own{" "}
           <a href="https://vercel.com/legal/privacy-policy" rel="noreferrer">
@@ -72,21 +98,54 @@ const SECTIONS = [
           </a>
           .
         </p>
-        <p>We do not use third-party analytics, tracking pixels, advertising tools or social media plugins.</p>
-
-        <h3>3.3 Cookies and browser storage</h3>
+        <h3>3.4 Page views</h3>
         <p>
-          PilotPip does not set cookies. It uses storage in your browser, such as local storage, only to save your progress and settings on your device. We do not use
-          advertising cookies, and we do not allow third parties to track you on the Service.
+          We use Vercel Web Analytics, a tool from our hosting provider, to count visits. When you open a page, your browser sends Vercel:
+        </p>
+        <ul>
+          <li>The page address, without anything after a question mark in it.</li>
+          <li>The address of the site or app that brought you here, if your browser shares it.</li>
+          <li>The date and time.</li>
+          <li>Your browser, operating system and type of device.</li>
+        </ul>
+        <p>
+          Vercel also works out your approximate location (country, region and city) from the request. To count each visitor once, it makes a code from the request and throws it
+          away after 24 hours. It does not use cookies, and the code cannot follow you to other sites. We see only totals, such as how many people opened a page. Your account, answers,
+          progress, display name and recordings are never part of this.
+        </p>
+        <p>We do not use tracking pixels, advertising tools or social media plugins.</p>
+
+        <h3>3.5 Cookies and browser storage</h3>
+        <p>
+          PilotPip does not set cookies unless you sign in. If you do, it sets cookies that keep you signed in and keep your account safe. They are used for nothing else, and
+          signing out removes them. While you are signing in, Google and Neon use cookies on their own pages too.
+        </p>
+        <p>
+          PilotPip also uses storage in your browser, such as local storage, to save your progress and settings and, while you are signed in, your name, email address and picture
+          address. We do not use advertising cookies, and we do not let advertisers or social networks track you on the Service.
         </p>
 
-        <h3>3.4 Messages you send us</h3>
+        <h3>3.6 Messages you send us</h3>
         <p>
           If you email us, for example to report an error, ask a question or make a privacy request, we receive your email address and whatever you include in your message. Do
           not send sensitive personal data. We use messages only to reply to you and to improve the Service.
         </p>
 
-        <h3>3.5 Microphone, in the Radio practice lab</h3>
+        <h3>3.7 Reports and feedback</h3>
+        <p>PilotPip has buttons for reporting a problem and sharing an idea. Using them is optional. When you send one, we receive:</p>
+        <ul>
+          <li>The option you chose and anything you wrote.</li>
+          <li>The page you were on and, if you reported a question, which question it was.</li>
+          <li>Your type of browser and device, and the size of your screen.</li>
+          <li>The date and time.</li>
+        </ul>
+        <p>
+          We do not ask for your name or contact details, so please leave them out. A report does not include your account, your answers, your progress or your display
+          name, and we do not save your IP address with it. We use reports only to fix problems and improve the Service. They are stored for us in the United States by Neon, our
+          database provider.
+        </p>
+
+        <h3>3.8 Microphone, in the Radio practice lab</h3>
         <p>
           The Radio practice lab has an optional button that records you saying a radio call, so you can hear yourself. Your browser asks for permission the first time you press
           it, and the microphone is off again as soon as the recording ends. The recording stays in the open page on your device. It is never sent to us or anyone else, and it is
@@ -102,9 +161,12 @@ const SECTIONS = [
       <>
         <p>We use the limited information described above to:</p>
         <ul>
-          <li>Provide the lessons and show your progress in your browser.</li>
+          <li>Provide the lessons and show your progress.</li>
+          <li>If you sign in, know it is you and keep your progress the same on all your devices.</li>
           <li>Keep the Service secure, prevent abuse and fix errors.</li>
-          <li>Reply to questions, feedback, error reports and privacy requests.</li>
+          <li>See which pages people use, so we know what to improve.</li>
+          <li>Fix the problems people report and improve the Service with their ideas.</li>
+          <li>Reply to questions, feedback, error reports and privacy requests sent by email.</li>
           <li>Meet legal requirements.</li>
         </ul>
         <p>We do not sell personal data. We do not use it for ads. We do not share it with flight schools or instructors.</p>
@@ -119,8 +181,10 @@ const SECTIONS = [
         <p>We share information only in these cases:</p>
         <ul>
           <li>
-            With service providers that run the Service for us, such as our hosting provider (Vercel) and our email provider. They may use it only to provide those services.
+            With service providers that run the Service for us, such as our hosting and page view provider (Vercel), the provider that stores accounts, progress, reports and
+            feedback (Neon) and our email provider. They may use it only to provide those services.
           </li>
+          <li>With Google, only if you sign in: Google learns that you signed in to PilotPip. We do not send Google your progress.</li>
           <li>When the law requires it, or when we need to protect the rights, safety or security of users or the public.</li>
           <li>
             If the project is transferred to a new owner, information may be transferred as part of that change. We will post a notice before a transfer that changes this
@@ -137,10 +201,20 @@ const SECTIONS = [
     body: (
       <ul>
         <li>
-          <strong>Your progress</strong> stays in your browser until you reset it or clear your browser data. We do not keep a copy.
+          <strong>Progress without an account</strong> stays in your browser until you reset it or clear your browser data. We do not keep a copy.
+        </li>
+        <li>
+          <strong>Your account and its progress</strong> are kept until you delete them. Our database provider may hold a deleted account in its backups for a short time after
+          that.
         </li>
         <li>
           <strong>Request logs</strong> are kept by Vercel for a limited time under its own retention rules.
+        </li>
+        <li>
+          <strong>Page views</strong> are also kept by Vercel under its own retention rules. The code that counts each visitor once is thrown away after 24 hours.
+        </li>
+        <li>
+          <strong>Reports and feedback</strong> are deleted after 12 months, or sooner.
         </li>
         <li>
           <strong>Emails</strong> are kept only as long as we need them to reply and follow up. We delete them sooner if you ask.
@@ -156,8 +230,17 @@ const SECTIONS = [
         <p>You can delete your data at any time.</p>
         <ul>
           <li>
-            <strong>Your progress:</strong> on the <Link href="/settings">Settings</Link> page, choose &quot;Reset all progress&quot;. You can also clear this site&apos;s data in
-            your browser settings. We cannot delete your progress for you because we do not have it. Download a copy first if you want to keep it.
+            <strong>Your progress:</strong> on the <Link href="/settings">Settings</Link> page, choose &quot;Reset all progress&quot;. If you are signed in, this clears it from
+            your account and all your devices. Without an account, you can also clear this site&apos;s data in your browser settings; we cannot do it for you because we do not
+            have it. Download a copy first if you want to keep it.
+          </li>
+          <li>
+            <strong>Your account:</strong> on the <Link href="/settings">Settings</Link> page, choose &quot;Delete my account&quot;. This deletes your account and everything in
+            it straight away. You can also email <ContactEmail />. To remove PilotPip from the list of apps you have signed in to, use your Google account&apos;s settings.
+          </li>
+          <li>
+            <strong>Reports and feedback:</strong> they have no name on them, so we cannot tell which ones are yours. To have one deleted, send another one that says what you
+            wrote and roughly when, or email <ContactEmail />.
           </li>
           <li>
             <strong>Emails you sent us:</strong> email <ContactEmail /> with the subject &quot;Delete my data&quot;.
@@ -166,7 +249,7 @@ const SECTIONS = [
             <strong>A child under 13:</strong> a parent or guardian can email <ContactEmail /> with the subject &quot;Delete child data&quot;.
           </li>
         </ul>
-        <p>Resetting your progress cannot be undone.</p>
+        <p>Resetting your progress and deleting your account cannot be undone.</p>
       </>
     ),
   },
@@ -196,7 +279,8 @@ const SECTIONS = [
     title: "Security",
     body: (
       <p>
-        The Service is served only over encrypted HTTPS connections. Because your progress is saved on your device, anyone who uses the same browser profile can see it. No method
+        The Service is served only over encrypted HTTPS connections. Accounts can be reached only through our own server, which checks who is signed in on every request. Because
+        your progress is also saved on your device, anyone who uses the same browser profile can see it. On a shared computer, sign out when you finish. No method
         of storing or sending data is fully secure, and the beta is provided as is. If you have a security concern, contact <ContactEmail />.
       </p>
     ),
@@ -230,11 +314,24 @@ const SECTIONS = [
     id: "changes",
     title: "Changes to this policy",
     body: (
-      <p>
-        We may update this policy. We will change the date at the top of this page. If a change is important, we will post a notice on the Service before it takes effect. If we
-        ever add accounts, sign-in or email features, we will update this policy first, and those features will be optional. Continued use after a change means you accept the
-        updated policy.
-      </p>
+      <>
+        <p>
+          <strong>On {LEGAL.updated}</strong> we added optional sign-in with Google. Section 3.2 says what we store if you use it. If you do not sign in, nothing changes. We also
+          moved reports and feedback to a new database provider, Neon.
+        </p>
+        <p>
+          <strong>On December 23, 2026</strong> we added buttons for sending reports and feedback. Section 3.7 says what we receive.
+        </p>
+        <p>
+          <strong>On December 22, 2026</strong> we started counting page views with Vercel Web Analytics. Section 3.4 says what is sent. Before that date we did not use any
+          analytics.
+        </p>
+        <p>
+          We may update this policy. We will change the date at the top of this page. If a change is important, we will post a notice on the Service before it takes effect. If we
+          ever add email features, we will update this policy first, and those features will be optional. Continued use after a change means you accept
+          the updated policy.
+        </p>
+      </>
     ),
   },
   {

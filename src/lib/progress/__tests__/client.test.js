@@ -150,3 +150,90 @@ describe("progress client", () => {
     expect(answer().type).toBe("answer.recorded");
   });
 });
+
+describe("progress client with an account", () => {
+  /** An account store whose connection can be cut, on top of the ordinary browser store. */
+  function withAccount() {
+    const storage = sharedStorage();
+    const account = { waiting: false, left: "cleared", resetFails: false, changed: null, discarded: false };
+    const open = vi.fn(async ({ timeZone, namespace }) => {
+      const store = createLocalStore({ storage, timeZone, namespace });
+      if (!namespace) return store;
+      return {
+        ...store,
+        mode: "account",
+        waiting: () => account.waiting,
+        leave: vi.fn(() => account.left),
+        discard: () => { account.discarded = true; },
+        flush: async () => !account.waiting,
+        reset: async () => {
+          if (account.resetFails) throw new Error("offline");
+          return store.reset();
+        },
+        subscribe: (fn) => { account.changed = fn; return () => {}; },
+      };
+    });
+    const client = createProgressClient({ open, now });
+    const show = async (learner) => {
+      client.setLearner(learner);
+      await vi.waitFor(() => expect(client.getState()).toMatchObject({ status: "ready", learnerKey: learner.key }));
+    };
+    return { client, account, show };
+  }
+
+  it("shows whether progress has reached the account", async () => {
+    const { client, account, show } = withAccount();
+    await show(ACCOUNT);
+    expect(client.getState()).toMatchObject({ mode: "account", waiting: false });
+    account.waiting = true;
+    await client.actions(catalog).updateProfile({ dailyGoal: 30 });
+    expect(client.getState().waiting).toBe(true);
+    account.waiting = false;
+    account.changed();
+    expect(client.getState().waiting).toBe(false);
+  });
+
+  it.each([["cleared", "signed-out"], ["kept", "signed-out-unsent"]])("tells a learner who signs out what happened to their copy (%s)", async (left, notice) => {
+    const { client, account, show } = withAccount();
+    account.left = left;
+    await show(ACCOUNT);
+    await show(GUEST);
+    expect(client.getState().notice).toBe(notice);
+    expect(client.getState().waiting).toBe(false);
+  });
+
+  it("stops listening for an account it couldn't load", async () => {
+    const stop = vi.fn();
+    const open = async () => ({ load: async () => { throw new Error("offline"); }, stop });
+    const client = createProgressClient({ open, now });
+    client.setLearner(ACCOUNT);
+    await vi.waitFor(() => expect(client.getState().status).toBe("error"));
+    expect(stop).toHaveBeenCalledOnce();
+  });
+
+  it("says when a reset didn't happen, and keeps showing the progress", async () => {
+    const { client, account, show } = withAccount();
+    await show(ACCOUNT);
+    const actions = client.actions(catalog);
+    await actions.recordAnswer({ questionId: "q", lessonId: "l1", subjectId: "s", conceptIds: ["c"], correct: true, context: "lesson", sessionId: "x" });
+    account.resetFails = true;
+    expect(await actions.reset()).toBe(false);
+    expect(client.getState().data.events).toHaveLength(1);
+    account.resetFails = false;
+    expect(await actions.reset()).toBe(true);
+    expect(client.getState().data.events).toHaveLength(0);
+  });
+
+  it("can send everything before signing out, and forget everything before deleting", async () => {
+    const { client, account, show } = withAccount();
+    await show(ACCOUNT);
+    expect(await client.actions(catalog).sendNow()).toBe(true);
+    client.actions(catalog).accountDeleted();
+    expect(account.discarded).toBe(true);
+    await show(GUEST);
+    expect(client.getState().notice).toBe("account-deleted");
+    await show(ACCOUNT);
+    await show(GUEST);
+    expect(client.getState().notice).toBe("signed-out");
+  });
+});

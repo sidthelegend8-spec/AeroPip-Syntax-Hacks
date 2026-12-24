@@ -5,5 +5,5 @@ export const LEGAL = {
   email: "", // Contact address for privacy requests and error reports. While blank, pages say "coming soon".
   state: "California",
   effective: "December 20, 2026",
-  updated: "December 22, 2026",
+  updated: "December 23, 2026",
 };

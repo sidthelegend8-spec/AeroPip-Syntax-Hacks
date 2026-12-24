@@ -92,8 +92,9 @@ const SECTIONS = [
     title: "Your progress",
     body: (
       <p>
-        You do not need an account to use the Service, and there is no sign-in. Your progress is saved only in your browser, as described in the{" "}
-        <Link href="/privacy">Privacy Policy</Link>. We cannot recover progress that is lost or deleted. If your progress matters to you, download a copy from the{" "}
+        You do not need an account to use the Service. Without one, your progress is saved only in your browser. You can choose to sign in with Google, if you are 13 or older, to
+        save it to an account and use it on any device. The <Link href="/privacy">Privacy Policy</Link> explains what is stored. Use only your own Google account, and sign out on
+        shared computers. You can delete your account at any time in <Link href="/settings">Settings</Link>. We cannot recover progress that is lost or deleted. If your progress matters to you, download a copy from the{" "}
         <Link href="/settings">Settings</Link> page.
       </p>
     ),
@@ -161,7 +162,7 @@ const SECTIONS = [
           are simplified for beginners. They can contain errors or be out of date.
         </p>
         <p>
-          If you find an error, report it to <ContactEmail />. Always check current official FAA sources and ask a certificated flight instructor before relying on any
+          If you find an error, use the report button in the lesson, or contact <ContactEmail />. Always check current official FAA sources and ask a certificated flight instructor before relying on any
           information for real training or flight.
         </p>
         <p>The Service links to third-party sites such as the FAA. We do not control those sites. We are not responsible for their content, availability or privacy practices.</p>

@@ -6,6 +6,7 @@ import { Timer, X } from "lucide-react";
 import { useProgress } from "@/components/providers/ProgressProvider";
 import { FeedbackPanel } from "@/components/questions/FeedbackPanel";
 import { QuestionView } from "@/components/questions/QuestionView";
+import { QuestionReportButton } from "@/components/reports/ReportButtons";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { ProgressBar } from "@/components/ui/Progress";
@@ -170,7 +171,7 @@ function SessionRun({ pool, mode, subjectId, lessonId, onRestart }) {
 
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key !== "Enter" || confirmExit || summary) return;
+      if (e.key !== "Enter" || confirmExit || summary || document.querySelector("dialog[open]")) return;
       if (document.activeElement && document.activeElement !== document.body) return;
       e.preventDefault();
       if (result) goNext(answers);
@@ -248,6 +249,7 @@ function SessionRun({ pool, mode, subjectId, lessonId, onRestart }) {
         {timed ? (
           <div className="border-t border-line bg-white">
             <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-4 sm:px-6 sm:py-5">
+              <QuestionReportButton key={item.question.id} questionId={item.question.id} />
               <p className="hidden text-sm text-ink-soft sm:block">Answers are revealed on the results screen.</p>
               <Button size="lg" className="w-full sm:w-auto sm:min-w-48" disabled={!canCheck} onClick={check}>
                 {index + 1 >= items.length ? "Submit and finish" : "Submit answer"}

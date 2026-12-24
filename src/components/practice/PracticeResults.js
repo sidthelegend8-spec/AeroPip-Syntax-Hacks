@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Check, CircleMinus, Info, RotateCcw, X, Zap } from "lucide-react";
 import { AchievementBadge } from "@/components/progress/AchievementBadge";
 import { correctAnswerText } from "@/components/questions/answer-text";
+import { FeedbackCard } from "@/components/reports/ReportButtons";
 import { Button } from "@/components/ui/Button";
 import { ProgressBar, ProgressRing } from "@/components/ui/Progress";
 import { XP_RULES } from "@/lib/progress/xp";
@@ -202,6 +203,8 @@ export function PracticeResults({ mode, items, summary, catalog, onRestart, scop
           <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-sky-ink" />
           Practice performance only. {PRACTICE_DISCLAIMER}
         </p>
+
+        <FeedbackCard title="Did a question seem off?" text="Tell us and we'll check it." />
 
         <div className="flex flex-col gap-3 sm:flex-row">
           <Button size="lg" onClick={onRestart}>

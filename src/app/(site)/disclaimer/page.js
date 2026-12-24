@@ -46,7 +46,7 @@ export default function DisclaimerPage() {
       </p>
       <h2>Found a mistake?</h2>
       <p>
-        Lessons can contain errors or go out of date. If you spot one, email <ContactEmail />. See also the <Link href="/terms">Terms of Use</Link> and the{" "}
+        Lessons can contain errors or go out of date. If you spot one, use the report button on the page, or contact <ContactEmail />. See also the <Link href="/terms">Terms of Use</Link> and the{" "}
         <Link href="/privacy">Privacy Policy</Link>.
       </p>
     </Prose>

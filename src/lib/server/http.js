@@ -1,0 +1,32 @@
+import "server-only";
+
+// Shared by every route in src/app/api.
+
+/** An answer that is never cached. `cookies` are ready-made Set-Cookie values. */
+export function reply(status, body = null, cookies = []) {
+  const headers = new Headers({ "cache-control": "no-store" });
+  for (const cookie of cookies) headers.append("set-cookie", cookie);
+  return body === null ? new Response(null, { status, headers }) : Response.json(body, { status, headers });
+}
+
+/** Browsers always say which site a POST or DELETE comes from. Only our own pages may change anything. */
+export function isOurPage(request) {
+  const origin = request.headers.get("origin");
+  return URL.canParse(origin) && new URL(origin).host === request.headers.get("host");
+}
+
+// Postgres can't store these two in JSON, so one stray character would block everything sent with it.
+const storable = (_key, value) => (typeof value === "string" ? value.replaceAll("\0", "").toWellFormed() : value);
+
+/** Reads a JSON body of at most `max` characters. Resolves to { body }, or { refused: status }. */
+export async function readJson(request, max) {
+  if (!request.headers.get("content-type")?.startsWith("application/json")) return { refused: 415 };
+  if (Number(request.headers.get("content-length")) > max) return { refused: 413 };
+  const text = await request.text();
+  if (text.length > max) return { refused: 413 };
+  try {
+    return { body: JSON.parse(text, storable) };
+  } catch {
+    return { refused: 400 };
+  }
+}

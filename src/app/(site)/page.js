@@ -84,7 +84,7 @@ export default function HomePage() {
                 Explore the curriculum
               </Button>
             </div>
-            <p className="mt-5 text-sm text-cloud/60">No account needed. Your progress is saved in your browser.</p>
+            <p className="mt-5 text-sm text-cloud/60">No account needed. Your progress saves as you go.</p>
           </div>
           <HeroVisual />
         </div>

@@ -7,6 +7,7 @@ import { Tally, withArticle } from "@/components/brand/Tally";
 import { AchievementBadge } from "@/components/progress/AchievementBadge";
 import { MasteryChip } from "@/components/progress/MasteryChip";
 import { useProgress } from "@/components/providers/ProgressProvider";
+import { FeedbackCard } from "@/components/reports/ReportButtons";
 import { Button } from "@/components/ui/Button";
 import { ProgressRing } from "@/components/ui/Progress";
 import { TALLY_STAGES, evolutionInSession } from "@/lib/tally/stage";
@@ -144,6 +145,8 @@ export function LessonComplete({ lesson, subject, nextLesson, summary }) {
             </div>
           )}
         </section>
+
+        <FeedbackCard dark className="mt-4" title="Spot a problem, or have an idea?" text="Tell us and we'll make this lesson better." />
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
           {nextLesson ? (

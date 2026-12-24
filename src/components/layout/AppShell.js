@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, ClipboardCheck, Flame, Gauge, Route, Settings, SlidersHorizontal, Wrench, Zap } from "lucide-react";
+import { BookOpen, ClipboardCheck, Flame, Gauge, MessageSquare, Route, Settings, SlidersHorizontal, Wrench, Zap } from "lucide-react";
 import { AccountPanel, AccountButton } from "@/components/auth/AccountControls";
 import { Logo, LogoMark } from "@/components/brand/Logo";
 import { LABS } from "@/components/lab/labs";
 import { useProgress } from "@/components/providers/ProgressProvider";
+import { FeedbackTrigger } from "@/components/reports/ReportButtons";
 import { ProgressGate } from "./ProgressGate";
 
 const LEARNING_NAV = [
@@ -58,6 +59,8 @@ export function StatusChips({ dark = false }) {
   );
 }
 
+const RAIL_ITEM = "flex h-11 items-center gap-3 rounded-control px-4 font-display text-[0.95rem] font-semibold tracking-wide transition-colors";
+
 function RailLink({ item, pathname }) {
   const Icon = item.icon;
   const active = isActive(pathname, item.href);
@@ -65,7 +68,7 @@ function RailLink({ item, pathname }) {
     <Link
       href={item.href}
       aria-current={active ? "page" : undefined}
-      className={`flex h-11 items-center gap-3 rounded-control px-4 font-display text-[0.95rem] font-semibold tracking-wide transition-colors ${
+      className={`${RAIL_ITEM} ${
         active ? "bg-sky text-navy" : "text-cloud/75 hover:bg-white/8 hover:text-cloud"
       }`}
     >
@@ -83,7 +86,7 @@ export function AppShell({ children }) {
         Skip to content
       </a>
 
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-y-auto bg-navy bg-graticule px-5 py-6 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-y-auto bg-navy bg-graticule px-5 py-6 [scrollbar-color:rgb(255_255_255/0.2)_transparent] [scrollbar-width:thin] lg:flex">
         <Logo href="/learn" />
         <nav aria-label="App" className="mt-8 flex flex-col gap-6">
           <div className="flex flex-col gap-1">
@@ -99,7 +102,13 @@ export function AppShell({ children }) {
               ))}
             </div>
           </div>
-          <RailLink item={SETTINGS_NAV} pathname={pathname} />
+          <div className="flex flex-col gap-1">
+            <RailLink item={SETTINGS_NAV} pathname={pathname} />
+            <FeedbackTrigger className={`${RAIL_ITEM} text-cloud/75 hover:bg-white/8 hover:text-cloud`}>
+              <MessageSquare aria-hidden="true" className="h-5 w-5" />
+              Send feedback
+            </FeedbackTrigger>
+          </div>
         </nav>
         <div className="mt-auto grid gap-3 pt-6">
           <div className="rounded-card bg-white/5 p-4 ring-1 ring-inset ring-white/10">

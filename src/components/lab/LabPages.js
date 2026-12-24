@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { EXAMPLE_NOTICE as EXAMPLE_AIRPLANE_NOTICE } from "@/lib/performance/example-airplane";
+import { FeedbackCard } from "@/components/reports/ReportButtons";
 import { AirspaceExplorer } from "./AirspaceExplorer";
 import { FourForcesExplorer } from "./FourForcesExplorer";
 import { LoadAndBalanceLab } from "./LoadAndBalanceLab";
@@ -60,6 +61,7 @@ export function FourForcesLabContent({ inApp = false }) {
           cta={inApp ? "Open the lesson" : "Read the lesson overview"}
         />
       </div>
+      <FeedbackCard className="mt-6" title="Spot a problem, or have an idea?" text="Tell us and we'll make this lab better." />
       <p className="mt-8 text-sm text-ink-muted">This simplified conceptual model is for learning only. It is not a flight simulator or an aerodynamic model.</p>
     </div>
   );
@@ -91,6 +93,7 @@ export function RoutePlannerLabContent({ inApp = false }) {
           cta="See the navigation course"
         />
       </div>
+      <FeedbackCard className="mt-6" title="Spot a problem, or have an idea?" text="Tell us and we'll make this lab better." />
       <p className="mt-8 text-sm text-ink-muted">
         All places, distances and winds here are fictional examples for learning. They are not live weather, real airports or a navigation source.
       </p>
@@ -143,6 +146,7 @@ export function AirspaceExplorerLabContent({ inApp = false }) {
           cta={inApp ? "Open the lesson" : "Read the lesson overview"}
         />
       </div>
+      <FeedbackCard className="mt-6" title="Spot a problem, or have an idea?" text="Tell us and we'll make this lab better." />
       <p className="mt-8 text-sm text-ink-muted">
         This is a learning model of a fictional area, not a chart and not for flight. Before flying, check current charts, the Chart Supplement, NOTAMs and the regulations.
       </p>
@@ -190,6 +194,7 @@ export function MetarDecoderLabContent({ inApp = false }) {
           cta={inApp ? "Open the lesson" : "Read the lesson overview"}
         />
       </div>
+      <FeedbackCard className="mt-6" title="Spot a problem, or have an idea?" text="Tell us and we'll make this lab better." />
       <p className="mt-8 text-sm text-ink-muted">
         All stations and reports here are fictional examples for learning, not live weather. For real flights, get an official weather briefing, for example from Flight Service at
         1-800-WX-BRIEF.
@@ -236,6 +241,7 @@ export function LoadAndBalanceLabContent({ inApp = false }) {
           cta={inApp ? "Open the lesson" : "Read the lesson overview"}
         />
       </div>
+      <FeedbackCard className="mt-6" title="Spot a problem, or have an idea?" text="Tell us and we'll make this lab better." />
       <p className="mt-8 text-sm text-ink-muted">{EXAMPLE_AIRPLANE_NOTICE} This lab is a learning model, not a flight planning tool.</p>
     </div>
   );
@@ -278,6 +284,7 @@ export function RadioPracticeLabContent({ inApp = false }) {
           cta={inApp ? "Open the lesson" : "Read the lesson overview"}
         />
       </div>
+      <FeedbackCard className="mt-6" title="Spot a problem, or have an idea?" text="Tell us and we'll make this lab better." />
       <p className="mt-8 text-sm text-ink-muted">
         PilotPip is a study aid, not flight training. Only transmit on aviation frequencies when you are flying or training with an instructor.
       </p>

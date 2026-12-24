@@ -12,6 +12,9 @@ export const XP_RULES = {
   practiceDailyCap: 60, // shared by practice and review sessions
 };
 
+/** The most one activity can earn. The server refuses anything above it. */
+export const MAX_EVENT_XP = Math.max(XP_RULES.lessonBase + XP_RULES.lessonAccuracyBonus, XP_RULES.practiceSessionCap, XP_RULES.reviewSessionCap);
+
 const clamp01 = (n) => Math.min(1, Math.max(0, Number(n) || 0));
 
 /**

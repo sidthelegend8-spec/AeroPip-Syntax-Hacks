@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
-import { useAuth } from "@/components/auth/useAuth";
+import { authClient, useAuth } from "@/components/auth/useAuth";
 import { learnerFromProfile } from "@/lib/auth/learner";
 import { GUEST_KEY, createProgressClient } from "@/lib/progress/client";
 import { browserTimeZone } from "@/lib/progress/dates";
@@ -14,7 +14,7 @@ const ProgressContext = createContext(null);
 // hidden; a context update sent into a hidden route is not re-rendered when that route is shown again.
 // So every consumer subscribes to the client itself (useProgress below): useSyncExternalStore re-checks
 // the snapshot when a hidden route becomes visible, and the page always shows current progress.
-const client = createProgressClient({ open: openStore });
+const client = createProgressClient({ open: (learner) => openStore({ ...learner, onSignedOut: authClient.sessionEnded }) });
 
 export function ProgressProvider({ catalog, children }) {
   const auth = useAuth();
@@ -51,19 +51,19 @@ export function useProgress() {
   if (!context) throw new Error("useProgress must be used inside <ProgressProvider>");
   const state = useSyncExternalStore(client.subscribe, client.getState, client.getServerState);
   const { profile, drafts } = state.data;
-  const isAccount = state.learnerKey !== null && state.learnerKey !== GUEST_KEY;
   return {
     status: state.status,
     loadError: state.loadError,
     saveError: state.saveError,
     notice: state.notice,
-    mode: state.mode === "local" && isAccount ? "account" : state.mode,
+    mode: state.mode,
+    waiting: state.waiting,
     today: state.today,
     timeZone: state.timeZone,
     catalog: context.catalog,
     profile,
     drafts,
-    learner: profile ? learnerFromProfile(profile, state.mode, isAccount) : null,
+    learner: profile ? learnerFromProfile(profile, state.mode) : null,
     progress: derivedProgress(state, context.catalog),
     actions: context.actions,
     retryLoad: client.retryLoad,

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { CircleCheck, Lightbulb } from "lucide-react";
+import { QuestionReportButton } from "@/components/reports/ReportButtons";
 import { Button } from "@/components/ui/Button";
 import { correctAnswerText } from "./answer-text";
 
@@ -60,7 +61,8 @@ export function FeedbackPanel({ question, result, canCheck, onCheck, onContinue,
             </motion.div>
           )}
         </AnimatePresence>
-        <div className="flex justify-end">
+        <div className="flex items-center justify-between gap-3">
+          <QuestionReportButton key={question.id} questionId={question.id} />
           {result ? (
             <Button
               ref={continueRef}

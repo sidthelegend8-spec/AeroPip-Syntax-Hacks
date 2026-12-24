@@ -198,7 +198,7 @@ function LessonRun({ lesson, subject, draft, onFinish }) {
 
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key !== "Enter" || confirmExit || finishing) return;
+      if (e.key !== "Enter" || confirmExit || finishing || document.querySelector("dialog[open]")) return;
       if (document.activeElement && document.activeElement !== document.body) return;
       e.preventDefault();
       if (!isQuestion || result) advance();
@@ -328,7 +328,7 @@ function LessonRun({ lesson, subject, draft, onFinish }) {
         open={confirmExit}
         onClose={() => setConfirmExit(false)}
         title="Leave this lesson?"
-        description="Your place is saved on this device. Come back any time to resume where you left off."
+        description="Your place is saved. Come back any time to resume where you left off."
         actions={
           <>
             <Button variant="secondary" onClick={() => setConfirmExit(false)}>

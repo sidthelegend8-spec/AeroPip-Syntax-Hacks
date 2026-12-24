@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, Download, Trash2 } from "lucide-react";
 import { AccountCard } from "@/components/auth/AccountControls";
 import { useProgress } from "@/components/providers/ProgressProvider";
+import { FeedbackCard } from "@/components/reports/ReportButtons";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Dialog } from "@/components/ui/Dialog";
@@ -17,6 +18,7 @@ export function SettingsPanel() {
   const [saved, setSaved] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [resetDone, setResetDone] = useState(false);
+  const [resetFailed, setResetFailed] = useState(false);
   const tooLong = name.trim().length > 40;
 
   const saveName = async (e) => {
@@ -24,6 +26,12 @@ export function SettingsPanel() {
     if (tooLong) return;
     await actions.updateProfile({ displayName: name.trim() });
     setSaved(true);
+  };
+
+  const askToReset = () => {
+    setResetFailed(false);
+    setResetDone(false);
+    setConfirmReset(true);
   };
 
   const exportData = () => {
@@ -43,7 +51,7 @@ export function SettingsPanel() {
         <h1 className="mt-1 text-3xl font-semibold text-navy sm:text-[2.1rem]">Settings</h1>
       </header>
 
-      <div className="mt-8 grid gap-6">
+      <div className="mt-8 grid grid-cols-1 gap-6">
         <Card as="section" aria-labelledby="account-title" id="account" className="scroll-mt-24 p-5 sm:p-6">
           <h2 id="account-title" className="mb-3 text-lg font-semibold text-navy">
             Account
@@ -71,10 +79,10 @@ export function SettingsPanel() {
                 maxLength={60}
                 aria-invalid={tooLong}
                 aria-describedby="settings-name-help"
-                className="h-12 flex-1 rounded-control bg-white px-4 text-navy ring-1 ring-inset ring-line-strong focus:outline-3 focus:outline-sky"
+                className="h-12 w-full min-w-0 rounded-control bg-white px-4 text-navy ring-1 ring-inset ring-line-strong focus:outline-3 focus:outline-sky"
                 placeholder="Optional"
               />
-              <Button type="submit" variant="dark" disabled={tooLong || name.trim() === profile.displayName}>
+              <Button type="submit" variant="dark" className="shrink-0" disabled={tooLong || name.trim() === profile.displayName}>
                 Save name
               </Button>
             </div>
@@ -149,7 +157,7 @@ export function SettingsPanel() {
             <Button variant="secondary" onClick={exportData}>
               <Download aria-hidden="true" className="h-4 w-4" /> Download my progress (JSON)
             </Button>
-            <Button variant="secondary" className="text-alert" onClick={() => setConfirmReset(true)}>
+            <Button variant="secondary" className="text-alert" onClick={askToReset}>
               <Trash2 aria-hidden="true" className="h-4 w-4" /> Reset all progress
             </Button>
           </div>
@@ -159,13 +167,17 @@ export function SettingsPanel() {
             </p>
           )}
         </Card>
+
+        <FeedbackCard title="Help us improve PilotPip" text="Report a bug or share an idea." />
       </div>
 
       <Dialog
         open={confirmReset}
         onClose={() => setConfirmReset(false)}
         title="Reset all progress?"
-        description="This deletes the XP, streaks, lesson history, achievements and review list saved on this device for the profile you're using now. It can't be undone. Download your progress first if you want a copy."
+        description={`This deletes the XP, streaks, lesson history, achievements and review list ${
+          mode === "account" ? "in your account, on every device" : "saved on this device for the profile you're using now"
+        }. It can't be undone. Download your progress first if you want a copy.`}
         actions={
           <>
             <Button variant="secondary" onClick={() => setConfirmReset(false)}>
@@ -174,7 +186,7 @@ export function SettingsPanel() {
             <Button
               variant="danger"
               onClick={async () => {
-                await actions.reset();
+                if (!(await actions.reset())) return setResetFailed(true);
                 setName("");
                 setConfirmReset(false);
                 setResetDone(true);
@@ -184,7 +196,13 @@ export function SettingsPanel() {
             </Button>
           </>
         }
-      />
+      >
+        {resetFailed && (
+          <p role="alert" className="mt-3 text-sm text-alert">
+            Nothing was deleted, because your account couldn&apos;t be reached. Check your connection and try again.
+          </p>
+        )}
+      </Dialog>
     </div>
   );
 }

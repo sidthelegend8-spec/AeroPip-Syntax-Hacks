@@ -54,7 +54,7 @@ export function OnboardingCard() {
             placeholder="First name or nickname"
           />
           <p id="display-name-help" className={`mt-1 text-xs ${tooLong ? "text-alert" : "text-ink-muted"}`}>
-            {tooLong ? "Please keep it to 40 characters or fewer." : "Only used to greet you. It stays on this device."}
+            {tooLong ? "Please keep it to 40 characters or fewer." : "Only used to greet you."}
           </p>
         </div>
         <fieldset>
@@ -79,8 +79,8 @@ export function OnboardingCard() {
         </fieldset>
         {auth.canSignIn && (
           <div className="flex flex-col gap-3 rounded-control bg-mist p-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-ink-soft">Optional: sign in with Google to keep your progress under your account on this device.</p>
-            <GoogleSignInButton size="sm" label="Sign in with Google" />
+            <p className="text-sm text-ink-soft">Optional: sign in with Google to save your progress and use it on any device.</p>
+            <GoogleSignInButton size="sm" />
           </div>
         )}
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">

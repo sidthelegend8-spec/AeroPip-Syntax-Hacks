@@ -46,7 +46,17 @@ export function ProgressGate({ children, fallback }) {
           )}
           {notice === "signed-out" && (
             <Banner tone="info" onDismiss={actions.dismissNotice}>
-              You&apos;re signed out. Your account&apos;s progress stays saved on this device for the next time you sign in.
+              You&apos;re signed out. Your progress is saved in your account, and the copy on this device was removed.
+            </Banner>
+          )}
+          {notice === "signed-out-unsent" && (
+            <Banner tone="amber" onDismiss={actions.dismissNotice}>
+              You&apos;re signed out, but your latest progress hadn&apos;t reached your account. It stays on this device and is sent the next time you sign in here.
+            </Banner>
+          )}
+          {notice === "account-deleted" && (
+            <Banner tone="info" onDismiss={actions.dismissNotice}>
+              Your account and its progress were deleted. You can keep learning as a guest.
             </Banner>
           )}
           {notice === "dropped" && (

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
 import { getSubjects } from "@/content";
 import { LABS } from "@/components/lab/labs";
+import { FeedbackTrigger } from "@/components/reports/ReportButtons";
 import { LEGAL } from "@/lib/legal";
 
 export function SiteFooter() {
@@ -72,6 +73,9 @@ export function SiteFooter() {
                 Terms of Use
               </Link>
             </li>
+            <li>
+              <FeedbackTrigger className="text-cloud/80 hover:text-cloud hover:underline">Send feedback</FeedbackTrigger>
+            </li>
             {LEGAL.email && (
               <li>
                 <a href={`mailto:${LEGAL.email}`} className="text-cloud/80 [overflow-wrap:anywhere] hover:text-cloud hover:underline">
@@ -83,11 +87,19 @@ export function SiteFooter() {
         </nav>
       </div>
       <div className="border-t border-white/10">
-        <p className="mx-auto max-w-6xl px-4 py-6 text-xs leading-relaxed text-cloud/60 sm:px-6">
-          PilotPip is an independent educational project. It is not affiliated with, endorsed by or approved by the FAA. Practice questions are original and are not FAA
-          knowledge test questions. Lessons and tools are for learning only: never use them for real flight planning or navigation, and learn to fly with a certificated flight
-          instructor.
-        </p>
+        <div className="mx-auto grid max-w-6xl gap-3 px-4 py-6 text-xs leading-relaxed text-cloud/60 sm:px-6">
+          <p>
+            <Link href="/privacy" className="font-semibold text-cloud/80 underline underline-offset-2 hover:text-cloud">
+              Privacy Policy updated {LEGAL.updated}
+            </Link>
+            : you can now sign in with Google to save your progress. We count page views, and we keep the reports and feedback people send us. No ads.
+          </p>
+          <p>
+            PilotPip is an independent educational project. It is not affiliated with, endorsed by or approved by the FAA. Practice questions are original and are not FAA
+            knowledge test questions. Lessons and tools are for learning only: never use them for real flight planning or navigation, and learn to fly with a certificated
+            flight instructor.
+          </p>
+        </div>
       </div>
     </footer>
   );

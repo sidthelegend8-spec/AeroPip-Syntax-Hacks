@@ -39,7 +39,8 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. No environment variables are needed for local development.
+Open http://localhost:3000. No environment variables are needed: without them,
+sign-in is hidden and reports can't be sent.
 
 | Script | What it does |
 | --- | --- |
@@ -56,65 +57,54 @@ See `.env.example`.
 | Variable | Required | Purpose |
 | --- | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | Recommended in production | Canonical URLs, Open Graph, sitemap. Falls back to Vercel's production URL, then `http://localhost:3000`. |
-| `NEXT_PUBLIC_SUPABASE_URL` | For Google sign-in | Supabase project URL. |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | For Google sign-in | Supabase publishable key. Safe to expose; access is limited by row-level security. |
-| `NEXT_PUBLIC_PROGRESS_STORE` | No | `supabase` turns on cloud progress saving. Unset keeps progress in the browser. |
+| `NEXT_PUBLIC_SIGN_IN` | No | `on` offers Google sign-in. Anything else hides it without losing any data. |
+| `DATABASE_URL` | For reports and accounts | Neon database address. **Secret**, server only. |
+| `NEON_AUTH_BASE_URL` | For accounts | Address of Neon's sign-in service. |
+| `NEON_AUTH_COOKIE_SECRET` | For accounts | At least 32 random characters. **Secret**, server only. |
 
-## Google sign-in
+## Accounts
 
-Sign-in uses Supabase Auth with Google (project `contrail`, ref `krkukyqztsimfeqqattu`). The app checks Supabase's public
-auth settings and only shows "Sign in with Google" once the Google provider is switched on, so there is never a broken
-button. Guests can always learn without an account.
+Guests can use everything without an account. Signing in with Google saves progress to an account and brings it to every
+device. The browser only talks to our own routes, and only those talk to Neon (project `PilotPip`):
 
-How it behaves:
+| Route | What it does |
+| --- | --- |
+| `POST /api/auth/google` | Starts Google sign-in |
+| `GET`, `POST /api/auth/session` | Says who is signed in; finishes sign-in after Google |
+| `POST /api/auth/sign-out` | Signs out on this device |
+| `GET`, `POST`, `DELETE /api/progress` | Reads, saves and resets the signed-in learner's progress |
+| `DELETE /api/account` | Deletes the account and everything in it |
+| `POST /api/report` | Files a report or feedback (guests too) |
+| `GET /api/clean-up` | Weekly job: deletes reports older than 12 months |
 
-- Each learner on a device has separate progress in browser storage: the guest (`contrail.progress.v1`) and every account
-  (`contrail.progress.v1:user:<id>`). Nothing is saved to the cloud yet.
-- On sign-in, any guest progress on the device moves into the account and the guest starts fresh.
-- Sign out (sidebar, mobile account menu or Settings) signs out on this device only and returns to a fresh guest view.
-  The account's progress stays on the device for the next sign-in.
-- After Google, the browser returns to `/auth/callback`, which finishes sign-in and continues to the page the learner
-  started from (same-site paths only).
-
-One-time setup (needs your Google and Supabase accounts):
-
-1. **Google Cloud Console** (console.cloud.google.com) > APIs & Services:
-   - OAuth consent screen: app name "PilotPip", your support email, scopes `openid`, `email`, `profile`. Set the
-     publishing status to **In production** (in Testing only 100 listed test users can sign in). Basic scopes don't
-     need Google's verification review.
-   - Credentials > Create credentials > OAuth client ID > **Web application**.
-     - Authorized JavaScript origins: `https://pilotpip.vercel.app` and `http://localhost:3000`
-     - Authorized redirect URI: `https://krkukyqztsimfeqqattu.supabase.co/auth/v1/callback`
-2. **Supabase dashboard** > project `contrail`:
-   - Authentication > Sign In / Providers > **Google**: enable, paste the Client ID and Client Secret, save.
-   - Authentication > URL Configuration: Site URL `https://pilotpip.vercel.app`; add Redirect URLs
-     `https://pilotpip.vercel.app/auth/callback` and `http://localhost:3000/auth/callback`.
-
-No redeploy is needed: the sign-in buttons appear as soon as the provider is enabled.
+- **Who is asking** always comes from the checked sign-in cookie. The page also says which account it is showing
+  (`x-account`), and the server answers 401 if the two differ, so a page left open on a shared computer can't mix two
+  people's progress. All database code is in `src/lib/server/`, and every statement names the account.
+- **Limits per account** are in `LIMITS` in `src/lib/server/progress-db.js`. Everyone shares one small database.
+- **Tables** are in `neon/migrations/`. Neon keeps accounts in its own `neon_auth` tables; deleting one deletes that
+  learner's rows. Read reports in Neon under Tables > `reports`.
+- **After Google**, the browser returns to `/auth/callback` and continues to the page the learner started from
+  (same-site paths only).
+- **Before sign-in works in production**, Neon needs your own Google OAuth client (its shared one is for testing only).
+  Create a Web application client in Google Cloud with the redirect address
+  `<NEON_AUTH_BASE_URL>/callback/google`, and enter its ID and secret in Neon.
 
 ## Persistence
 
 All progress is an append-only event log (`answer.recorded`, `lesson.completed`, `practice.completed`) plus a profile
 and lesson drafts. XP, streaks, mastery, the review queue and achievements are derived from the log by pure functions
-in `src/lib/progress/`. Storage adapters only persist events:
+in `src/lib/progress/`. Stores in `src/lib/progress/stores/` only persist events:
 
-- **Browser (default):** `localStorage`, validated with zod on load. Corrupt data is backed up and the learner sees a
-  clear notice. The UI states that progress lives in this browser on this device. If storage is blocked, an in-memory
-  store is used and the UI warns that progress will be lost when the tab closes.
-- **Supabase (optional, not connected in this deployment):** `src/lib/progress/stores/supabase-store.js`, turned on with
-  `NEXT_PUBLIC_PROGRESS_STORE=supabase`. To enable:
-  1. Create a Supabase project.
-  2. Run `supabase/migrations/0001_contrail_progress.sql` (tables `profiles`, `progress_events`, `lesson_drafts`, all
-     with row-level security scoped to `auth.uid()`).
-  3. In the dashboard, enable **Authentication > Sign In / Providers > Allow anonymous sign-ins** (guests sign in
-     anonymously). Consider enabling CAPTCHA for anonymous sign-ins.
-  4. Set `NEXT_PUBLIC_PROGRESS_STORE=supabase` (plus the Supabase URL and key) and redeploy.
+- **Guests** (`local-store.js`): `localStorage` under `contrail.progress.v1`, validated with zod on load. Corrupt data is
+  backed up and the learner sees a clear notice. If storage is blocked, an in-memory store is used and the UI warns that
+  progress will be lost when the tab closes.
+- **Signed-in learners** (`cloud-store.js`): the account holds the real copy. The browser keeps a second copy and a list
+  of what hasn't been sent, so lessons work offline. It sends about 2 seconds after a lesson, within 30 seconds after an
+  answer, and when the page is hidden or closed. Sending twice is safe: events count once by ID, and for settings and
+  drafts the newest change wins. Guest progress on the device moves in at sign-in. Signing out removes the copy once
+  everything has been sent.
 
-  The row mappers are unit tested; the adapter itself has not been exercised against a live project yet. XP is computed
-  on the client, so a learner could only inflate their own record (there are no leaderboards).
-
-Identity is isolated in `src/lib/auth/` (`auth-client.js` for sign-in state, `learner.js` for what the rest of the app
-sees), so lesson and progress code never talks to an auth provider directly.
+XP is worked out in the browser, so a learner could only inflate their own record (there are no leaderboards).
 
 ## Rules
 
@@ -146,11 +136,13 @@ src/app/auth/callback/ finishes Google sign-in
 src/components/        ui, layout, dashboard, lesson, questions, diagrams, lab, practice, progress, marketing
 src/content/           subjects, lessons, schema, visual registry, references
 src/lib/progress/      events, dates, xp, streak, mastery, review, achievements, derive, stores
+src/lib/server/        database and sign-in code, never sent to the browser
 src/lib/               scoring, practice selection, nav math, forces model, notifications, SEO
-supabase/migrations/   optional cloud schema
+neon/migrations/       database tables
+supabase/              the reports inbox used before Neon; can go once Neon is live
 ```
 
 ## Deployment
 
-The app deploys to Vercel with no configuration. Set `NEXT_PUBLIC_SITE_URL` to the production domain so canonical
+Run `neon/migrations/` on Neon's `production` branch and set the variables above in Vercel first. Set `NEXT_PUBLIC_SITE_URL` to the production domain so canonical
 URLs and the sitemap use it.

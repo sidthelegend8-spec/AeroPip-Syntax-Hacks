@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import PrivacyPage from "@/app/(site)/privacy/page";
@@ -33,9 +34,9 @@ describe.each(["privacy", "terms", "disclaimer"])("%s page", (name) => {
     expect(html).not.toContain('href="mailto:"');
   });
 
-  it("does not mention Google sign-in or accounts that do not exist", () => {
-    expect(html).not.toMatch(/Google/);
-    expect(html).not.toMatch(/delete (your|my) account/i);
+  it("does not claim that there is no sign-in, or that nothing is ever stored", () => {
+    expect(html).not.toMatch(/there is no sign-in|do not keep a database of learners|never asks for your name|does not set cookies\./i);
+    expect(html).not.toContain("Supabase");
   });
 
   it("uses no em dashes", () => {
@@ -67,10 +68,29 @@ describe("terms of use", () => {
 });
 
 describe("privacy policy", () => {
-  it("names the hosting provider and says progress stays in the browser", () => {
-    expect(pages.privacy).toContain("Vercel");
-    expect(pages.privacy).toMatch(/saved only in your browser/);
-    expect(pages.privacy).toMatch(/does not set cookies/);
+  const { privacy } = pages;
+
+  it("says that guests' progress stays in the browser and that no account is needed", () => {
+    expect(privacy).toContain("Vercel");
+    expect(privacy).toMatch(/do not need an account/);
+    expect(privacy).toMatch(/without signing in[^.]*saved only in your browser/);
+    expect(privacy).toMatch(/does not set cookies unless you sign in/);
+  });
+
+  // Checked against what Neon's tables really hold (neon_auth.user, account and session) and against our own.
+  it("lists everything that signing in stores", () => {
+    for (const item of [/your name/i, /email address/, /profile picture/, /Google account ID/, /sign-in tokens/, /internet \(IP\) address/, /type of browser/]) {
+      expect(privacy, String(item)).toMatch(item);
+    }
+    for (const item of ["display name", "daily goal", "time zone", "reminder", "half-finished lessons"]) expect(privacy, item).toContain(item);
+    expect(privacy).toContain("Neon");
+    expect(privacy).toMatch(/never see your Google password/);
+  });
+
+  it("explains how to delete an account, where the button really is", () => {
+    expect(privacy).toMatch(/Delete my account/);
+    expect(readFileSync("src/components/auth/AccountControls.js", "utf8")).toContain("Delete my account");
+    expect(readFileSync("neon/migrations/0001_pilotpip.sql", "utf8").match(/on delete cascade/g)).toHaveLength(3);
   });
 });
 
@@ -100,5 +120,23 @@ describe("contact email", () => {
     LEGAL.email = "";
     for (const html of render()) expect(html).toContain("our contact address (coming soon)");
     expect(renderToStaticMarkup(<SiteFooter />)).not.toContain("Contact:");
+  });
+});
+
+describe("reports and feedback", () => {
+  const { privacy } = pages;
+
+  it("are described before anyone sends one: what, where, how long and how to delete", () => {
+    expect(privacy).toMatch(/3\.7 Reports and feedback/);
+    expect(privacy).toMatch(/3\.8 Microphone/);
+    expect(privacy).toMatch(/deleted after 12 months/);
+    expect(privacy).toMatch(/send another one/);
+  });
+
+  it("are in the footer notice", () => {
+    expect(footer).toContain(`Privacy Policy updated ${LEGAL.updated}`);
+    expect(footer).toMatch(/sign in/);
+    expect(footer).toMatch(/reports and feedback/);
+    expect(footer).not.toMatch(/No cookies/);
   });
 });

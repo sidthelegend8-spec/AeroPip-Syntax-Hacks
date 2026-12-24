@@ -4,8 +4,12 @@
 export const NEXT_KEY = "contrail.auth.next";
 export const DEFAULT_NEXT = "/learn";
 
+const HERE = "https://here.invalid";
+
 export function safeNextPath(value) {
-  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) return DEFAULT_NEXT;
-  if (value.startsWith("/auth/")) return DEFAULT_NEXT;
-  return value;
+  if (typeof value !== "string" || !value.startsWith("/") || !URL.canParse(value, HERE)) return DEFAULT_NEXT;
+  // Read it the way a browser would: it drops tabs and turns "\" into "/", so "/\t/evil.example" is another website.
+  const url = new URL(value, HERE);
+  if (url.origin !== HERE || url.pathname.startsWith("//") || url.pathname.startsWith("/auth/")) return DEFAULT_NEXT;
+  return url.pathname + url.search + url.hash;
 }

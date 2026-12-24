@@ -24,6 +24,7 @@ export const INITIAL_STATE = Object.freeze({
   loadError: null,
   saveError: null,
   notice: null,
+  waiting: false, // something here hasn't reached the learner's account yet
   timeZone: "UTC",
   today: null,
   data: Object.freeze({ profile: null, events: [], drafts: {} }),
@@ -37,6 +38,7 @@ export function createProgressClient({ open, now = () => new Date() }) {
   let generation = 0;
   let unsubscribeStore = () => {};
   let clock = null;
+  let accountDeleted = false;
   const listeners = new Set();
 
   const set = (patch) => {
@@ -61,45 +63,55 @@ export function createProgressClient({ open, now = () => new Date() }) {
   async function load({ previousKey = null } = {}) {
     const gen = ++generation;
     const { key, timeZone, displayName } = learner;
-    set({ status: "loading", loadError: null, learnerKey: key, timeZone });
+    set({ status: "loading", loadError: null, learnerKey: key, timeZone, waiting: false });
+    let next = null;
     try {
-      const next = await open({ timeZone, namespace: namespaceOf(key) });
+      unsubscribeStore();
+      unsubscribeStore = () => {};
+      const left = store?.leave?.();
+      store = null;
+      next = await open({ timeZone, namespace: namespaceOf(key) });
       let notice = null;
       if (key !== GUEST_KEY && (await adoptGuestProgress(next, timeZone))) notice = "adopted";
-      if (key === GUEST_KEY && previousKey && previousKey !== GUEST_KEY) notice = "signed-out";
+      if (key === GUEST_KEY && previousKey && previousKey !== GUEST_KEY) {
+        notice = accountDeleted ? "account-deleted" : left === "kept" ? "signed-out-unsent" : "signed-out";
+      }
+      accountDeleted = false;
       let loaded = await next.load();
       if (key !== GUEST_KEY && displayName && !loaded.profile.displayName) {
         await next.saveProfile({ ...loaded.profile, displayName });
         loaded = await next.load();
       }
-      if (gen !== generation) return; // a newer learner switch replaced this one
-      unsubscribeStore();
+      if (gen !== generation) return void next.leave?.(); // a newer learner switch replaced this one
       store = next;
       unsubscribeStore = next.subscribe?.(() => reload()) ?? (() => {});
       set({
         status: "ready",
         mode: next.mode,
+        waiting: next.waiting?.() ?? false,
         today: dayKey(now(), timeZone),
         notice: notice ?? (loaded.recovered ? "recovered" : loaded.droppedEvents ? "dropped" : null),
         data: { profile: loaded.profile, events: loaded.events, drafts: loaded.drafts },
       });
     } catch (err) {
-      if (gen !== generation) return;
+      if (gen !== generation) return void next?.leave?.();
+      next?.stop?.();
       set({ status: "error", loadError: err?.message || "Something went wrong while loading your progress." });
     }
   }
 
-  /** Re-read the current learner (after a change in another tab). */
-  async function reload() {
+  /** Re-read the current learner (after a change in another tab or on another device). */
+  function reload() {
     if (!store) return;
-    const loaded = await store.load();
-    set({ data: { profile: loaded.profile, events: loaded.events, drafts: loaded.drafts } });
+    const { profile, events, drafts } = store.refresh();
+    set({ data: { profile, events, drafts }, waiting: store.waiting?.() ?? false });
   }
 
   async function persist(fn) {
     try {
       await fn(store);
-      if (state.saveError) set({ saveError: null });
+      const waiting = store.waiting?.() ?? false;
+      if (state.saveError || state.waiting !== waiting) set({ saveError: null, waiting });
     } catch (err) {
       set({ saveError: SAVE_ERRORS[err?.code] ?? SAVE_ERRORS.default });
     }
@@ -188,9 +200,24 @@ export function createProgressClient({ open, now = () => new Date() }) {
           setData((d) => ({ ...d, profile }));
           await persist((s) => s.saveProfile(profile));
         },
+        /** Resolves to false, with nothing changed, if a signed-in learner's account can't be reached. */
         async reset() {
-          const fresh = await store.reset();
-          set({ notice: null, data: { profile: fresh.profile, events: fresh.events, drafts: fresh.drafts } });
+          try {
+            const { profile, events, drafts } = await store.reset();
+            set({ notice: null, waiting: false, data: { profile, events, drafts } });
+            return true;
+          } catch {
+            return false;
+          }
+        },
+        /** Sends everything to the account now, before signing out. Resolves to true if it all arrived. */
+        async sendNow() {
+          return (await store?.flush?.()) ?? true;
+        },
+        /** The account was deleted: whatever hasn't been sent has nowhere to go. */
+        accountDeleted() {
+          accountDeleted = true;
+          store?.discard?.();
         },
         exportData() {
           const { profile, events, drafts } = state.data;

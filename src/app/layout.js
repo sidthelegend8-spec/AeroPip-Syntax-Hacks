@@ -1,4 +1,5 @@
 import { Barlow, Barlow_Semi_Condensed, JetBrains_Mono } from "next/font/google";
+import { SiteAnalytics } from "@/components/layout/SiteAnalytics";
 import { OG_BASE, SITE } from "@/lib/seo";
 import "./globals.css";
 
@@ -32,7 +33,7 @@ export const metadata = {
   description: SITE.description,
   applicationName: SITE.name,
   openGraph: OG_BASE,
-  twitter: { card: "summary_large_image", images: ["/opengraph-image"] },
+  twitter: { card: "summary_large_image", images: [OG_BASE.images[0].url] },
 };
 
 export const viewport = {
@@ -44,7 +45,10 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${barlow.variable} ${barlowSemi.variable} ${jetbrains.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        <SiteAnalytics />
+      </body>
     </html>
   );
 }

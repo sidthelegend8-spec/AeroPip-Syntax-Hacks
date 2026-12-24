@@ -3,8 +3,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, LogOut, Settings } from "lucide-react";
+import { CloudCheck, CloudUpload, LayoutDashboard, LogOut, Settings } from "lucide-react";
+import { useProgress } from "@/components/providers/ProgressProvider";
 import { Button } from "@/components/ui/Button";
+import { Dialog } from "@/components/ui/Dialog";
 import { useAuth } from "./useAuth";
 
 /** Google's "G" mark, in the colors Google's sign-in branding guidelines require. */
@@ -38,8 +40,8 @@ export function Avatar({ user, size = 36 }) {
   );
 }
 
-/** Starts Google sign-in. Renders nothing unless Google sign-in is switched on and the learner is signed out. */
-export function GoogleSignInButton({ next, label = "Continue with Google", block = false, size = "md", className = "" }) {
+/** Starts Google sign-in, with who it is for. Renders nothing unless sign-in is switched on and the learner is signed out. */
+export function GoogleSignInButton({ next, label = "Sign in with Google", block = false, size = "md", dark = false, className = "" }) {
   const auth = useAuth();
   const pathname = usePathname();
   if (!auth.canSignIn) return null;
@@ -56,18 +58,70 @@ export function GoogleSignInButton({ next, label = "Continue with Google", block
         <GoogleMark className="h-5 w-5" />
         {auth.busy ? "Opening Google..." : label}
       </Button>
-      {auth.error && (
-        <p role="alert" className="mt-2 text-sm text-alert">
-          {auth.error}
-        </p>
-      )}
+      <p className={`mt-2 text-xs ${dark ? "text-cloud/60" : "text-ink-muted"}`}>
+        For ages 13 and older.{" "}
+        <Link href="/privacy" className="underline underline-offset-2">
+          Privacy Policy
+        </Link>
+      </p>
+      <Problem dark={dark} />
     </div>
   );
+}
+
+function Problem({ dark = false }) {
+  const { error } = useAuth();
+  if (!error) return null;
+  return (
+    <p role="alert" className={`mt-2 text-sm ${dark ? "text-amber" : "text-alert"}`}>
+      {error}
+    </p>
+  );
+}
+
+/** The sign-in window behind the small header buttons. */
+function SignInDialog({ open, onClose, next }) {
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      sheet
+      title="Sign in"
+      description="Save your progress to your Google account and pick it up on any device. What you've done as a guest here comes with you. You can also keep learning without an account."
+      actions={
+        <Button variant="ghost" onClick={onClose}>
+          Not now
+        </Button>
+      }
+    >
+      <div className="mt-5">
+        <GoogleSignInButton block next={next} />
+      </div>
+    </Dialog>
+  );
+}
+
+/** Sends the latest progress to the account, then signs out. */
+function useSignOut() {
+  const auth = useAuth();
+  const { actions } = useProgress();
+  const [leaving, setLeaving] = useState(false);
+  return {
+    leaving: leaving || auth.busy,
+    async signOut() {
+      setLeaving(true);
+      await actions.sendNow();
+      const done = await auth.signOut();
+      setLeaving(false);
+      return done;
+    },
+  };
 }
 
 /** Account block at the bottom of the desktop sidebar. */
 export function AccountPanel() {
   const auth = useAuth();
+  const { leaving, signOut } = useSignOut();
   if (auth.status === "signed-in") {
     return (
       <div className="rounded-card bg-white/5 p-4 ring-1 ring-inset ring-white/10">
@@ -80,21 +134,22 @@ export function AccountPanel() {
         </div>
         <button
           type="button"
-          onClick={() => auth.signOut()}
-          disabled={auth.busy}
+          onClick={signOut}
+          disabled={leaving}
           className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-control font-display text-sm font-semibold text-cloud/85 ring-1 ring-inset ring-white/15 hover:bg-white/8 hover:text-cloud disabled:opacity-50"
         >
-          <LogOut aria-hidden="true" className="h-4 w-4" /> {auth.busy ? "Signing out..." : "Sign out"}
+          <LogOut aria-hidden="true" className="h-4 w-4" /> {leaving ? "Signing out..." : "Sign out"}
         </button>
+        <Problem dark />
       </div>
     );
   }
   if (!auth.canSignIn) return null;
   return (
     <div className="rounded-card bg-white/5 p-4 ring-1 ring-inset ring-white/10">
-      <p className="text-sm text-cloud/75">Sign in to keep your progress under your Google account on this device.</p>
+      <p className="text-sm text-cloud/75">Sign in to save your progress and use it on any device.</p>
       <div className="mt-3">
-        <GoogleSignInButton block size="sm" label="Sign in with Google" />
+        <GoogleSignInButton block size="sm" dark />
       </div>
     </div>
   );
@@ -103,13 +158,14 @@ export function AccountPanel() {
 /** Compact account control for the mobile app header. */
 export function AccountButton() {
   const auth = useAuth();
+  const { leaving, signOut } = useSignOut();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
   // Close the menu when its page is hidden (Next.js keeps visited pages mounted).
   useLayoutEffect(() => () => setOpen(false), []);
   useEffect(() => {
-    if (!open) return undefined;
+    if (!open || auth.status !== "signed-in") return undefined;
     const onDown = (e) => {
       if (!ref.current?.contains(e.target)) setOpen(false);
     };
@@ -120,7 +176,7 @@ export function AccountButton() {
       document.removeEventListener("pointerdown", onDown);
       document.removeEventListener("keydown", onKey);
     };
-  }, [open]);
+  }, [open, auth.status]);
 
   if (auth.status === "signed-in") {
     return (
@@ -147,13 +203,16 @@ export function AccountButton() {
             <button
               type="button"
               onClick={async () => {
-                setOpen(false);
-                await auth.signOut();
+                if (await signOut()) setOpen(false);
               }}
-              className="flex h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-navy hover:bg-mist"
+              disabled={leaving}
+              className="flex h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-navy hover:bg-mist disabled:opacity-50"
             >
-              <LogOut aria-hidden="true" className="h-4 w-4" /> Sign out
+              <LogOut aria-hidden="true" className="h-4 w-4" /> {leaving ? "Signing out..." : "Sign out"}
             </button>
+            <div className="px-3">
+              <Problem />
+            </div>
           </div>
         )}
       </div>
@@ -161,52 +220,107 @@ export function AccountButton() {
   }
   if (!auth.canSignIn) return null;
   return (
-    <button
-      type="button"
-      onClick={() => auth.signInWithGoogle({ next: window.location.pathname })}
-      disabled={auth.busy}
-      aria-label="Sign in with Google"
-      className="grid h-10 w-10 place-items-center rounded-full bg-white ring-1 ring-inset ring-line-strong hover:bg-mist disabled:opacity-50"
-    >
-      <GoogleMark className="h-5 w-5" />
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
+        aria-label="Sign in with Google"
+        className="grid h-10 w-10 place-items-center rounded-full bg-white ring-1 ring-inset ring-line-strong hover:bg-mist"
+      >
+        <GoogleMark className="h-5 w-5" />
+      </button>
+      <SignInDialog open={open} onClose={() => setOpen(false)} />
+    </>
   );
 }
 
 /** Account section on the settings page. */
 export function AccountCard() {
   const auth = useAuth();
+  const { waiting } = useProgress();
+  const { leaving, signOut } = useSignOut();
   if (auth.status === "loading") return null;
   if (auth.status === "signed-in") {
+    const Status = waiting ? CloudUpload : CloudCheck;
     return (
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <Avatar user={auth.user} size={44} />
-          <div className="min-w-0">
-            <p className="font-display text-lg font-semibold text-navy">{auth.user.name}</p>
-            {auth.user.email && <p className="truncate text-sm text-ink-soft">Signed in with Google as {auth.user.email}</p>}
+      <>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
+            <Avatar user={auth.user} size={44} />
+            <div className="min-w-0">
+              <p className="wrap-anywhere font-display text-lg font-semibold text-navy">{auth.user.name}</p>
+              {auth.user.email && <p className="wrap-anywhere text-sm text-ink-soft">Signed in with Google as {auth.user.email}</p>}
+            </div>
           </div>
+          <Button variant="secondary" onClick={signOut} disabled={leaving} className="shrink-0">
+            <LogOut aria-hidden="true" className="h-4 w-4" /> {leaving ? "Signing out..." : "Sign out"}
+          </Button>
         </div>
-        <Button variant="secondary" onClick={() => auth.signOut()} disabled={auth.busy}>
-          <LogOut aria-hidden="true" className="h-4 w-4" /> {auth.busy ? "Signing out..." : "Sign out"}
-        </Button>
-      </div>
+        <Problem />
+        <div className="mt-4 flex flex-col gap-2 border-t border-line pt-3 sm:flex-row sm:items-center sm:justify-between">
+          <p role="status" className="flex items-center gap-2 text-sm text-ink-soft">
+            <Status aria-hidden="true" className={`h-4 w-4 shrink-0 ${waiting ? "text-amber-ink" : "text-success"}`} />
+            {waiting ? "Waiting to save your latest progress" : "Saved to your account"}
+          </p>
+          <DeleteAccount />
+        </div>
+      </>
     );
   }
   if (!auth.canSignIn) return <p className="text-sm text-ink-soft">You&apos;re learning as a guest. No account or email is needed.</p>;
   return (
     <div className="grid gap-3">
       <p className="text-sm text-ink-soft">
-        You&apos;re learning as a guest. Sign in with Google to keep your progress under your account on this device. Anything you&apos;ve done as a guest comes with you.
+        You&apos;re learning as a guest. Sign in with Google to save your progress and use it on any device. What you&apos;ve done as a guest comes with you.
       </p>
-      <GoogleSignInButton label="Sign in with Google" />
+      <GoogleSignInButton />
     </div>
+  );
+}
+
+function DeleteAccount() {
+  const auth = useAuth();
+  const { actions } = useProgress();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          auth.clearError();
+          setOpen(true);
+        }}
+        className="inline-flex h-11 items-center self-start rounded-lg font-display text-sm font-semibold text-alert underline underline-offset-4 sm:self-auto"
+      >
+        Delete my account
+      </button>
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Delete your account?"
+        description="This deletes your PilotPip account and everything in it, on every device: XP, streaks, lesson history, achievements and settings. It can't be undone. To keep a copy, cancel and use Download my progress first."
+        actions={
+          <>
+            <Button variant="secondary" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="danger" disabled={auth.busy} onClick={() => auth.deleteAccount(actions.accountDeleted)}>
+              {auth.busy ? "Deleting..." : "Delete account"}
+            </Button>
+          </>
+        }
+      >
+        <Problem />
+      </Dialog>
+    </>
   );
 }
 
 /** Account control for the public site header. */
 export function SiteAccountButton({ onNavigate, block = false }) {
   const auth = useAuth();
+  const [open, setOpen] = useState(false);
   if (auth.status === "signed-in") {
     return (
       <Link
@@ -221,16 +335,19 @@ export function SiteAccountButton({ onNavigate, block = false }) {
   }
   if (!auth.canSignIn) return null;
   return (
-    <button
-      type="button"
-      onClick={() => auth.signInWithGoogle({ next: "/learn" })}
-      disabled={auth.busy}
-      className={`inline-flex h-10 items-center justify-center gap-2 rounded-[0.75rem] px-4 font-display text-sm font-semibold text-cloud ring-1 ring-inset ring-white/20 hover:bg-white/8 disabled:opacity-50 ${block ? "w-full" : ""}`}
-    >
-      <span className="grid h-6 w-6 place-items-center rounded-full bg-white">
-        <GoogleMark className="h-4 w-4" />
-      </span>
-      {auth.busy ? "Opening Google..." : "Sign in"}
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
+        className={`inline-flex h-10 items-center justify-center gap-2 rounded-[0.75rem] px-4 font-display text-sm font-semibold text-cloud ring-1 ring-inset ring-white/20 hover:bg-white/8 ${block ? "w-full" : ""}`}
+      >
+        <span className="grid h-6 w-6 place-items-center rounded-full bg-white">
+          <GoogleMark className="h-4 w-4" />
+        </span>
+        Sign in
+      </button>
+      <SignInDialog open={open} onClose={() => setOpen(false)} next="/learn" />
+    </>
   );
 }

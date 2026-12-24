@@ -52,4 +52,12 @@ describe("mergeGuestIntoAccount", () => {
     expect(merged.events.map((e) => e.id)).toEqual(["a", "b", "c"]);
     expect(merged.drafts).toEqual({ l1: { position: 5 }, l2: { position: 3 } });
   });
+
+  it("never replaces a setting that was already chosen in an account without lessons", () => {
+    const account = { profile: profile({ learnerId: "user:u1", displayName: "Captain Ava", reminders: { dailyGoal: false, streak: true } }), events: [], drafts: {} };
+    const guest = { profile: profile({ dailyGoal: 30, onboarded: true }), events: [ev("a", "2026-10-02T00:00:00Z")], drafts: {} };
+    expect(mergeGuestIntoAccount(account, guest).profile).toMatchObject({
+      learnerId: "user:u1", displayName: "Captain Ava", reminders: { dailyGoal: false, streak: true }, dailyGoal: 30, onboarded: true,
+    });
+  });
 });
