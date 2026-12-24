@@ -130,7 +130,28 @@ describe("progress client", () => {
     client.setLearner(GUEST);
     await ready();
     await client.actions(catalog).updateProfile({ dailyGoal: 999 });
-    expect(client.getState().saveError).toMatch(/could not be saved/);
+    expect(client.getState().saveError).toBe("write-failed");
+  });
+
+  it("keeps what could not be saved, and saves it in order on the next try", async () => {
+    const { client, storage, ready } = setup();
+    client.setLearner(GUEST);
+    await ready();
+    const actions = client.actions(catalog);
+    const save = storage.setItem;
+    storage.setItem = () => {
+      throw Object.assign(new Error("full"), { name: "QuotaExceededError" });
+    };
+    await actions.updateProfile({ displayName: "Ava" });
+    await actions.updateProfile({ displayName: "Avery" });
+    expect(client.getState()).toMatchObject({ saveError: "storage-full", data: { profile: { displayName: "Avery" } } });
+    await actions.retrySave();
+    expect(client.getState().saveError).toBe("storage-full");
+
+    storage.setItem = save;
+    await actions.retrySave();
+    expect(client.getState().saveError).toBeNull();
+    expect(JSON.parse(storage.getItem("contrail.progress.v1")).profile.displayName).toBe("Avery");
   });
 
   it("surfaces load errors and can retry", async () => {

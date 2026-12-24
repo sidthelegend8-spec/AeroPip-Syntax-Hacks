@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CloudCheck, CloudUpload, LayoutDashboard, LogOut, Settings } from "lucide-react";
+import { CloudCheck, CloudUpload, LayoutDashboard, LogOut, Settings } from "@/components/icons";
 import { useProgress } from "@/components/providers/ProgressProvider";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
@@ -29,7 +29,7 @@ export function Avatar({ user, size = 36 }) {
     .map((w) => w[0]?.toUpperCase() ?? "")
     .join("");
   return (
-    <span className="relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-sky font-display font-bold text-navy" style={{ width: size, height: size, fontSize: size * 0.38 }} aria-hidden="true">
+    <span className="relative inline-grid shrink-0 place-items-center overflow-hidden rounded-chip bg-sign font-display font-bold text-on-sign" style={{ width: size, height: size, fontSize: size * 0.38 }} aria-hidden="true">
       {initials}
       {user?.avatarUrl && !failed && (
         // Google profile photos come from Google's CDN; a plain img avoids configuring an image proxy.
@@ -41,7 +41,7 @@ export function Avatar({ user, size = 36 }) {
 }
 
 /** Starts Google sign-in, with who it is for. Renders nothing unless sign-in is switched on and the learner is signed out. */
-export function GoogleSignInButton({ next, label = "Sign in with Google", block = false, size = "md", dark = false, className = "" }) {
+export function GoogleSignInButton({ next, label = "Sign in with Google", block = false, size = "md", className = "" }) {
   const auth = useAuth();
   const pathname = usePathname();
   if (!auth.canSignIn) return null;
@@ -51,29 +51,30 @@ export function GoogleSignInButton({ next, label = "Sign in with Google", block 
         variant="secondary"
         size={size}
         block={block}
-        disabled={auth.busy}
+        status={auth.busy ? "working" : undefined}
+        labels={["Opening Google"]}
         onClick={() => auth.signInWithGoogle({ next: next ?? pathname })}
-        className={`!normal-case !tracking-normal ${className}`}
+        className={className}
       >
         <GoogleMark className="h-5 w-5" />
-        {auth.busy ? "Opening Google..." : label}
+        {label}
       </Button>
-      <p className={`mt-2 text-xs ${dark ? "text-cloud/60" : "text-ink-muted"}`}>
+      <p className="mt-2 text-xs text-muted">
         For ages 13 and older.{" "}
         <Link href="/privacy" className="underline underline-offset-2">
           Privacy Policy
         </Link>
       </p>
-      <Problem dark={dark} />
+      <Problem />
     </div>
   );
 }
 
-function Problem({ dark = false }) {
+function Problem() {
   const { error } = useAuth();
   if (!error) return null;
   return (
-    <p role="alert" className={`mt-2 text-sm ${dark ? "text-amber" : "text-alert"}`}>
+    <p role="alert" className="mt-2 text-sm text-bad">
       {error}
     </p>
   );
@@ -124,32 +125,32 @@ export function AccountPanel() {
   const { leaving, signOut } = useSignOut();
   if (auth.status === "signed-in") {
     return (
-      <div className="rounded-card bg-white/5 p-4 ring-1 ring-inset ring-white/10">
+      <div className="rounded-card bg-card p-4 ring-1 ring-inset ring-hair">
         <div className="flex items-center gap-3">
           <Avatar user={auth.user} />
           <div className="min-w-0">
-            <p className="truncate font-display font-semibold text-cloud">{auth.user.name}</p>
-            {auth.user.email && <p className="truncate text-xs text-cloud/60">{auth.user.email}</p>}
+            <p className="truncate font-display font-semibold text-ink">{auth.user.name}</p>
+            {auth.user.email && <p className="truncate text-xs text-muted">{auth.user.email}</p>}
           </div>
         </div>
         <button
           type="button"
           onClick={signOut}
           disabled={leaving}
-          className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-control font-display text-sm font-semibold text-cloud/85 ring-1 ring-inset ring-white/15 hover:bg-white/8 hover:text-cloud disabled:opacity-50"
+          className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-control font-display text-sm font-semibold text-soft ring-1 ring-inset ring-hair hover:bg-key hover:text-ink disabled:opacity-50"
         >
           <LogOut aria-hidden="true" className="h-4 w-4" /> {leaving ? "Signing out..." : "Sign out"}
         </button>
-        <Problem dark />
+        <Problem />
       </div>
     );
   }
   if (!auth.canSignIn) return null;
   return (
-    <div className="rounded-card bg-white/5 p-4 ring-1 ring-inset ring-white/10">
-      <p className="text-sm text-cloud/75">Sign in to save your progress and use it on any device.</p>
+    <div className="rounded-card bg-card p-4 ring-1 ring-inset ring-hair">
+      <p className="text-sm text-soft">Sign in to save your progress and use it on any device.</p>
       <div className="mt-3">
-        <GoogleSignInButton block size="sm" dark />
+        <GoogleSignInButton block size="sm" />
       </div>
     </div>
   );
@@ -187,17 +188,17 @@ export function AccountButton() {
           aria-controls="account-menu"
           aria-label={`Account: ${auth.user.name}`}
           onClick={() => setOpen((o) => !o)}
-          className="grid h-10 w-10 place-items-center rounded-full ring-2 ring-transparent hover:ring-sky"
+          className="grid h-10 w-10 place-items-center rounded-button ring-2 ring-transparent hover:ring-sign"
         >
           <Avatar user={auth.user} size={34} />
         </button>
         {open && (
-          <div id="account-menu" className="absolute right-0 top-12 z-40 w-64 rounded-card border border-line bg-white p-2 shadow-lift">
+          <div id="account-menu" className="absolute right-0 top-12 z-40 w-64 rounded-card bg-card p-2 shadow-lift">
             <div className="px-3 py-2">
-              <p className="truncate font-display font-semibold text-navy">{auth.user.name}</p>
-              {auth.user.email && <p className="truncate text-xs text-ink-soft">{auth.user.email}</p>}
+              <p className="truncate font-display font-semibold text-ink">{auth.user.name}</p>
+              {auth.user.email && <p className="truncate text-xs text-soft">{auth.user.email}</p>}
             </div>
-            <Link href="/settings" onClick={() => setOpen(false)} className="flex h-11 items-center gap-2 rounded-lg px-3 text-navy hover:bg-mist">
+            <Link href="/settings" onClick={() => setOpen(false)} className="flex h-11 items-center gap-2 rounded-lg px-3 text-ink hover:bg-key">
               <Settings aria-hidden="true" className="h-4 w-4" /> Settings
             </Link>
             <button
@@ -206,7 +207,7 @@ export function AccountButton() {
                 if (await signOut()) setOpen(false);
               }}
               disabled={leaving}
-              className="flex h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-navy hover:bg-mist disabled:opacity-50"
+              className="flex h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-ink hover:bg-key disabled:opacity-50"
             >
               <LogOut aria-hidden="true" className="h-4 w-4" /> {leaving ? "Signing out..." : "Sign out"}
             </button>
@@ -226,7 +227,7 @@ export function AccountButton() {
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-label="Sign in with Google"
-        className="grid h-10 w-10 place-items-center rounded-full bg-white ring-1 ring-inset ring-line-strong hover:bg-mist"
+        className="grid h-10 w-10 place-items-center rounded-button bg-card ring-1 ring-inset ring-rim hover:bg-key"
       >
         <GoogleMark className="h-5 w-5" />
       </button>
@@ -249,8 +250,8 @@ export function AccountCard() {
           <div className="flex min-w-0 items-center gap-3">
             <Avatar user={auth.user} size={44} />
             <div className="min-w-0">
-              <p className="wrap-anywhere font-display text-lg font-semibold text-navy">{auth.user.name}</p>
-              {auth.user.email && <p className="wrap-anywhere text-sm text-ink-soft">Signed in with Google as {auth.user.email}</p>}
+              <p className="wrap-anywhere font-display text-lg font-semibold text-ink">{auth.user.name}</p>
+              {auth.user.email && <p className="wrap-anywhere text-sm text-soft">Signed in with Google as {auth.user.email}</p>}
             </div>
           </div>
           <Button variant="secondary" onClick={signOut} disabled={leaving} className="shrink-0">
@@ -258,9 +259,9 @@ export function AccountCard() {
           </Button>
         </div>
         <Problem />
-        <div className="mt-4 flex flex-col gap-2 border-t border-line pt-3 sm:flex-row sm:items-center sm:justify-between">
-          <p role="status" className="flex items-center gap-2 text-sm text-ink-soft">
-            <Status aria-hidden="true" className={`h-4 w-4 shrink-0 ${waiting ? "text-amber-ink" : "text-success"}`} />
+        <div className="mt-4 flex flex-col gap-2 border-t border-hair pt-3 sm:flex-row sm:items-center sm:justify-between">
+          <p role="status" className="flex items-center gap-2 text-sm text-soft">
+            <Status aria-hidden="true" className={`h-4 w-4 shrink-0 ${waiting ? "text-warn" : "text-good"}`} />
             {waiting ? "Waiting to save your latest progress" : "Saved to your account"}
           </p>
           <DeleteAccount />
@@ -268,10 +269,10 @@ export function AccountCard() {
       </>
     );
   }
-  if (!auth.canSignIn) return <p className="text-sm text-ink-soft">You&apos;re learning as a guest. No account or email is needed.</p>;
+  if (!auth.canSignIn) return <p className="text-sm text-soft">You&apos;re learning as a guest. No account or email is needed.</p>;
   return (
     <div className="grid gap-3">
-      <p className="text-sm text-ink-soft">
+      <p className="text-sm text-soft">
         You&apos;re learning as a guest. Sign in with Google to save your progress and use it on any device. What you&apos;ve done as a guest comes with you.
       </p>
       <GoogleSignInButton />
@@ -291,7 +292,7 @@ function DeleteAccount() {
           auth.clearError();
           setOpen(true);
         }}
-        className="inline-flex h-11 items-center self-start rounded-lg font-display text-sm font-semibold text-alert underline underline-offset-4 sm:self-auto"
+        className="inline-flex h-11 items-center self-start rounded-lg font-display text-sm font-semibold text-bad underline underline-offset-4 sm:self-auto"
       >
         Delete my account
       </button>
@@ -305,8 +306,8 @@ function DeleteAccount() {
             <Button variant="secondary" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button variant="danger" disabled={auth.busy} onClick={() => auth.deleteAccount(actions.accountDeleted)}>
-              {auth.busy ? "Deleting..." : "Delete account"}
+            <Button variant="danger" status={auth.busy ? "working" : undefined} labels={["Deleting"]} onClick={() => auth.deleteAccount(actions.accountDeleted)}>
+              Delete account
             </Button>
           </>
         }
@@ -326,7 +327,7 @@ export function SiteAccountButton({ onNavigate, block = false }) {
       <Link
         href="/learn"
         onClick={onNavigate}
-        className={`inline-flex h-10 items-center gap-2 rounded-full pl-1 pr-4 font-display text-sm font-semibold text-cloud ring-1 ring-inset ring-white/20 hover:bg-white/8 ${block ? "w-full" : ""}`}
+        className={`inline-flex h-10 items-center gap-2 rounded-button bg-key pl-1 pr-4 text-sm font-semibold text-ink shadow-card hover:bg-shape ${block ? "w-full" : ""}`}
       >
         <Avatar user={auth.user} size={32} />
         <LayoutDashboard aria-hidden="true" className="h-4 w-4" /> Dashboard
@@ -340,11 +341,9 @@ export function SiteAccountButton({ onNavigate, block = false }) {
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        className={`inline-flex h-10 items-center justify-center gap-2 rounded-[0.75rem] px-4 font-display text-sm font-semibold text-cloud ring-1 ring-inset ring-white/20 hover:bg-white/8 ${block ? "w-full" : ""}`}
+        className={`inline-flex h-10 items-center justify-center gap-2 rounded-button bg-key px-4 text-sm font-semibold text-ink shadow-card hover:bg-shape ${block ? "w-full" : ""}`}
       >
-        <span className="grid h-6 w-6 place-items-center rounded-full bg-white">
-          <GoogleMark className="h-4 w-4" />
-        </span>
+        <GoogleMark className="h-4 w-4" />
         Sign in
       </button>
       <SignInDialog open={open} onClose={() => setOpen(false)} next="/learn" />

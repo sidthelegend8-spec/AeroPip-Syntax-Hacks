@@ -1,3 +1,5 @@
+import { AppMessages } from "@/components/layout/AppMessages";
+import { ConnectionStrip } from "@/components/layout/ConnectionStrip";
 import { ProgressProvider } from "@/components/providers/ProgressProvider";
 import { getCatalog } from "@/content";
 import { PRIVATE_ROBOTS } from "@/lib/seo";
@@ -12,5 +14,10 @@ export const metadata = {
 export const instant = false;
 
 export default function AppLayout({ children }) {
-  return <ProgressProvider catalog={getCatalog()}>{children}</ProgressProvider>;
+  return (
+    <ProgressProvider catalog={getCatalog()}>
+      <AppMessages />
+      <ConnectionStrip>{children}</ConnectionStrip>
+    </ProgressProvider>
+  );
 }

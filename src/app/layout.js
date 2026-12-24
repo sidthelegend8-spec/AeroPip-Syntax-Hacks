@@ -1,28 +1,8 @@
-import { Barlow, Barlow_Semi_Condensed, JetBrains_Mono } from "next/font/google";
 import { SiteAnalytics } from "@/components/layout/SiteAnalytics";
+import { Toaster } from "@/components/ui/Toaster";
 import { OG_BASE, SITE } from "@/lib/seo";
+import { fontClasses } from "./fonts";
 import "./globals.css";
-
-const barlow = Barlow({
-  variable: "--font-barlow",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-const barlowSemi = Barlow_Semi_Condensed({
-  variable: "--font-barlow-semi",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  display: "swap",
-});
-
-const jetbrains = JetBrains_Mono({
-  variable: "--font-jetbrains",
-  subsets: ["latin"],
-  weight: ["500", "700"],
-  display: "swap",
-});
 
 export const metadata = {
   metadataBase: new URL(SITE.url),
@@ -37,16 +17,17 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#0b1f33",
+  themeColor: "#151617",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${barlow.variable} ${barlowSemi.variable} ${jetbrains.variable} h-full antialiased`}>
+    <html lang="en" className={`${fontClasses} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         {children}
+        <Toaster />
         <SiteAnalytics />
       </body>
     </html>

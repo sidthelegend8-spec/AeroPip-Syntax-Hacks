@@ -10,11 +10,6 @@ import { buildAnswerEvent, buildLessonCompletedEvent, buildPracticeCompletedEven
 //
 // Each learner on a device has their own progress: the guest, and every Google account that signs in.
 
-const SAVE_ERRORS = {
-  "storage-full": "Your browser storage is full, so recent progress could not be saved.",
-  default: "Recent progress could not be saved. Check your connection or browser settings and try again.",
-};
-
 export const GUEST_KEY = "guest";
 
 export const INITIAL_STATE = Object.freeze({
@@ -22,7 +17,7 @@ export const INITIAL_STATE = Object.freeze({
   learnerKey: null,
   mode: null,
   loadError: null,
-  saveError: null,
+  saveError: null, // "storage-full" or "write-failed" while something on screen isn't saved
   notice: null,
   waiting: false, // something here hasn't reached the learner's account yet
   timeZone: "UTC",
@@ -39,6 +34,8 @@ export function createProgressClient({ open, now = () => new Date() }) {
   let unsubscribeStore = () => {};
   let clock = null;
   let accountDeleted = false;
+  let unsaved = []; // saves still to do, oldest first
+  let saving = null;
   const listeners = new Set();
 
   const set = (patch) => {
@@ -63,7 +60,8 @@ export function createProgressClient({ open, now = () => new Date() }) {
   async function load({ previousKey = null } = {}) {
     const gen = ++generation;
     const { key, timeZone, displayName } = learner;
-    set({ status: "loading", loadError: null, learnerKey: key, timeZone, waiting: false });
+    unsaved = [];
+    set({ status: "loading", loadError: null, saveError: null, learnerKey: key, timeZone, waiting: false });
     let next = null;
     try {
       unsubscribeStore();
@@ -107,14 +105,32 @@ export function createProgressClient({ open, now = () => new Date() }) {
     set({ data: { profile, events, drafts }, waiting: store.waiting?.() ?? false });
   }
 
-  async function persist(fn) {
-    try {
-      await fn(store);
-      const waiting = store.waiting?.() ?? false;
-      if (state.saveError || state.waiting !== waiting) set({ saveError: null, waiting });
-    } catch (err) {
-      set({ saveError: SAVE_ERRORS[err?.code] ?? SAVE_ERRORS.default });
+  /** Saves in order. What fails stays in line and goes first next time, so a full browser never loses an answer. */
+  function persist(...saves) {
+    const target = store;
+    unsaved.push(...saves.map((save) => () => save(target)));
+    saving ??= saveAll().finally(() => {
+      saving = null;
+    });
+    return saving;
+  }
+
+  async function saveAll() {
+    const failed = [];
+    let saveError = null;
+    while (unsaved.length > 0) {
+      const save = unsaved.shift();
+      try {
+        await save();
+      } catch (err) {
+        failed.push(save);
+        saveError = err?.code === "storage-full" ? "storage-full" : "write-failed";
+        if (err?.code) break; // the browser refused, so it would refuse the next one too
+      }
     }
+    unsaved = [...failed, ...unsaved];
+    const waiting = store?.waiting?.() ?? false;
+    if (state.saveError !== saveError || state.waiting !== waiting) set({ saveError, waiting });
   }
 
   const ctx = () => ({ now: now(), timeZone: state.timeZone, dailyGoal: state.data.profile?.dailyGoal ?? 20 });
@@ -204,7 +220,8 @@ export function createProgressClient({ open, now = () => new Date() }) {
         async reset() {
           try {
             const { profile, events, drafts } = await store.reset();
-            set({ notice: null, waiting: false, data: { profile, events, drafts } });
+            unsaved = [];
+            set({ notice: null, saveError: null, waiting: false, data: { profile, events, drafts } });
             return true;
           } catch {
             return false;
@@ -226,9 +243,7 @@ export function createProgressClient({ open, now = () => new Date() }) {
         dismissNotice() {
           set({ notice: null });
         },
-        clearSaveError() {
-          set({ saveError: null });
-        },
+        retrySave: () => persist(),
       };
     },
   };
