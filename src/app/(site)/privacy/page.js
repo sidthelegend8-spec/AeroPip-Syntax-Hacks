@@ -68,11 +68,11 @@ const SECTIONS = [
         <p>Signing in is optional. It saves your progress to an account, so you can use it on any device. When you sign in, we store:</p>
         <ul>
           <li>
-            <strong>From Google:</strong> your name, email address, profile picture and Google account ID, and the sign-in tokens Google gives us to confirm it is you. We never
+            <strong>From Google:</strong> your name, email address, profile picture and Google account ID. We do not keep the access that Google gives us to check these. We never
             see your Google password, and we do not ask for your contacts, your files or anything else in your Google account.
           </li>
           <li>
-            <strong>About each sign-in:</strong> the date and time, the internet (IP) address and the type of browser. These help keep accounts secure.
+            <strong>About each sign-in:</strong> when you signed in and when that sign-in runs out, about a week after your last visit.
           </li>
           <li>
             <strong>Your progress and settings:</strong> each answer, finished lesson and practice session with its date and time, half-finished lessons, display name, daily goal,
@@ -84,7 +84,7 @@ const SECTIONS = [
           your browser, so lessons work without a connection. Signing out removes that copy once everything in it has been saved to your account.
         </p>
         <p>
-          Accounts are stored for us in the United States by Neon, our database and sign-in provider. Only you can see your progress on the Service: there are no public profiles
+          Accounts are stored for us in the United States by Neon, our database provider. Only you can see your progress on the Service: there are no public profiles
           or leaderboards. We look at an account only to fix a problem, keep the Service secure or answer a request from you.
         </p>
 
@@ -118,7 +118,7 @@ const SECTIONS = [
         <h3>3.5 Cookies and browser storage</h3>
         <p>
           PilotPip does not set cookies unless you sign in. If you do, it sets cookies that keep you signed in and keep your account safe. They are used for nothing else, and
-          signing out removes them. While you are signing in, Google and Neon use cookies on their own pages too.
+          signing out removes them. While you are signing in, Google uses cookies on its own pages too.
         </p>
         <p>
           PilotPip also uses storage in your browser, such as local storage, to save your progress and settings and, while you are signed in, your name, email address and picture
@@ -205,7 +205,7 @@ const SECTIONS = [
         </li>
         <li>
           <strong>Your account and its progress</strong> are kept until you delete them. Our database provider may hold a deleted account in its backups for a short time after
-          that.
+          that. A sign-in that has run out is deleted within about a week.
         </li>
         <li>
           <strong>Request logs</strong> are kept by Vercel for a limited time under its own retention rules.
@@ -302,12 +302,15 @@ const SECTIONS = [
   },
   {
     id: "faa",
-    title: "No FAA affiliation",
+    title: "No connection to the FAA or flight schools",
     body: (
-      <p>
-        The Service is an independent study aid. It is not affiliated with, endorsed by, or approved by the Federal Aviation Administration (FAA). It is not a flight school or a
-        complete ground school, and it cannot issue an instructor endorsement. See the <Link href="/disclaimer">educational disclaimer</Link> for details.
-      </p>
+      <>
+        <p>{LEGAL.independence}</p>
+        <p>
+          The FAA has not approved the Service. It is not a flight school or a complete ground school, and it cannot issue an instructor endorsement. See the{" "}
+          <Link href="/disclaimer">educational disclaimer</Link> for details.
+        </p>
+      </>
     ),
   },
   {
@@ -316,11 +319,15 @@ const SECTIONS = [
     body: (
       <>
         <p>
-          <strong>On {LEGAL.updated}</strong> we added optional sign-in with Google. Section 3.2 says what we store if you use it. If you do not sign in, nothing changes. We also
-          moved reports and feedback to a new database provider, Neon.
+          <strong>On {LEGAL.updated}</strong> we started running Google sign-in ourselves. Before that, Neon ran it for us. We now store less about each sign-in: no IP address and
+          no type of browser. Section 3.2 says what we do store.
         </p>
         <p>
-          <strong>On December 23, 2026</strong> we added buttons for sending reports and feedback. Section 3.7 says what we receive.
+          <strong>On December 24, 2026</strong> we made it clearer that PilotPip is not connected to the FAA or any flight school.
+        </p>
+        <p>
+          <strong>On December 23, 2026</strong> we added optional sign-in with Google, and buttons for sending reports and feedback. Section 3.7 says what we receive. If you do not
+          sign in, nothing changes. We also moved reports and feedback to a new database provider, Neon.
         </p>
         <p>
           <strong>On December 22, 2026</strong> we started counting page views with Vercel Web Analytics. Section 3.4 says what is sent. Before that date we did not use any

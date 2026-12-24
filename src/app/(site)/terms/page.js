@@ -57,10 +57,10 @@ const SECTIONS = [
     title: "Not FAA approved and not flight instruction",
     body: (
       <>
+        <p>{LEGAL.independence}</p>
         <p>
-          The Service is an independent study aid. It is not a flight school, a complete ground school, or a replacement for a flight instructor. It is not affiliated with,
-          endorsed by, or approved by the Federal Aviation Administration (FAA), and it is not FAA-approved training. Its practice questions are original and are not FAA
-          knowledge test questions.
+          The Service is not a flight school, a complete ground school, or a replacement for a flight instructor. The FAA has not approved it, and it is not FAA-approved
+          training. Its practice questions are original and are not FAA knowledge test questions.
         </p>
         <p>The Service cannot:</p>
         <ul>

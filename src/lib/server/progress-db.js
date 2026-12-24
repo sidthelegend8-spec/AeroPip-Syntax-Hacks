@@ -105,7 +105,12 @@ export async function resetProgress(run, userId) {
   );
 }
 
+/** Deletes sign-ins that ran out and were never used again. */
+export async function clearOldSignIns(run) {
+  await run([{ text: "delete from public.sign_ins where expires_at < now()", params: [] }]);
+}
+
 /** Deletes the account. The database deletes its progress, sign-ins and Google link with it. */
 export async function deleteAccount(run, userId) {
-  await run([{ text: `delete from neon_auth."user" where id = $1::uuid`, params: [userId] }]);
+  await run([{ text: "delete from public.learners where id = $1::uuid", params: [userId] }]);
 }

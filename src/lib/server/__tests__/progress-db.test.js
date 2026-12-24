@@ -126,9 +126,9 @@ describe("one learner can never touch another's progress", () => {
   });
 
   it("deletes the whole account and nothing of anyone else's", async () => {
-    await db.pg.query(`insert into neon_auth.session ("userId") values ($1), ($2)`, [ava, ben]);
+    await db.pg.query(`insert into sign_ins (user_id, token, expires_at) values ($1, 'a', now()), ($2, 'b', now())`, [ava, ben]);
     await deleteAccount(db.run, ava);
-    for (const table of [`neon_auth."user"`, "neon_auth.session", "profiles", "progress_events", "lesson_drafts"]) {
+    for (const table of ["learners", "sign_ins", "profiles", "progress_events", "lesson_drafts"]) {
       expect(await db.count(table), table).toBe(1);
     }
     expect(await readProgress(db.run, ben)).toMatchObject(bens);

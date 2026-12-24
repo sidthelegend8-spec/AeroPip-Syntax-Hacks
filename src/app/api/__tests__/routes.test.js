@@ -1,19 +1,24 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTestDb } from "@/lib/server/__tests__/test-db";
 
-// The routes, with a real Postgres and Neon's real cookie code. Only the network to Neon's sign-in service is faked.
+// The routes, with a real Postgres and Better Auth's real code. Only Google is faked.
 
-const BASE = "https://auth.neon.test/neondb/auth";
 const SITE = "https://pilotpip.test";
+const RETURN = `${SITE}/api/auth/callback/google`;
 const db = await createTestDb();
-const database = { run: db.run };
+const database = { run: db.run, connect: db.pool.connect };
 vi.mock("next/server", async (original) => ({ ...(await original()), connection: async () => {} }));
-vi.mock("@/lib/server/db", () => ({ run: (statements) => database.run(statements) }));
+vi.mock("@/lib/server/db", () => ({
+  run: (statements) => database.run(statements),
+  accountsPool: () => ({ connect: () => database.connect(), end: async () => {} }),
+}));
 
-let google, session, signOut, progress, account, report, cleanUp;
+let google, callback, session, signOut, progress, account, report, cleanUp;
 beforeAll(async () => {
   google = await import("../auth/google/route");
+  callback = await import("../auth/callback/google/route");
   session = await import("../auth/session/route");
   signOut = await import("../auth/sign-out/route");
   progress = await import("../progress/route");
@@ -22,38 +27,21 @@ beforeAll(async () => {
   cleanUp = await import("../clean-up/route");
 });
 
-let people; // sign-in token -> account, as Neon would know it
-let neon; // the fake of Neon's sign-in service
+const AVA = { sub: "google-ava", name: "Ava Lin", email: "Ava@example.com", email_verified: true, picture: "https://lh3.googleusercontent.com/a.png" };
+const BEN = { sub: "google-ben", name: "Ben", email: "ben@example.com", email_verified: true, picture: "javascript:alert(1)" };
 
-function fakeNeon(url, init = {}) {
-  const { pathname, searchParams } = new URL(url);
-  const headers = new Headers(init.headers);
-  const cookie = headers.get("cookie") ?? "";
-  const token = cookie.match(/session_token=([\w-]+)/)?.[1] ?? null;
-  const answer = (body, cookies = []) => {
-    const res = Response.json(body);
-    for (const c of cookies) res.headers.append("set-cookie", c);
-    return res;
-  };
-  const signedIn = (t) => {
-    const now = new Date().toISOString();
-    const expiresAt = new Date(Date.now() + 86_400_000).toISOString();
-    return { session: { id: "s", token: t, userId: people[t].id, expiresAt, createdAt: now, updatedAt: now }, user: { ...people[t], emailVerified: true, createdAt: now, updatedAt: now } };
-  };
-  switch (pathname.replace("/neondb/auth/", "")) {
-    case "sign-in/social":
-      return answer({ url: "https://accounts.google.com/o/oauth2/v2/auth?x=1", redirect: true }, ["__Secure-neon-auth.session_challenge=chal; Path=/; HttpOnly; Secure"]);
-    case "get-session": {
-      if (searchParams.get("neon_auth_session_verifier") === "good" && cookie.includes("session_challenge=chal")) {
-        return answer(signedIn("tok-ava"), ["__Secure-neon-auth.session_token=tok-ava; Path=/; HttpOnly; Secure; Max-Age=604800"]);
-      }
-      return answer(people[token] ? signedIn(token) : null);
-    }
-    case "sign-out":
-      return answer({ success: true });
-    default:
-      return new Response("not found", { status: 404 });
-  }
+let people; // who -> { id, cookie } for a browser that is signed in
+let codes; // one-time code -> what Google says about the person
+let googleAsked; // the fake of Google
+
+const part = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
+async function fakeGoogle(input, init) {
+  const url = String(input?.url ?? input);
+  if (url !== "https://oauth2.googleapis.com/token") throw new Error(`Unexpected request to ${url}`);
+  const person = codes[new URLSearchParams(String(init.body)).get("code")];
+  if (!person) return Response.json({ error: "invalid_grant" }, { status: 400 });
+  const id_token = `${part({ alg: "RS256", kid: "k" })}.${part({ iss: "https://accounts.google.com", aud: "client-id", ...person })}.c2ln`;
+  return Response.json({ access_token: "google-access-token", refresh_token: "google-refresh-token", id_token, expires_in: 3600, scope: "email profile openid", token_type: "Bearer" });
 }
 
 const ask = (method, path, { body, token, ...headers } = {}) =>
@@ -63,12 +51,34 @@ const ask = (method, path, { body, token, ...headers } = {}) =>
       host: "pilotpip.test",
       ...(method === "GET" ? {} : { origin: SITE }),
       ...(body === undefined ? {} : { "content-type": "application/json" }),
-      ...(token ? { cookie: `theme=dark; __Secure-neon-auth.session_token=${token}` } : {}),
+      ...(token ? { cookie: people[token]?.cookie ?? `${SIGNED_IN}=${token}` } : {}),
       ...(people[token] ? { "x-account": people[token].id } : {}), // the account the page is showing
       ...headers,
     },
     body: body === undefined || typeof body === "string" ? body : JSON.stringify(body),
   });
+
+const SIGNED_IN = "__Secure-pilotpip.session_token";
+const STATE = "__Secure-pilotpip.oauth_state";
+/** What a browser would send back after `res`: every cookie that was set and not cleared. */
+const cookiesFrom = (res) => res.headers.getSetCookie().filter((c) => !/Max-Age=0/i.test(c)).map((c) => c.split(";")[0]).join("; ");
+const named = (res, name) => res.headers.getSetCookie().filter((c) => c.startsWith(`${name}=`));
+
+async function start(headers) {
+  const res = await google.POST(ask("POST", "/api/auth/google", { body: {}, ...headers }));
+  const { url } = await res.json();
+  return { res, url: new URL(url), state: new URL(url).searchParams.get("state"), cookie: cookiesFrom(res) };
+}
+const comeBack = (query, cookie = "") => callback.GET(ask("GET", `/api/auth/callback/google?${new URLSearchParams(query)}`, { cookie }));
+
+/** Signs `person` in the way a browser would, all the way through. */
+async function signIn(person) {
+  codes.good = person;
+  const { state, cookie } = await start();
+  const res = await comeBack({ state, code: "good" }, cookie);
+  return { res, cookie: cookiesFrom(res) };
+}
+
 const answer = (id, extra = {}) => ({
   id, type: "answer.recorded", at: "2026-12-23T12:00:00.000Z", day: "2026-12-23", questionId: "q", lessonId: "l", subjectId: "s",
   conceptIds: ["c"], correct: true, context: "lesson", sessionId: "x", retry: false, ...extra,
@@ -79,17 +89,27 @@ const load = async (token) => (await progress.GET(ask("GET", "/api/progress?sinc
 let ava, ben;
 beforeEach(async () => {
   await db.clear();
-  database.run = db.run;
-  ava = { id: await db.addAccount("Ava Lin"), name: "Ava Lin", email: "ava@example.com", image: "https://lh3.googleusercontent.com/a.png" };
-  ben = { id: await db.addAccount("Ben"), name: "Ben", email: "ben@example.com", image: "javascript:alert(1)" };
-  people = { "tok-ava": ava, "tok-ben": ben };
-  neon = vi.fn(async (url, init) => fakeNeon(url, init));
-  vi.stubGlobal("fetch", neon);
-  vi.stubEnv("NEON_AUTH_BASE_URL", BASE);
-  vi.stubEnv("NEON_AUTH_COOKIE_SECRET", "test-only-secret-that-is-long-enough-1234");
+  Object.assign(database, { run: db.run, connect: vi.fn(db.pool.connect) });
+  codes = {};
+  people = {};
+  googleAsked = vi.fn(fakeGoogle);
+  vi.stubGlobal("fetch", googleAsked);
+  vi.stubEnv("GOOGLE_CLIENT_ID", "client-id");
+  vi.stubEnv("GOOGLE_CLIENT_SECRET", "client-secret");
+  vi.stubEnv("SIGN_IN_SECRET", "test-only-secret-that-is-long-enough-1234");
   vi.stubEnv("DATABASE_URL", "postgres://test");
   vi.stubEnv("NEXT_PUBLIC_SIGN_IN", "on");
+  vi.stubEnv("NEXT_PUBLIC_SITE_URL", "");
   vi.spyOn(console, "error").mockImplementation(() => {});
+  for (const [who, person] of [["tok-ava", AVA], ["tok-ben", BEN]]) {
+    const { cookie } = await signIn(person);
+    const { rows } = await db.pg.query("select id from learners where email = $1", [person.email.toLowerCase()]);
+    people[who] = { id: rows[0].id, cookie };
+  }
+  ava = people["tok-ava"];
+  ben = people["tok-ben"];
+  googleAsked.mockClear();
+  database.connect.mockClear();
 });
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -98,47 +118,150 @@ afterEach(() => {
 });
 
 describe("signing in", () => {
-  it("starts Google sign-in, and always comes back to our own site", async () => {
-    const res = await google.POST(ask("POST", "/api/auth/google", { body: { callbackURL: "https://evil.example", provider: "github" } }));
+  it("starts at Google, and always comes back to our own site", async () => {
+    const res = await google.POST(ask("POST", "/api/auth/google", { body: { callbackURL: "https://evil.example", provider: "github", scopes: ["drive"] } }));
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ url: "https://accounts.google.com/o/oauth2/v2/auth?x=1" });
-    const [url, init] = neon.mock.calls[0];
-    expect(String(url)).toBe(`${BASE}/sign-in/social`);
-    expect(JSON.parse(init.body)).toEqual({ provider: "google", callbackURL: `${SITE}/auth/callback`, errorCallbackURL: `${SITE}/auth/callback`, disableRedirect: true });
-    expect(res.headers.getSetCookie().join()).toMatch(/session_challenge=chal.*HttpOnly.*Secure/);
+    const url = new URL((await res.json()).url);
+    expect(url.origin + url.pathname).toBe("https://accounts.google.com/o/oauth2/v2/auth");
+    expect(Object.fromEntries(url.searchParams)).toMatchObject({
+      client_id: "client-id", response_type: "code", redirect_uri: RETURN, scope: "email profile openid",
+      prompt: "select_account", code_challenge_method: "S256", code_challenge: expect.stringMatching(/^[\w-]{43}$/), state: expect.stringMatching(/^[\w-]{32}$/),
+    });
+    expect(url.searchParams.has("access_type")).toBe(false); // no lasting access to anyone's Google account
+    expect(String(url)).not.toMatch(/evil|client-secret/);
+    expect(named(res, STATE)).toEqual([expect.stringMatching(/HttpOnly.*SameSite=Lax/i)]);
+    expect(named(res, STATE)[0]).toMatch(/; Secure/);
+    expect(named(res, STATE)[0]).toMatch(/Max-Age=600/);
   });
 
-  it("finishes sign-in only with the code and the cookie from the same browser", async () => {
-    const finish = (verifier, cookie) => session.POST(ask("POST", "/api/auth/session", { body: { verifier }, cookie }));
-    const res = await finish("good", "__Secure-neon-auth.session_challenge=chal");
-    expect(await res.json()).toEqual({ user: { id: ava.id, name: "Ava Lin", email: "ava@example.com", image: ava.image } });
-    expect(res.headers.getSetCookie().join()).toMatch(/session_token=tok-ava.*HttpOnly.*Secure.*SameSite=Lax/);
-    expect(await (await finish("good", "")).json()).toEqual({ user: null });
-    expect(await (await finish("wrong", "__Secure-neon-auth.session_challenge=chal")).json()).toEqual({ user: null });
-    for (const bad of [undefined, 5, "", "a".repeat(600)]) expect((await finish(bad, "")).status).toBe(400);
+  it("writes nothing to the database when someone only starts", async () => {
+    await start();
+    expect(database.connect).not.toHaveBeenCalled();
   });
 
-  it("forgets who was signed in before, even if Neon can't confirm the new person a second time", async () => {
-    const verifierOnly = async (url, init) => (new URL(url).searchParams.has("neon_auth_session_verifier") ? fakeNeon(url, init) : new Response("busy", { status: 503 }));
-    const finish = async () => {
-      const cookie = "__Secure-neon-auth.session_challenge=chal; __Secure-neon-auth.local.session_data=someone.elses.cookie";
-      const res = await session.POST(ask("POST", "/api/auth/session", { body: { verifier: "good" }, cookie }));
-      expect((await res.json()).user.id).toBe(ava.id);
-      return res.headers.getSetCookie().filter((c) => c.includes("local.session_data="));
-    };
-    vi.stubGlobal("fetch", vi.fn(verifierOnly));
-    expect(await finish()).toEqual([expect.stringMatching(/session_data=; Path=\/; Max-Age=0/)]);
-    vi.stubGlobal("fetch", neon);
-    const [old, fresh] = await finish();
-    expect(old).toMatch(/session_data=; Path=\/; Max-Age=0/);
-    expect(fresh).toMatch(/session_data=ey.*HttpOnly/);
+  it("logs Google's reason when Google refuses, and nothing private with it", async () => {
+    const { state, cookie } = await start();
+    await comeBack({ state, code: "a-code-google-does-not-know" }, cookie);
+    const logged = console.error.mock.calls.flat().join("\n");
+    expect(logged).toContain("invalid_grant");
+    expect(logged).not.toMatch(/a-code-google-does-not-know|client-secret/);
+    expect(logged).not.toContain(state);
+  });
+
+  it("finishes, and signs this browser in for a week", async () => {
+    codes.fresh = { ...AVA, sub: "google-cam", name: "Cam", email: "cam@example.com" };
+    const { state, cookie } = await start();
+    const res = await comeBack({ state, code: "fresh" }, cookie);
+    expect(res.status).toBe(303);
+    expect(res.headers.get("location")).toBe(`${SITE}/auth/callback`);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    const [signedIn] = named(res, SIGNED_IN);
+    for (const rule of [/Max-Age=604800/, /Path=\//, /HttpOnly/, /Secure/, /SameSite=Lax/i]) expect(signedIn).toMatch(rule);
+    expect(named(res, STATE)[0]).toMatch(/Max-Age=0/);
+
+    const who = await session.GET(ask("GET", "/api/auth/session", { cookie: cookiesFrom(res) }));
+    expect((await who.json()).user).toMatchObject({ name: "Cam", email: "cam@example.com" });
+    expect((await db.pg.query("select name, email_verified from learners where email = 'cam@example.com'")).rows).toEqual([{ name: "Cam", email_verified: true }]);
+  });
+
+  it("proves to Google that it is us, and that it started this sign-in", async () => {
+    const { state, cookie, url } = await start();
+    codes.good = AVA;
+    await comeBack({ state, code: "good" }, cookie);
+    expect(googleAsked).toHaveBeenCalledOnce();
+    const sent = Object.fromEntries(new URLSearchParams(String(googleAsked.mock.calls[0][1].body)));
+    expect(sent).toMatchObject({ grant_type: "authorization_code", code: "good", redirect_uri: RETURN, client_id: "client-id", client_secret: "client-secret" });
+    expect(createHash("sha256").update(sent.code_verifier).digest("base64url")).toBe(url.searchParams.get("code_challenge"));
+  });
+
+  it("opens the same account every time", async () => {
+    await save("tok-ava", { events: [answer("a1")] });
+    const { cookie } = await signIn(AVA);
+    const mine = await progress.GET(ask("GET", "/api/progress?since=0", { cookie, "x-account": ava.id }));
+    expect((await mine.json()).events.map((e) => e.id)).toEqual(["a1"]);
+    expect(await db.count("learners")).toBe(2);
+    expect(await db.count("google_accounts")).toBe(2);
+    expect(await db.count("sign_ins")).toBe(3);
+  });
+
+  const refused = async (query, cookie, error = "failed") => {
+    const before = await db.count("sign_ins");
+    const res = await comeBack(query, cookie);
+    expect(res.status).toBe(303);
+    expect(res.headers.get("location")).toBe(`${SITE}/auth/callback?error=${error}`);
+    expect(named(res, SIGNED_IN)).toEqual([]);
+    expect(await db.count("sign_ins")).toBe(before);
+    expect(await db.count("learners")).toBe(2);
+  };
+
+  it("works only in the browser that started it, and only for ten minutes", async () => {
+    codes.good = AVA;
+    const mine = await start();
+    const other = await start();
+    await refused({ state: mine.state, code: "good" }, "");
+    await refused({ state: mine.state, code: "good" }, other.cookie);
+    await refused({ state: "made-up", code: "good" }, mine.cookie);
+    await refused({ code: "good" }, mine.cookie);
+    await refused({}, "");
+    vi.useFakeTimers({ now: Date.now() + 11 * 60_000, toFake: ["Date"] });
+    await refused({ state: mine.state, code: "good" }, mine.cookie).finally(() => vi.useRealTimers());
+    expect(googleAsked).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["a code Google doesn't know", {}],
+    ["an email Google hasn't verified", { good: { ...AVA, sub: "google-x", email: "x@example.com", email_verified: false } }],
+    ["no email at all", { good: { ...AVA, sub: "google-x", email: undefined } }],
+    ["the email of someone else's account", { good: { ...AVA, sub: "google-new-owner" } }],
+  ])("refuses %s", async (_, google) => {
+    Object.assign(codes, { good: undefined }, google);
+    const { state, cookie } = await start();
+    await refused({ state, code: "good" }, cookie);
+  });
+
+  it("stops letting someone in whose email is no longer verified", async () => {
+    codes.good = { ...AVA, email_verified: false };
+    const { state, cookie } = await start();
+    await refused({ state, code: "good" }, cookie);
+  });
+
+  it("says when the person pressed Cancel at Google, and never repeats what an address says", async () => {
+    const { state, cookie } = await start();
+    await refused({ state, error: "access_denied" }, cookie, "cancelled");
+    await refused({ state, error: "<script>", error_description: "Call this number" }, cookie);
+  });
+
+  it("goes back to the page with an error when the database is down or sign-in is off", async () => {
+    codes.good = AVA;
+    const { state, cookie } = await start();
+    database.connect = async () => { throw new Error("password authentication failed at ep-secret-host"); };
+    const down = await comeBack({ state, code: "good" }, cookie);
+    expect(down.headers.get("location")).toBe(`${SITE}/auth/callback?error=failed`);
+    expect(named(down, SIGNED_IN)).toEqual([]);
+    vi.stubEnv("NEXT_PUBLIC_SIGN_IN", "");
+    expect((await comeBack({ state, code: "good" }, cookie)).headers.get("location")).toBe(`${SITE}/auth/callback?error=failed`);
+  });
+
+  it("keeps nothing Google gives us beyond the name, email, picture and account ID", async () => {
+    await signIn(AVA);
+    const all = await Promise.all(["learners", "google_accounts", "sign_ins"].map(async (t) => (await db.pg.query(`select * from ${t}`)).rows));
+    expect(JSON.stringify(all)).not.toMatch(/google-access-token|google-refresh-token|c2ln|203\.0\.113/);
+  });
+
+  it("sends people to the main address first, the only one Google knows", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://pilotpip.example/");
+    const res = await google.POST(ask("POST", "/api/auth/google", { body: {} }));
+    expect(await res.json()).toEqual({ url: "https://pilotpip.example/settings" });
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", SITE);
+    expect((await start()).url.host).toBe("accounts.google.com");
   });
 
   it("says who is signed in, without giving page scripts the sign-in token", async () => {
     const res = await session.GET(ask("GET", "/api/auth/session", { token: "tok-ava" }));
     const text = await res.text();
-    expect(JSON.parse(text)).toEqual({ user: { id: ava.id, name: "Ava Lin", email: "ava@example.com", image: ava.image } });
-    expect(text).not.toContain("tok-ava");
+    expect(JSON.parse(text)).toEqual({ user: { id: ava.id, name: "Ava Lin", email: "ava@example.com", image: AVA.picture } });
+    const { rows } = await db.pg.query("select token from sign_ins");
+    for (const { token } of rows) expect(text).not.toContain(token);
     expect(res.headers.get("cache-control")).toBe("no-store");
   });
 
@@ -147,42 +270,56 @@ describe("signing in", () => {
     expect((await res.json()).user.image).toBeNull();
   });
 
-  it("never contacts Neon for guests", async () => {
+  it("never asks the database about guests", async () => {
     expect(await (await session.GET(ask("GET", "/api/auth/session"))).json()).toEqual({ user: null });
     expect((await progress.GET(ask("GET", "/api/progress?since=0"))).status).toBe(401);
-    expect(neon).not.toHaveBeenCalled();
+    expect(database.connect).not.toHaveBeenCalled();
   });
 
-  it("sends Neon only its own cookies, and nothing else about the visitor's request", async () => {
-    const extra = { token: "tok-ava", "x-forwarded-for": "203.0.113.9", authorization: "Bearer x" };
-    await session.GET(ask("GET", "/api/auth/session?email=a@b.c", extra));
-    await google.POST(ask("POST", "/api/auth/google?email=a@b.c", { ...extra, body: {} }));
-    expect(neon.mock.calls.length).toBeGreaterThan(0);
-    for (const [url, init] of neon.mock.calls) {
-      const sent = JSON.stringify([String(url), [...new Headers(init.headers)]]);
-      expect(sent).not.toMatch(/theme=dark|203\.0\.113\.9|Bearer|a@b\.c/);
-    }
+  it("lasts as long as someone keeps coming back", async () => {
+    await db.pg.query("update sign_ins set expires_at = now() + interval '2 days' where user_id = $1", [ava.id]);
+    const res = await progress.GET(ask("GET", "/api/progress?since=0", { token: "tok-ava" }));
+    expect(res.status).toBe(200);
+    expect(named(res, SIGNED_IN)[0]).toMatch(/Max-Age=604800/);
+    expect((await db.pg.query("select expires_at > now() + interval '6 days' as longer from sign_ins where user_id = $1", [ava.id])).rows).toEqual([{ longer: true }]);
   });
 
-  it("signs out, and clears the cookies even when Neon can't be reached", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("fetch failed"); }));
+  it("ends by itself after a week away", async () => {
+    await db.pg.query("update sign_ins set expires_at = now() - interval '1 second' where user_id = $1", [ava.id]);
+    expect(await (await session.GET(ask("GET", "/api/auth/session", { token: "tok-ava" }))).json()).toEqual({ user: null });
+    expect((await progress.GET(ask("GET", "/api/progress?since=0", { token: "tok-ava" }))).status).toBe(401);
+  });
+
+  it("signs out here at once, even if someone copied the cookie", async () => {
     const res = await signOut.POST(ask("POST", "/api/auth/sign-out", { token: "tok-ava" }));
     expect(res.status).toBe(204);
-    const cookies = res.headers.getSetCookie().join("\n");
-    expect(cookies).toMatch(/__Secure-neon-auth\.session_token=; Path=\/; Max-Age=0; HttpOnly; Secure; SameSite=Lax/);
-    expect(cookies).toMatch(/__Secure-neon-auth\.local\.session_data=; Path=\/; Max-Age=0/);
+    expect(named(res, SIGNED_IN)[0]).toMatch(/Max-Age=0/);
+    expect((await progress.GET(ask("GET", "/api/progress?since=0", { token: "tok-ava" }))).status).toBe(401);
+    expect((await load("tok-ben")).total).toBe(0);
+  });
+
+  it("clears the cookie even when the database can't be reached", async () => {
+    database.connect = async () => { throw new Error("offline"); };
+    const res = await signOut.POST(ask("POST", "/api/auth/sign-out", { token: "tok-ava" }));
+    expect(res.status).toBe(204);
+    expect(named(res, SIGNED_IN)[0]).toMatch(/Max-Age=0/);
   });
 
   it("offers no other sign-in request", async () => {
     const { globSync } = await import("node:fs");
     const routes = globSync("src/app/api/**/route.js").map((p) => p.replaceAll("\\", "/").replace("src/app/api/", "")).sort();
-    expect(routes).toEqual(["account/route.js", "auth/google/route.js", "auth/session/route.js", "auth/sign-out/route.js", "clean-up/route.js", "progress/route.js", "report/route.js"]);
+    expect(routes).toEqual([
+      "account/route.js", "auth/callback/google/route.js", "auth/google/route.js", "auth/session/route.js", "auth/sign-out/route.js",
+      "clean-up/route.js", "progress/route.js", "report/route.js",
+    ]);
+    expect(Object.keys(callback)).toEqual(["GET"]);
+    expect(Object.keys(session)).toEqual(["GET"]);
   });
 });
 
 describe("who may do what", () => {
   const changes = () => [
-    ["start sign-in", google.POST, "POST"], ["finish sign-in", session.POST, "POST"], ["sign out", signOut.POST, "POST"],
+    ["start sign-in", google.POST, "POST"], ["sign out", signOut.POST, "POST"],
     ["save", progress.POST, "POST"], ["reset", progress.DELETE, "DELETE"], ["delete the account", account.DELETE, "DELETE"],
   ];
 
@@ -195,7 +332,7 @@ describe("who may do what", () => {
       }
     }
     expect((await load("tok-ava")).total).toBe(1);
-    expect(await db.count(`neon_auth."user"`)).toBe(2);
+    expect(await db.count("learners")).toBe(2);
   });
 
   it("refuses anyone who isn't signed in, or whose sign-in has ended", async () => {
@@ -208,10 +345,13 @@ describe("who may do what", () => {
     expect(await db.count("progress_events")).toBe(0);
   });
 
-  it("refuses a made-up copy of the signed-in cookie", async () => {
-    const forged = `x.${btoa(JSON.stringify({ session: {}, user: { id: ben.id } }))}.x`;
-    const cookie = `__Secure-neon-auth.session_token=tok-made-up; __Secure-neon-auth.local.session_data=${forged}`;
-    expect((await progress.GET(ask("GET", "/api/progress?since=0", { cookie }))).status).toBe(401);
+  it("refuses a made-up cookie, even one built from a real row in the database", async () => {
+    const { rows } = await db.pg.query("select token from sign_ins where user_id = $1", [ben.id]);
+    const signature = ava.cookie.split(encodeURIComponent("."))[1] ?? ava.cookie.split(".").at(-1);
+    for (const value of [rows[0].token, `${rows[0].token}.${signature}`, `${rows[0].token}.${btoa("x".repeat(32))}`]) {
+      const cookie = `${SIGNED_IN}=${encodeURIComponent(value)}; __Secure-pilotpip.session_data=${btoa(JSON.stringify({ user: { id: ben.id } }))}`;
+      expect((await progress.GET(ask("GET", "/api/progress?since=0", { cookie, "x-account": ben.id }))).status).toBe(401);
+    }
   });
 
   it("takes the account from the cookie, whatever the request says", async () => {
@@ -243,13 +383,10 @@ describe("who may do what", () => {
     expect((await load("tok-ben")).events.map((e) => e.id)).toEqual(["b1"]);
   });
 
-  it("switches off cleanly", async () => {
-    for (const [name, value] of [["NEXT_PUBLIC_SIGN_IN", ""], ["NEON_AUTH_COOKIE_SECRET", ""], ["NEON_AUTH_BASE_URL", ""], ["DATABASE_URL", ""]]) {
-      vi.stubEnv(name, value);
-      expect((await google.POST(ask("POST", "/api/auth/google", { body: {} }))).status, name).toBe(503);
-      expect((await progress.GET(ask("GET", "/api/progress?since=0", { token: "tok-ava" }))).status, name).toBe(503);
-      vi.stubEnv(name, name === "NEXT_PUBLIC_SIGN_IN" ? "on" : name === "NEON_AUTH_COOKIE_SECRET" ? "test-only-secret-that-is-long-enough-1234" : BASE);
-    }
+  it.each(["NEXT_PUBLIC_SIGN_IN", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "SIGN_IN_SECRET", "DATABASE_URL"])("switches off cleanly without %s", async (name) => {
+    vi.stubEnv(name, "");
+    expect((await google.POST(ask("POST", "/api/auth/google", { body: {} }))).status).toBe(503);
+    expect((await progress.GET(ask("GET", "/api/progress?since=0", { token: "tok-ava" }))).status).toBe(503);
   });
 });
 
@@ -296,7 +433,7 @@ describe("progress", () => {
     await save("tok-ava", { events: [answer("a1")], profile, profileAt: "2026-12-23T12:00:00.000Z" });
     expect((await progress.DELETE(ask("DELETE", "/api/progress", { token: "tok-ava" }))).status).toBe(204);
     expect(await load("tok-ava")).toMatchObject({ profile: null, events: [], total: 0 });
-    expect(await db.count(`neon_auth."user"`)).toBe(2);
+    expect(await db.count("learners")).toBe(2);
   });
 
   it("hides the details when the database fails", async () => {
@@ -306,8 +443,8 @@ describe("progress", () => {
     expect(await res.text()).toBe("");
   });
 
-  it("answers 503, not signed out, when Neon can't be reached", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("fetch failed"); }));
+  it("answers 503, not signed out, when the database can't be reached", async () => {
+    database.connect = async () => { throw new Error("password authentication failed at ep-secret-host"); };
     expect((await progress.GET(ask("GET", "/api/progress?since=0", { token: "tok-ava" }))).status).toBe(503);
     expect((await session.GET(ask("GET", "/api/auth/session", { token: "tok-ava" }))).status).toBe(503);
   });
@@ -319,28 +456,33 @@ describe("deleting an account", () => {
     await save("tok-ben", { events: [answer("b1")] });
     const res = await account.DELETE(ask("DELETE", "/api/account", { token: "tok-ava" }));
     expect(res.status).toBe(204);
-    expect(res.headers.getSetCookie().join()).toMatch(/session_token=; Path=\/; Max-Age=0/);
-    expect((await db.pg.query(`select name from neon_auth."user"`)).rows).toEqual([{ name: "Ben" }]);
+    expect(named(res, SIGNED_IN)[0]).toMatch(/session_token=; Max-Age=0/);
+    expect((await db.pg.query("select name from learners")).rows).toEqual([{ name: "Ben" }]);
     expect((await db.pg.query("select id from progress_events")).rows).toEqual([{ id: "b1" }]);
   });
 
-  it("asks Neon again first, so an ended sign-in can't delete anything", async () => {
-    const res = await session.GET(ask("GET", "/api/auth/session", { token: "tok-ava" }));
-    const data = res.headers.getSetCookie().find((c) => c.includes("session_data")).split(";")[0];
-    delete people["tok-ava"]; // signed out on another device a moment ago
-    const cookie = `__Secure-neon-auth.session_token=tok-ava; ${data}`;
-    expect((await account.DELETE(ask("DELETE", "/api/account", { cookie, "x-account": ava.id }))).status).toBe(401);
-    expect(await db.count(`neon_auth."user"`)).toBe(2);
+  it("can't be done with a sign-in that has ended", async () => {
+    await signOut.POST(ask("POST", "/api/auth/sign-out", { token: "tok-ava" }));
+    expect((await account.DELETE(ask("DELETE", "/api/account", { token: "tok-ava" }))).status).toBe(401);
+    expect(await db.count("learners")).toBe(2);
   });
 
-  it("signs out other devices that try to save afterwards", async () => {
-    const res = await session.GET(ask("GET", "/api/auth/session", { token: "tok-ava" }));
-    const data = res.headers.getSetCookie().find((c) => c.includes("session_data")).split(";")[0];
+  it("signs out every other device at once", async () => {
+    const { cookie } = await signIn(AVA);
     await account.DELETE(ask("DELETE", "/api/account", { token: "tok-ava" }));
-    const cookie = `__Secure-neon-auth.session_token=tok-ava; ${data}`;
     const late = await progress.POST(ask("POST", "/api/progress", { cookie, "x-account": ava.id, body: { since: 0, events: [answer("late")] } }));
     expect(late.status).toBe(401);
     expect(await db.count("progress_events")).toBe(0);
+    expect((await db.pg.query("select user_id from sign_ins")).rows).toEqual([{ user_id: ben.id }]);
+  });
+
+  it("starts empty if the person signs up again", async () => {
+    await save("tok-ava", { events: [answer("a1")] });
+    await account.DELETE(ask("DELETE", "/api/account", { token: "tok-ava" }));
+    const { cookie } = await signIn(AVA);
+    const { user } = await (await session.GET(ask("GET", "/api/auth/session", { cookie }))).json();
+    expect(user.id).not.toBe(ava.id);
+    expect((await (await progress.GET(ask("GET", "/api/progress?since=0", { cookie, "x-account": user.id }))).json()).total).toBe(0);
   });
 });
 
@@ -376,6 +518,13 @@ describe("reports", () => {
     const failed = await send(good);
     expect(failed.status).toBe(503);
     expect(await failed.text()).toBe("");
+  });
+
+  it("also clears sign-ins that ran out, on the same timer", async () => {
+    await db.pg.query("update sign_ins set expires_at = now() - interval '1 day' where user_id = $1", [ava.id]);
+    expect((await cleanUp.GET()).status).toBe(204);
+    expect((await db.pg.query("select user_id from sign_ins")).rows).toEqual([{ user_id: ben.id }]);
+    expect(await db.count("learners")).toBe(2);
   });
 
   it("clears reports older than 12 months on a weekly timer, as the Privacy Policy promises", async () => {

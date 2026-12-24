@@ -118,23 +118,24 @@ describe("signing in", () => {
 
   it("finishes sign-in and returns the saved destination", async () => {
     const session = memoryStorage({ [NEXT_KEY]: "/lessons" });
-    const { client, api, storage } = make({ "POST /api/auth/session": { status: 200, body: { user } } }, { session });
-    expect(await client.completeSignIn("https://pilotpip.test/auth/callback?neon_auth_session_verifier=abc")).toEqual({ ok: true, next: "/lessons" });
-    expect(api).toHaveBeenCalledWith("POST", "/api/auth/session", { verifier: "abc" });
+    const { client, api, storage } = make({ "GET /api/auth/session": { status: 200, body: { user } } }, { session });
+    expect(await client.completeSignIn("https://pilotpip.test/auth/callback")).toEqual({ ok: true, next: "/lessons" });
+    expect(api).toHaveBeenCalledWith("GET", "/api/auth/session");
     expect(client.getState()).toMatchObject({ status: "signed-in", user: { email: "ava@example.com" } });
     expect(JSON.parse(storage.getItem(ACCOUNT_KEY)).id).toBe("u-1");
     expect(session.getItem(NEXT_KEY)).toBeNull();
   });
 
   it("explains a cancelled or failed sign-in", async () => {
-    const at = (query, answer) => make(answer ? { "POST /api/auth/session": answer } : {}).client.completeSignIn(`https://pilotpip.test/auth/callback${query}`);
-    expect(await at("?error=access_denied")).toEqual({ ok: false, error: "Sign-in was cancelled." });
-    expect((await at("?error=server_error")).error).toMatch(/didn't complete/);
-    expect((await at("")).error).toMatch(/missing its code/);
-    expect((await at("?neon_auth_session_verifier=old", { status: 200, body: { user: null } })).error).toMatch(/expired/);
-    expect((await at("?neon_auth_session_verifier=x")).error).toMatch(/connection/);
+    const at = (query, answer) => make(answer ? { "GET /api/auth/session": answer } : {}).client.completeSignIn(`https://pilotpip.test/auth/callback${query}`);
+    expect(await at("?error=cancelled")).toEqual({ ok: false, error: "Sign-in was cancelled." });
+    expect((await at("?error=failed")).error).toMatch(/didn't complete/);
+    expect((await at("?error=Call this number", { status: 200, body: { user } })).error).toMatch(/didn't complete/);
+    expect((await at("", { status: 200, body: { user: null } })).error).toMatch(/blocks cookies/);
+    expect((await at("", { status: 503, body: null })).error).toMatch(/right now/);
+    expect((await at("")).error).toMatch(/connection/);
     const off = make({}, { enabled: false }).client;
-    expect((await off.completeSignIn("https://pilotpip.test/auth/callback?neon_auth_session_verifier=x")).error).toMatch(/isn't available/);
+    expect((await off.completeSignIn("https://pilotpip.test/auth/callback")).error).toMatch(/isn't available/);
   });
 });
 
@@ -198,9 +199,9 @@ describe("signing out and deleting the account", () => {
     ["full", () => ({ ...memoryStorage(), setItem: () => { throw new Error("full"); } })],
     ["blocked", () => null],
   ])("stays signed in after the Back button when browser storage is %s", async (_, storage) => {
-    const { client } = make({ "POST /api/auth/session": { status: 200, body: { user } } }, { storage: storage() });
+    const { client } = make({ "GET /api/auth/session": { status: 200, body: { user } } }, { storage: storage() });
     await client.start();
-    await client.completeSignIn("https://pilotpip.test/auth/callback?neon_auth_session_verifier=good");
+    await client.completeSignIn("https://pilotpip.test/auth/callback");
     expect(client.getState().status).toBe("signed-in");
     client.pageShown();
     expect(client.getState()).toMatchObject({ status: "signed-in", user: { id: "u-1" } });

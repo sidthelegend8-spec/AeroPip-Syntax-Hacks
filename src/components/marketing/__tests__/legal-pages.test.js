@@ -61,6 +61,14 @@ describe.each(["privacy", "terms"])("%s page contents list", (name) => {
   });
 });
 
+describe("who PilotPip is not connected to", () => {
+  it("is stated in the owner's own words, in both the terms and the privacy policy", () => {
+    const statement =
+      "PilotPip is an independent educational passion project and is not affiliated with, endorsed by, or connected to the Federal Aviation Administration (FAA) or any commercial flight school, academy, or ground school.";
+    for (const name of ["terms", "privacy"]) expect(pages[name], name).toContain(statement);
+  });
+});
+
 describe("terms of use", () => {
   it("names the governing state", () => {
     expect(pages.terms).toContain(`laws of the State of ${LEGAL.state}`);
@@ -77,11 +85,13 @@ describe("privacy policy", () => {
     expect(privacy).toMatch(/does not set cookies unless you sign in/);
   });
 
-  // Checked against what Neon's tables really hold (neon_auth.user, account and session) and against our own.
-  it("lists everything that signing in stores", () => {
-    for (const item of [/your name/i, /email address/, /profile picture/, /Google account ID/, /sign-in tokens/, /internet \(IP\) address/, /type of browser/]) {
-      expect(privacy, String(item)).toMatch(item);
-    }
+  // Checked against the columns of our own tables, which accounts-db.test.js lists.
+  it("lists everything that signing in stores, and nothing that it doesn't", () => {
+    const signIn = privacy.slice(privacy.indexOf("3.2 If you sign in"), privacy.indexOf("3.3 Information"));
+    for (const item of [/your name/i, /email address/, /profile picture/, /Google account ID/, /when you signed in/]) expect(signIn, String(item)).toMatch(item);
+    expect(signIn).toMatch(/do not keep the access that Google gives us/);
+    expect(signIn).not.toMatch(/IP|type of browser/);
+    expect(privacy).not.toMatch(/sign-in provider|Google and Neon use cookies/);
     for (const item of ["display name", "daily goal", "time zone", "reminder", "half-finished lessons"]) expect(privacy, item).toContain(item);
     expect(privacy).toContain("Neon");
     expect(privacy).toMatch(/never see your Google password/);
@@ -90,7 +100,8 @@ describe("privacy policy", () => {
   it("explains how to delete an account, where the button really is", () => {
     expect(privacy).toMatch(/Delete my account/);
     expect(readFileSync("src/components/auth/AccountControls.js", "utf8")).toContain("Delete my account");
-    expect(readFileSync("neon/migrations/0001_pilotpip.sql", "utf8").match(/on delete cascade/g)).toHaveLength(3);
+    // Progress, settings, half-finished lessons, the link to Google and sign-ins all go with the account.
+    expect(readFileSync("neon/migrations/0002_own_accounts.sql", "utf8").match(/references public\.learners \(id\) on delete cascade/g)).toHaveLength(5);
   });
 });
 

@@ -26,5 +26,12 @@ describe("the database address", () => {
     const error = await (async () => run([{ text: "select 1", params: [] }]))().catch((e) => e);
     expect(error).toBeInstanceOf(Error);
     expect(`${error.message} ${error.stack} ${error.cause ?? ""}`).not.toMatch(/hunter2/);
+
+    // The sign-in code's connections go through the driver's other half.
+    vi.stubGlobal("WebSocket", class { constructor() { throw new Error("no connection"); } });
+    const { accountsPool } = await import("../db");
+    const other = await (async () => accountsPool().connect())().catch((e) => e);
+    expect(other).toBeInstanceOf(Error);
+    expect(`${other.message} ${other.stack} ${other.cause ?? ""}`).not.toMatch(/hunter2/);
   });
 });

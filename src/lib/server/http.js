@@ -9,6 +9,13 @@ export function reply(status, body = null, cookies = []) {
   return body === null ? new Response(null, { status, headers }) : Response.json(body, { status, headers });
 }
 
+/** Sends the browser to another page. `url` must be one of our own, never something from the request. */
+export function redirect(url, cookies = []) {
+  const res = reply(303, null, cookies);
+  res.headers.set("location", url);
+  return res;
+}
+
 /** Browsers always say which site a POST or DELETE comes from. Only our own pages may change anything. */
 export function isOurPage(request) {
   const origin = request.headers.get("origin");

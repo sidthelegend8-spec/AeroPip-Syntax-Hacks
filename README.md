@@ -59,35 +59,39 @@ See `.env.example`.
 | `NEXT_PUBLIC_SITE_URL` | Recommended in production | Canonical URLs, Open Graph, sitemap. Falls back to Vercel's production URL, then `http://localhost:3000`. |
 | `NEXT_PUBLIC_SIGN_IN` | No | `on` offers Google sign-in. Anything else hides it without losing any data. |
 | `DATABASE_URL` | For reports and accounts | Neon database address. **Secret**, server only. |
-| `NEON_AUTH_BASE_URL` | For accounts | Address of Neon's sign-in service. |
-| `NEON_AUTH_COOKIE_SECRET` | For accounts | At least 32 random characters. **Secret**, server only. |
+| `GOOGLE_CLIENT_ID` | For accounts | ID of our Google client. Public. |
+| `GOOGLE_CLIENT_SECRET` | For accounts | Its secret. **Secret**, server only. |
+| `SIGN_IN_SECRET` | For accounts | At least 32 random characters. **Secret**, server only. Changing it signs everyone out. |
 
 ## Accounts
 
 Guests can use everything without an account. Signing in with Google saves progress to an account and brings it to every
-device. The browser only talks to our own routes, and only those talk to Neon (project `PilotPip`):
+device. The browser only talks to our own routes. They run sign-in with [Better Auth](https://better-auth.com) and keep
+everything in Neon (project `PilotPip`):
 
 | Route | What it does |
 | --- | --- |
 | `POST /api/auth/google` | Starts Google sign-in |
-| `GET`, `POST /api/auth/session` | Says who is signed in; finishes sign-in after Google |
+| `GET /api/auth/callback/google` | Where Google sends people back: checks who it is and signs them in |
+| `GET /api/auth/session` | Says who is signed in |
 | `POST /api/auth/sign-out` | Signs out on this device |
 | `GET`, `POST`, `DELETE /api/progress` | Reads, saves and resets the signed-in learner's progress |
 | `DELETE /api/account` | Deletes the account and everything in it |
 | `POST /api/report` | Files a report or feedback (guests too) |
-| `GET /api/clean-up` | Weekly job: deletes reports older than 12 months |
+| `GET /api/clean-up` | Weekly job: deletes reports older than 12 months and sign-ins that ran out |
 
 - **Who is asking** always comes from the checked sign-in cookie. The page also says which account it is showing
   (`x-account`), and the server answers 401 if the two differ, so a page left open on a shared computer can't mix two
   people's progress. All database code is in `src/lib/server/`, and every statement names the account.
 - **Limits per account** are in `LIMITS` in `src/lib/server/progress-db.js`. Everyone shares one small database.
-- **Tables** are in `neon/migrations/`. Neon keeps accounts in its own `neon_auth` tables; deleting one deletes that
-  learner's rows. Read reports in Neon under Tables > `reports`.
-- **After Google**, the browser returns to `/auth/callback` and continues to the page the learner started from
-  (same-site paths only).
-- **Before sign-in works in production**, Neon needs your own Google OAuth client (its shared one is for testing only).
-  Create a Web application client in Google Cloud with the redirect address
-  `<NEON_AUTH_BASE_URL>/callback/google`, and enter its ID and secret in Neon.
+- **Tables** are in `neon/migrations/`. Accounts are in `learners`; deleting one deletes its progress, sign-ins and link
+  to Google. Read reports in Neon under Tables > `reports`. The `neon_auth` tables are from Neon's own sign-in, which we
+  no longer use.
+- **After Google**, the server sends the browser to `/auth/callback`, which continues to the page the learner started
+  from (same-site paths only).
+- **Google must know the address.** Its client lists `<site>/api/auth/callback/google` as an authorized redirect address
+  for each site that offers sign-in. Google's page shows that site's name.
+- **Updating Better Auth is our job.** Run `npm audit` now and then, and update it when a security fix comes out.
 
 ## Persistence
 
@@ -132,7 +136,7 @@ References point to the FAA Pilot's Handbook of Aeronautical Knowledge (FAA-H-80
 ```
 src/app/(site)/        public pages: landing, curriculum, labs, legal
 src/app/(app)/         learner pages (noindex): /learn, /lessons, lessons, /practice, /progress, /tools, /settings
-src/app/auth/callback/ finishes Google sign-in
+src/app/auth/callback/ the page people see on the way back from Google
 src/components/        ui, layout, dashboard, lesson, questions, diagrams, lab, practice, progress, marketing
 src/content/           subjects, lessons, schema, visual registry, references
 src/lib/progress/      events, dates, xp, streak, mastery, review, achievements, derive, stores

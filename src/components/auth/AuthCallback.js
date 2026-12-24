@@ -7,14 +7,14 @@ import { TriangleAlert } from "lucide-react";
 import { LogoMark } from "@/components/brand/Logo";
 import { authClient } from "./useAuth";
 
-/** Landing page for the redirect back from Google: finishes sign-in, then continues to the app. */
+/** Where our server sends the learner after Google (see finishGoogle): shows who is signed in, then continues. */
 export function AuthCallback() {
   const router = useRouter();
   const started = useRef(false);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (started.current) return; // the code can only be exchanged once
+    if (started.current) return; // once is enough
     started.current = true;
     authClient.completeSignIn(window.location.href).then((result) => {
       if (result.ok) router.replace(result.next);

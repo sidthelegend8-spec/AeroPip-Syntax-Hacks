@@ -7,7 +7,7 @@ import { deleteAccount } from "@/lib/server/progress-db";
 export async function DELETE(request) {
   if (!isOurPage(request)) return reply(403);
   return whenOn(async () => {
-    const { user } = await readShownSession(request, { fresh: true });
+    const { user } = await readShownSession(request);
     if (!user) return reply(401);
     await deleteAccount(run, user.id);
     return reply(204, null, await endSession(request));

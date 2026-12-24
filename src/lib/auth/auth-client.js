@@ -137,7 +137,7 @@ export function createAuthClient({ enabled, api, storage, session, openPage }) {
       else set({ busy: false, error: problem("Google sign-in could not start.", status) });
     },
 
-    /** Finishes the redirect from Google. Resolves to where to go next, or an error message. */
+    /** Our server has already checked with Google. This finds out who it is. Resolves to where to go next, or an error. */
     async completeSignIn(href) {
       const fail = (error) => {
         set({ busy: false, error });
@@ -146,12 +146,10 @@ export function createAuthClient({ enabled, api, storage, session, openPage }) {
       if (!enabled) return fail("Sign-in isn't available right now.");
       const { searchParams } = new URL(href);
       const refused = searchParams.get("error");
-      if (refused) return fail(refused === "access_denied" ? "Sign-in was cancelled." : "Google sign-in didn't complete. Please try again.");
-      const verifier = searchParams.get("neon_auth_session_verifier");
-      if (!verifier) return fail("This sign-in link is missing its code. Please try signing in again.");
-      const { status, body } = await api("POST", SESSION, { verifier });
+      if (refused) return fail(refused === "cancelled" ? "Sign-in was cancelled." : "Google sign-in didn't complete. Please try again.");
+      const { status, body } = await api("GET", SESSION);
       if (status !== 200) return fail(problem("Sign-in didn't finish.", status));
-      if (!body.user) return fail("That sign-in link has expired or was already used. Please try again.");
+      if (!body.user) return fail("You're not signed in yet. If your browser blocks cookies, allow them for PilotPip and try again.");
       let next = null;
       try {
         next = session?.getItem(NEXT_KEY);

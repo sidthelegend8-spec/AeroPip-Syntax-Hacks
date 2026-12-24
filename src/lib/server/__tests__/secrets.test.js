@@ -1,13 +1,14 @@
 import { globSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-// The database address holds a password and the cookie secret can forge sign-ins. Neither may reach a browser.
+// The database address holds a password, the sign-in secret can forge sign-ins, and Google's secret lets anyone pose as
+// PilotPip. None of them may reach a browser.
 
 const files = globSync("src/**/*.js")
   .map((path) => path.replaceAll("\\", "/"))
   .filter((path) => !path.includes("__tests__") && !path.startsWith("src/test/"))
   .map((path) => ({ path, code: readFileSync(path, "utf8") }));
-const SECRETS = /DATABASE_URL|NEON_AUTH_COOKIE_SECRET/;
+const SECRETS = /DATABASE_URL|SIGN_IN_SECRET|GOOGLE_CLIENT_SECRET/;
 
 describe("server secrets", () => {
   it("are used only in the server folder", () => {
@@ -30,7 +31,8 @@ describe("server secrets", () => {
   it("are never given a public name, and the example file holds no values", () => {
     const example = readFileSync(".env.example", "utf8");
     expect(example).toMatch(/^DATABASE_URL=$/m);
-    expect(example).toMatch(/^NEON_AUTH_COOKIE_SECRET=$/m);
+    expect(example).toMatch(/^SIGN_IN_SECRET=$/m);
+    expect(example).toMatch(/^GOOGLE_CLIENT_SECRET=$/m);
     for (const { path, code } of files) expect(code, path).not.toMatch(/NEXT_PUBLIC_\w*(SECRET|DATABASE|PASSWORD|KEY)/);
   });
 });
