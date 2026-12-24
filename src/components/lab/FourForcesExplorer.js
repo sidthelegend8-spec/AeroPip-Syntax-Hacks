@@ -1,31 +1,31 @@
 "use client";
 
 import { useState } from "react";
-import { MoveDown, MoveRight, MoveUp, RotateCcw, TriangleAlert } from "lucide-react";
+import { MoveDown, MoveRight, MoveUp, RotateCcw, TriangleAlert } from "@/components/icons";
 import { CRITICAL_AOA, FORCES_REFERENCE, describeForces, forcesFor } from "@/lib/forces-model";
 
 export const FORCE_INFO = {
   lift: {
     label: "Lift",
-    color: "var(--color-sky)",
+    color: "var(--dg-main)",
     direction: "Perpendicular to the relative wind (upward in level flight)",
     text: "The wing creates lift by turning air downward and lowering the pressure above it. More angle of attack or more airspeed gives more lift, until the wing reaches its critical angle of attack.",
   },
   weight: {
     label: "Weight",
-    color: "var(--color-navy)",
+    color: "var(--dg-ink)",
     direction: "Straight down, toward the center of the earth",
     text: "Weight is gravity pulling on the airplane, its fuel and everything aboard. It acts through the center of gravity and slowly decreases as fuel burns.",
   },
   thrust: {
     label: "Thrust",
-    color: "var(--color-amber)",
+    color: "var(--dg-second)",
     direction: "Forward, along the flight path (simplified)",
     text: "The engine turns the propeller, a rotating airfoil that pushes air backward. The reaction pulls the airplane forward. More power means more thrust.",
   },
   drag: {
     label: "Drag",
-    color: "var(--color-alert)",
+    color: "var(--dg-bad)",
     direction: "Rearward, parallel to the relative wind",
     text: "Drag resists motion through the air. Parasite drag grows as the airplane flies faster, and induced drag grows as the wing works harder at a higher angle of attack.",
   },
@@ -47,23 +47,25 @@ function ForceArrow({ id, value, dim, active }) {
     drag: [end[0] + 4, end[1] - 14, "start"],
   }[id];
   return (
-    <g opacity={dim ? 0.28 : 1} style={{ transition: "opacity 200ms" }}>
-      <line
-        x1={CG.x}
-        y1={CG.y}
-        x2={end[0]}
-        y2={end[1]}
-        stroke={color}
-        strokeWidth={active ? 7 : 5}
-        strokeLinecap="round"
-        style={{ transition: "all 350ms cubic-bezier(0.22, 1, 0.36, 1)" }}
-      />
-      <polygon
-        points="0,-9 16,0 0,9"
-        fill={color}
-        transform={`translate(${end[0]} ${end[1]}) rotate(${angle})`}
-        style={{ transition: "transform 350ms cubic-bezier(0.22, 1, 0.36, 1)" }}
-      />
+    <g>
+      <g opacity={dim ? 0.55 : 1} style={{ transition: "opacity 200ms" }}>
+        <line
+          x1={CG.x}
+          y1={CG.y}
+          x2={end[0]}
+          y2={end[1]}
+          stroke={color}
+          strokeWidth={active ? 7 : 5}
+          strokeLinecap="round"
+          style={{ transition: "all 350ms cubic-bezier(0.22, 1, 0.36, 1)" }}
+        />
+        <polygon
+          points="0,-9 16,0 0,9"
+          fill={color}
+          transform={`translate(${end[0]} ${end[1]}) rotate(${angle})`}
+          style={{ transition: "transform 350ms cubic-bezier(0.22, 1, 0.36, 1)" }}
+        />
+      </g>
       <text
         x={labelPos[0]}
         y={labelPos[1]}
@@ -71,8 +73,8 @@ function ForceArrow({ id, value, dim, active }) {
         className="font-display"
         fontSize="17"
         fontWeight="700"
-        fill="var(--color-navy)"
-        stroke="white"
+        fill="var(--dg-ink)"
+        stroke="var(--dg-halo)"
         strokeWidth="5"
         paintOrder="stroke"
       >
@@ -88,30 +90,30 @@ function Airplane() {
       {/* fuselage */}
       <path
         d="M196 172 C 205 160, 232 154, 262 152 L 360 150 C 384 150, 402 158, 410 170 C 404 182, 388 188, 362 190 L 262 192 C 236 192, 210 186, 196 180 Z"
-        fill="white"
-        stroke="var(--color-navy)"
+        fill="var(--dg-land)"
+        stroke="var(--dg-ink)"
         strokeWidth="2.5"
         strokeLinejoin="round"
       />
       {/* tail */}
-      <path d="M200 174 L 176 122 L 194 120 L 230 160" fill="white" stroke="var(--color-navy)" strokeWidth="2.5" strokeLinejoin="round" />
-      <path d="M186 176 L 238 172" stroke="var(--color-navy)" strokeWidth="5" strokeLinecap="round" />
+      <path d="M200 174 L 176 122 L 194 120 L 230 160" fill="var(--dg-land)" stroke="var(--dg-ink)" strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M186 176 L 238 172" stroke="var(--dg-ink)" strokeWidth="5" strokeLinecap="round" />
       {/* wing (high wing, edge-on) and strut */}
-      <path d="M262 146 L 352 144 C 358 144, 360 150, 352 151 L 262 152 Z" fill="var(--color-navy)" />
-      <path d="M318 151 L 300 182" stroke="var(--color-navy)" strokeWidth="2" />
+      <path d="M262 146 L 352 144 C 358 144, 360 150, 352 151 L 262 152 Z" fill="var(--dg-ink)" />
+      <path d="M318 151 L 300 182" stroke="var(--dg-ink)" strokeWidth="2" />
       {/* windows */}
-      <path d="M318 156 L 352 156 C 364 158, 372 163, 376 168 L 318 168 Z" fill="var(--color-sky-soft)" stroke="var(--color-navy)" strokeWidth="1.5" />
+      <path d="M318 156 L 352 156 C 364 158, 372 163, 376 168 L 318 168 Z" fill="var(--dg-main-fill)" stroke="var(--dg-ink)" strokeWidth="1.5" />
       {/* cowling and propeller */}
-      <path d="M404 162 L 414 164 L 414 176 L 404 178" fill="var(--color-mist)" stroke="var(--color-navy)" strokeWidth="2" />
-      <ellipse cx="418" cy="170" rx="3.5" ry="24" fill="var(--color-ink-muted)" opacity="0.55" />
+      <path d="M404 162 L 414 164 L 414 176 L 404 178" fill="var(--dg-shade)" stroke="var(--dg-ink)" strokeWidth="2" />
+      <ellipse cx="418" cy="170" rx="3.5" ry="24" fill="var(--dg-muted)" opacity="0.55" />
       {/* landing gear */}
-      <path d="M300 190 L 292 214 M300 190 L 310 214" stroke="var(--color-navy)" strokeWidth="2.5" strokeLinecap="round" />
-      <circle cx="292" cy="217" r="7" fill="var(--color-navy)" />
-      <circle cx="388" cy="214" r="6" fill="var(--color-navy)" />
-      <path d="M388 189 L 388 208" stroke="var(--color-navy)" strokeWidth="2.5" />
+      <path d="M300 190 L 292 214 M300 190 L 310 214" stroke="var(--dg-ink)" strokeWidth="2.5" strokeLinecap="round" />
+      <circle cx="292" cy="217" r="7" fill="var(--dg-ink)" />
+      <circle cx="388" cy="214" r="6" fill="var(--dg-ink)" />
+      <path d="M388 189 L 388 208" stroke="var(--dg-ink)" strokeWidth="2.5" />
       {/* center of gravity */}
-      <circle cx={CG.x} cy={CG.y} r="7" fill="white" stroke="var(--color-navy)" strokeWidth="2" />
-      <path d={`M${CG.x - 7} ${CG.y} A7 7 0 0 1 ${CG.x} ${CG.y - 7} L${CG.x} ${CG.y} Z M${CG.x + 7} ${CG.y} A7 7 0 0 1 ${CG.x} ${CG.y + 7} L${CG.x} ${CG.y} Z`} fill="var(--color-navy)" />
+      <circle cx={CG.x} cy={CG.y} r="7" fill="var(--dg-halo)" stroke="var(--dg-ink)" strokeWidth="2" />
+      <path d={`M${CG.x - 7} ${CG.y} A7 7 0 0 1 ${CG.x} ${CG.y - 7} L${CG.x} ${CG.y} Z M${CG.x + 7} ${CG.y} A7 7 0 0 1 ${CG.x} ${CG.y + 7} L${CG.x} ${CG.y} Z`} fill="var(--dg-ink)" />
     </g>
   );
 }
@@ -129,15 +131,15 @@ export function FourForcesExplorer() {
   const PathIcon = state.pathTrend === "climbing" ? MoveUp : state.pathTrend === "descending" ? MoveDown : MoveRight;
 
   return (
-    <div className="@container overflow-hidden rounded-card border border-line bg-white shadow-card">
-      <div className="relative bg-cloud bg-graticule-light">
-        <p className="absolute left-4 top-3 font-display text-[0.7rem] font-semibold uppercase tracking-[0.16em] text-ink-muted">
+    <div className="@container overflow-hidden rounded-card bg-card shadow-card">
+      <div className="relative bg-well">
+        <p className="absolute left-4 top-3 font-display text-sm font-medium text-muted">
           Simplified conceptual model. Not a flight simulator.
         </p>
         <svg viewBox="0 0 600 360" className="h-auto w-full" role="img" aria-label={`Airplane with force arrows. ${describeForces(state)}`}>
           <g transform={`rotate(${pathAngle} 300 178)`} style={{ transition: "transform 400ms cubic-bezier(0.22, 1, 0.36, 1)" }}>
-            <line x1="420" y1="178" x2="590" y2="178" stroke="var(--color-ink-muted)" strokeWidth="2" strokeDasharray="6 7" />
-            <text x="584" y="168" textAnchor="end" fontSize="13" fill="var(--color-ink-soft)" className="font-display">
+            <line x1="420" y1="178" x2="590" y2="178" stroke="var(--dg-muted)" strokeWidth="2" strokeDasharray="6 7" />
+            <text x="584" y="168" textAnchor="end" fontSize="13" fill="var(--dg-soft)" className="font-display">
               flight path
             </text>
           </g>
@@ -151,7 +153,7 @@ export function FourForcesExplorer() {
       <div className="grid gap-6 p-5 sm:p-6 @3xl:grid-cols-[1.1fr_1fr]">
         <div className="grid content-start gap-5">
           <fieldset>
-            <legend className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">Select a force</legend>
+            <legend className="font-display text-sm font-medium text-muted">Select a force</legend>
             <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
               {ORDER.map((id) => (
                 <button
@@ -160,19 +162,19 @@ export function FourForcesExplorer() {
                   aria-pressed={selected === id}
                   onClick={() => setSelected(id)}
                   className={`flex h-12 items-center justify-center gap-2 rounded-control font-display font-semibold ring-1 ring-inset transition-colors ${
-                    selected === id ? "bg-navy text-cloud ring-navy" : "bg-white text-navy ring-line-strong hover:bg-mist"
+                    selected === id ? "bg-card text-ink ring-ink" : "bg-card text-ink ring-rim hover:bg-key"
                   }`}
                 >
-                  <span aria-hidden="true" className="h-3 w-3 rounded-full ring-2 ring-white/70" style={{ background: FORCE_INFO[id].color }} />
+                  <span aria-hidden="true" className="h-3 w-3 rounded-full ring-2 ring-hair" style={{ background: FORCE_INFO[id].color }} />
                   {FORCE_INFO[id].label}
                 </button>
               ))}
             </div>
           </fieldset>
-          <div className="rounded-control bg-mist p-4" aria-live="polite">
-            <p className="font-display text-lg font-semibold text-navy">{info.label}</p>
-            <p className="mt-0.5 text-sm font-medium text-sky-ink">Direction: {info.direction}</p>
-            <p className="mt-2 leading-relaxed text-ink-soft">{info.text}</p>
+          <div className="rounded-control bg-key p-4" aria-live="polite">
+            <p className="font-display text-lg font-semibold text-ink">{info.label}</p>
+            <p className="mt-0.5 text-sm font-medium text-link">Direction: {info.direction}</p>
+            <p className="mt-2 leading-relaxed text-soft">{info.text}</p>
           </div>
         </div>
 
@@ -204,21 +206,21 @@ export function FourForcesExplorer() {
             <Readout label="Flight path" value={PATH_TEXT[state.pathTrend]} tone={state.pathTrend === "level" ? "ok" : "change"} icon={PathIcon} />
           </div>
           {(state.stalled || state.nearCritical) && (
-            <p role="alert" className="flex items-start gap-2 rounded-control bg-alert-soft px-4 py-3 text-sm text-navy">
-              <TriangleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-alert" />
+            <p role="alert" className="flex items-start gap-2 rounded-control bg-bad-bg px-4 py-3 text-sm text-ink">
+              <TriangleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-bad" />
               {state.stalled
                 ? `Stall: past the critical angle of attack (about ${CRITICAL_AOA}° in this model), lift drops and drag rises.`
                 : "You are close to the critical angle of attack. A little more and the wing stalls."}
             </p>
           )}
-          <p className="text-sm leading-relaxed text-ink-soft">{describeForces(state)}</p>
+          <p className="text-sm leading-relaxed text-soft">{describeForces(state)}</p>
           <button
             type="button"
             onClick={() => {
               setPower(FORCES_REFERENCE.power);
               setAoa(FORCES_REFERENCE.angleOfAttack);
             }}
-            className="inline-flex h-11 items-center gap-2 justify-self-start rounded-control px-3 font-display text-sm font-semibold text-sky-ink hover:bg-sky-soft"
+            className="inline-flex h-11 items-center gap-2 justify-self-start rounded-control px-3 font-display text-sm font-semibold text-link hover:bg-key"
           >
             <RotateCcw aria-hidden="true" className="h-4 w-4" /> Reset to steady, level cruise
           </button>
@@ -232,10 +234,10 @@ function Slider({ id, label, value, min, max, step, onChange, display, ends }) {
   return (
     <div>
       <div className="flex items-baseline justify-between">
-        <label htmlFor={id} className="font-display text-sm font-semibold text-navy">
+        <label htmlFor={id} className="font-display text-sm font-semibold text-ink">
           {label}
         </label>
-        <span className="font-mono text-sm font-bold text-navy tabular">{display}</span>
+        <span className="font-mono text-sm font-bold text-ink tabular">{display}</span>
       </div>
       <input
         id={id}
@@ -246,9 +248,10 @@ function Slider({ id, label, value, min, max, step, onChange, display, ends }) {
         value={value}
         aria-valuetext={display}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="mt-2 h-11 w-full cursor-pointer accent-[var(--color-sky)]"
+        className="mt-2 h-11 w-full cursor-pointer"
+        style={{ "--fill": (value - min) / (max - min) }}
       />
-      <div className="flex justify-between text-xs text-ink-muted" aria-hidden="true">
+      <div className="flex justify-between text-xs text-muted" aria-hidden="true">
         <span>{ends[0]}</span>
         <span>{ends[1]}</span>
       </div>
@@ -258,9 +261,9 @@ function Slider({ id, label, value, min, max, step, onChange, display, ends }) {
 
 function Readout({ label, value, tone, icon: Icon }) {
   return (
-    <div className={`rounded-control px-4 py-3 ring-1 ring-inset ${tone === "ok" ? "bg-success-soft ring-success/30" : "bg-sky-soft ring-sky/40"}`}>
-      <p className="text-xs text-ink-soft">{label}</p>
-      <p className="mt-0.5 flex items-center gap-1.5 font-display text-lg font-semibold text-navy">
+    <div className={`rounded-control px-4 py-3 ring-1 ring-inset ${tone === "ok" ? "bg-good-bg ring-good/30" : "bg-key ring-sign/40"}`}>
+      <p className="text-xs text-soft">{label}</p>
+      <p className="mt-0.5 flex items-center gap-1.5 font-display text-lg font-semibold text-ink">
         {Icon && <Icon aria-hidden="true" className="h-4 w-4" />}
         {value}
       </p>

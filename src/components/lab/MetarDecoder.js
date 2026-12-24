@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Info } from "lucide-react";
+import { Info } from "@/components/icons";
 import { EXAMPLE_REPORTS, FLIGHT_CATEGORIES, decodeMetar, flightCategory } from "@/lib/weather/metar";
 
 export const EXAMPLE_NOTICE = "Example data, not live weather. For real flights, get an official briefing.";
@@ -11,16 +11,16 @@ const RANK = { VFR: 0, MVFR: 1, IFR: 2, LIFR: 3 };
 // Site status colors: success for VFR, sky for MVFR, alert for IFR, and navy ringed in alert for LIFR
 // (amber is kept for rewards). The text label is always shown, so color is never the only cue.
 const BADGE = {
-  VFR: "bg-success text-white",
-  MVFR: "bg-sky text-navy",
-  IFR: "bg-alert text-white",
-  LIFR: "bg-navy text-cloud ring-2 ring-inset ring-alert",
+  VFR: "bg-good text-on-good",
+  MVFR: "bg-sign text-on-sign",
+  IFR: "bg-bad text-on-bad",
+  LIFR: "bg-card text-ink ring-2 ring-inset ring-bad",
 };
 const DOT = {
-  VFR: "bg-success",
-  MVFR: "bg-sky",
-  IFR: "bg-alert",
-  LIFR: "bg-navy ring-2 ring-alert",
+  VFR: "bg-good",
+  MVFR: "bg-sign",
+  IFR: "bg-bad",
+  LIFR: "bg-card ring-2 ring-bad",
 };
 
 const reportById = (id) => EXAMPLE_REPORTS.find((r) => r.id === id) ?? EXAMPLE_REPORTS[0];
@@ -80,10 +80,10 @@ export function MetarDecoder() {
   };
 
   return (
-    <div className="@container overflow-hidden rounded-card border border-line bg-white shadow-card">
-      <div className="border-b border-line bg-cloud p-3 sm:p-5">
+    <div className="@container overflow-hidden rounded-card bg-card shadow-card">
+      <div className="border-b border-hair bg-well p-3 sm:p-5">
         <fieldset>
-          <legend className="font-display text-sm font-semibold text-navy">Pick an example report</legend>
+          <legend className="font-display text-sm font-semibold text-ink">Pick an example report</legend>
           <div className="mt-2 grid grid-cols-2 gap-2 @xl:grid-cols-3 @4xl:grid-cols-6">
             {EXAMPLE_REPORTS.map((r) => {
               const on = r.id === report.id;
@@ -94,10 +94,10 @@ export function MetarDecoder() {
                   aria-pressed={on}
                   onClick={() => pickReport(r.id)}
                   className={`flex min-h-11 flex-col items-start justify-center rounded-control px-3 py-2 text-left ring-1 ring-inset transition-colors motion-reduce:transition-none ${
-                    on ? "bg-navy text-cloud ring-navy" : "bg-white text-navy ring-line-strong hover:bg-mist"
+                    on ? "bg-card text-ink ring-ink" : "bg-card text-ink ring-rim hover:bg-key"
                   }`}
                 >
-                  <span className={`font-mono text-xs font-bold ${on ? "text-sky" : "text-sky-ink"}`}>{r.station}</span>
+                  <span className={`font-mono text-xs font-bold ${on ? "text-link" : "text-link"}`}>{r.station}</span>
                   <span className="text-sm font-semibold leading-snug">{r.title}</span>
                 </button>
               );
@@ -108,10 +108,10 @@ export function MetarDecoder() {
 
       <div className="grid gap-6 p-5 sm:p-6">
         <section aria-labelledby={`${uid}-raw`}>
-          <h3 id={`${uid}-raw`} className="font-display text-sm font-semibold text-navy">
-            Raw report from {report.stationName} <span className="font-normal text-ink-muted">(fictional)</span>
+          <h3 id={`${uid}-raw`} className="font-display text-sm font-semibold text-ink">
+            Raw report from {report.stationName} <span className="font-normal text-muted">(fictional)</span>
           </h3>
-          <p id={`${uid}-hint`} className="mt-1 text-sm text-ink-soft">
+          <p id={`${uid}-hint`} className="mt-1 text-sm text-soft">
             Tap a group to see what it means. With a keyboard, use the arrow keys.
           </p>
           <div
@@ -119,7 +119,7 @@ export function MetarDecoder() {
             aria-label={`Groups in the ${report.stationName} report`}
             aria-describedby={`${uid}-hint`}
             onKeyDown={onChipKeyDown}
-            className="mt-3 flex flex-wrap gap-1.5 rounded-control bg-navy p-2.5 sm:p-4"
+            className="mt-3 flex flex-wrap gap-1.5 rounded-control bg-card p-2.5 sm:p-4"
           >
             {decoded.groups.map((g, i) => {
               const on = i === index;
@@ -131,8 +131,8 @@ export function MetarDecoder() {
                   aria-pressed={on}
                   aria-label={`${g.text}, ${g.label}`}
                   onClick={() => setSelected(i)}
-                  className={`min-h-11 whitespace-nowrap rounded-lg px-2.5 font-mono text-sm font-bold tracking-wide transition-colors motion-reduce:transition-none sm:text-base ${
-                    on ? "bg-sky text-navy" : "text-cloud ring-1 ring-inset ring-white/20 hover:bg-white/10"
+                  className={`min-h-11 whitespace-nowrap rounded-lg px-2.5 font-mono text-sm font-bold transition-colors motion-reduce:transition-none sm:text-base ${
+                    on ? "bg-sign text-on-sign" : "text-ink ring-1 ring-inset ring-hair hover:bg-key"
                   }`}
                 >
                   {g.text}
@@ -140,52 +140,52 @@ export function MetarDecoder() {
               );
             })}
           </div>
-          <p className="mt-3 flex items-start gap-2 text-sm font-semibold text-navy">
-            <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-sky-ink" />
+          <p className="mt-3 flex items-start gap-2 text-sm font-semibold text-ink">
+            <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-link" />
             {EXAMPLE_NOTICE}
           </p>
         </section>
 
         <div className="grid gap-6 @3xl:grid-cols-[1.2fr_1fr]">
-          <section aria-labelledby={`${uid}-group`} aria-live="polite" aria-atomic="true" className="self-start rounded-control bg-mist p-4 sm:p-5">
-            <h3 id={`${uid}-group`} className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">
+          <section aria-labelledby={`${uid}-group`} aria-live="polite" aria-atomic="true" className="self-start rounded-control bg-key p-4 sm:p-5">
+            <h3 id={`${uid}-group`} className="font-display text-sm font-medium text-muted">
               Group {index + 1} of {decoded.groups.length}: {group.label}
             </h3>
-            <p className="mt-1 break-words font-mono text-2xl font-bold text-navy">{group.text}</p>
-            <p className="mt-2 leading-relaxed text-ink-soft">{group.meaning}</p>
+            <p className="mt-1 break-words font-mono text-2xl font-bold text-ink">{group.text}</p>
+            <p className="mt-2 leading-relaxed text-soft">{group.meaning}</p>
           </section>
 
           <section aria-labelledby={`${uid}-category`}>
-            <h3 id={`${uid}-category`} className="font-display text-sm font-semibold text-navy">
+            <h3 id={`${uid}-category`} className="font-display text-sm font-semibold text-ink">
               Flight category
             </h3>
             {category ? (
               <>
                 <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1" aria-live="polite">
-                  <span className={`rounded-full px-3 py-1 font-display text-lg font-bold ${BADGE[category]}`}>{category}</span>
-                  <span className="font-semibold text-navy">{FLIGHT_CATEGORIES[category].name}</span>
+                  <span className={`rounded-chip px-3 py-1 font-display text-lg font-bold ${BADGE[category]}`}>{category}</span>
+                  <span className="font-semibold text-ink">{FLIGHT_CATEGORIES[category].name}</span>
                 </p>
-                <dl className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-control bg-line ring-1 ring-line">
+                <dl className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-control bg-shape ring-1 ring-hair">
                   <Cell label="Ceiling" value={ceilingText(decoded)} note={`${byCeiling} on its own`} />
                   <Cell label="Visibility" value={visibilityText(decoded)} note={`${byVisibility} on its own`} />
                 </dl>
-                <p className="mt-2 text-sm leading-relaxed text-ink-soft">{reason}</p>
+                <p className="mt-2 text-sm leading-relaxed text-soft">{reason}</p>
               </>
             ) : (
-              <p className="mt-1 text-sm text-ink-soft">Not enough information in this report to work out a category.</p>
+              <p className="mt-1 text-sm text-soft">Not enough information in this report to work out a category.</p>
             )}
             <ul className="mt-3 grid gap-1">
               {Object.values(FLIGHT_CATEGORIES).map((c) => (
-                <li key={c.id} className={`flex items-start gap-2.5 rounded-control px-3 py-2 text-sm ${c.id === category ? "bg-mist ring-1 ring-inset ring-line-strong" : ""}`}>
+                <li key={c.id} className={`flex items-start gap-2.5 rounded-control px-3 py-2 text-sm ${c.id === category ? "bg-key ring-1 ring-inset ring-rim" : ""}`}>
                   <span aria-hidden="true" className={`mt-1 h-3 w-3 shrink-0 rounded-full ${DOT[c.id]}`} />
                   <span>
-                    <span className="font-display font-semibold text-navy">{c.id}</span>
-                    {c.id === category && <span className="sr-only"> (this report)</span>} <span className="text-ink-soft">{c.rule}</span>
+                    <span className="font-display font-semibold text-ink">{c.id}</span>
+                    {c.id === category && <span className="sr-only"> (this report)</span>} <span className="text-soft">{c.rule}</span>
                   </span>
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-xs leading-relaxed text-ink-muted">
+            <p className="mt-2 text-xs leading-relaxed text-muted">
               Ceiling is the lowest broken (BKN), overcast (OVC) or vertical visibility (VV) layer. Categories follow the Aviation Weather Center. They are a quick summary for
               awareness, not the VFR weather minimums in 14 CFR 91.155.
             </p>
@@ -198,10 +198,10 @@ export function MetarDecoder() {
 
 function Cell({ label, value, note }) {
   return (
-    <div className="bg-white px-4 py-3">
-      <dt className="text-xs text-ink-soft">{label}</dt>
-      <dd className="mt-0.5 font-mono text-lg font-bold text-navy tabular">{value}</dd>
-      <dd className="text-xs text-ink-muted">{note}</dd>
+    <div className="bg-card px-4 py-3">
+      <dt className="text-xs text-soft">{label}</dt>
+      <dd className="mt-0.5 font-mono text-lg font-bold text-ink tabular">{value}</dd>
+      <dd className="text-xs text-muted">{note}</dd>
     </div>
   );
 }

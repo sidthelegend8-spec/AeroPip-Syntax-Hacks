@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { CircleCheck, Fuel, Info, RotateCcw, TriangleAlert } from "lucide-react";
+import { CircleCheck, Fuel, Info, RotateCcw, TriangleAlert } from "@/components/icons";
 import { Diagram } from "@/components/diagrams";
 import { EXAMPLE_AIRPLANE, EXAMPLE_NOTICE, densityAltitude, isaTempC, loadSheet, pressureAltitude } from "@/lib/performance/example-airplane";
 
@@ -103,19 +103,19 @@ export function LoadAndBalanceLab() {
   };
 
   return (
-    <div className="@container overflow-hidden rounded-card border border-line bg-white shadow-card">
-      <p className="flex items-start gap-2 border-b border-line bg-sky-soft px-4 py-3 text-sm font-semibold text-navy sm:px-6">
-        <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-sky-ink" />
+    <div className="@container overflow-hidden rounded-card bg-card shadow-card">
+      <p className="flex items-start gap-2 border-b border-hair bg-key px-4 py-3 text-sm font-semibold text-ink sm:px-6">
+        <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-link" />
         {EXAMPLE_NOTICE}
       </p>
 
       <div className="grid gap-6 p-5 sm:p-6 @3xl:grid-cols-[1fr_1.15fr]">
         <section aria-labelledby={`${uid}-load`} className="grid content-start gap-5">
           <div>
-            <h3 id={`${uid}-load`} className="font-display text-lg font-semibold text-navy">
+            <h3 id={`${uid}-load`} className="font-display text-lg font-semibold text-ink">
               Load the airplane
             </h3>
-            <p className="mt-1 text-sm text-ink-soft">Arms are measured from the datum, {datum}.</p>
+            <p className="mt-1 text-sm text-soft">Arms are measured from the datum, {datum}.</p>
           </div>
           {LOAD_SLIDERS.map((s) => {
             const row = takeoff.rows.find((r) => r.id === s.id);
@@ -152,17 +152,17 @@ export function LoadAndBalanceLab() {
           <button
             type="button"
             onClick={reset}
-            className="inline-flex h-11 items-center gap-2 justify-self-start rounded-control px-3 font-display text-sm font-semibold text-sky-ink hover:bg-sky-soft"
+            className="inline-flex h-11 items-center gap-2 justify-self-start rounded-control px-3 font-display text-sm font-semibold text-link hover:bg-key"
           >
             <RotateCcw aria-hidden="true" className="h-4 w-4" /> Reset the load
           </button>
         </section>
 
         <section aria-labelledby={`${uid}-envelope`} className="grid content-start gap-4">
-          <h3 id={`${uid}-envelope`} className="font-display text-lg font-semibold text-navy">
+          <h3 id={`${uid}-envelope`} className="font-display text-lg font-semibold text-ink">
             Where the CG falls
           </h3>
-          <div className="rounded-control bg-cloud p-2 ring-1 ring-inset ring-line">
+          <div className="rounded-control bg-well p-2 ring-1 ring-inset ring-hair">
             <Diagram name="cg-envelope" props={{ points }} alt={alt} />
           </div>
 
@@ -170,13 +170,13 @@ export function LoadAndBalanceLab() {
             <LoadStatus key={i} title={landing ? points[i].label : "This load"} sheet={sheet} />
           ))}
 
-          <div className="grid gap-3 rounded-control bg-mist p-4">
+          <div className="grid gap-3 rounded-control bg-key p-4">
             <button
               type="button"
               aria-pressed={showLanding}
               onClick={() => setShowLanding((on) => !on)}
               className={`inline-flex min-h-11 items-center gap-2 justify-self-start rounded-control px-3 py-2 text-left font-display text-sm font-semibold ring-1 ring-inset transition-colors motion-reduce:transition-none ${
-                showLanding ? "bg-navy text-cloud ring-navy" : "bg-white text-navy ring-line-strong hover:bg-cloud"
+                showLanding ? "bg-card text-ink ring-ink" : "bg-card text-ink ring-rim hover:bg-ground"
               }`}
             >
               <Fuel aria-hidden="true" className="h-4 w-4 shrink-0" />
@@ -198,24 +198,24 @@ export function LoadAndBalanceLab() {
                     hint={`${load.fuelGal - burn} gal left in the tanks at landing.`}
                     ends={["0 gal", `${load.fuelGal} gal`]}
                   />
-                  <p className="text-sm leading-relaxed text-ink-soft">{burnSummary(takeoff, landing, burn)}</p>
+                  <p className="text-sm leading-relaxed text-soft">{burnSummary(takeoff, landing, burn)}</p>
                 </>
               ) : (
-                <p className="text-sm text-ink-soft">There is no fuel on board to burn. Add some fuel to see the CG move.</p>
+                <p className="text-sm text-soft">There is no fuel on board to burn. Add some fuel to see the CG move.</p>
               ))}
           </div>
         </section>
       </div>
 
-      <section aria-labelledby={`${uid}-sheet`} className="border-t border-line p-5 sm:p-6">
-        <h3 id={`${uid}-sheet`} className="font-display text-lg font-semibold text-navy">
+      <section aria-labelledby={`${uid}-sheet`} className="border-t border-hair p-5 sm:p-6">
+        <h3 id={`${uid}-sheet`} className="font-display text-lg font-semibold text-ink">
           Load sheet
         </h3>
-        <p className="mt-1 text-sm text-ink-soft">Each moment is weight × arm. Add up the weights and the moments, then divide the total moment by the total weight to find the CG.</p>
-        <div className="mt-3 overflow-x-auto rounded-control ring-1 ring-line">
+        <p className="mt-1 text-sm text-soft">Each moment is weight × arm. Add up the weights and the moments, then divide the total moment by the total weight to find the CG.</p>
+        <div className="mt-3 overflow-x-auto rounded-control ring-1 ring-hair">
           <table className="w-full text-sm">
             <caption className="sr-only">Weight, arm and moment for each part of the load, with the totals and the CG</caption>
-            <thead className="bg-mist text-xs text-ink-soft">
+            <thead className="bg-key text-xs text-soft">
               <tr>
                 <th scope="col" className="px-2 py-2 text-left font-semibold sm:px-3">
                   Item
@@ -233,32 +233,32 @@ export function LoadAndBalanceLab() {
             </thead>
             <tbody>
               {takeoff.rows.map((r) => (
-                <tr key={r.id} className="border-t border-line">
-                  <th scope="row" className="px-2 py-2 text-left font-medium text-navy sm:px-3">
+                <tr key={r.id} className="border-t border-hair">
+                  <th scope="row" className="px-2 py-2 text-left font-medium text-ink sm:px-3">
                     {r.label}
                   </th>
-                  <td className="px-2 py-2 text-right font-mono text-navy tabular sm:px-3">{num(r.weightLb)}</td>
-                  <td className="px-2 py-2 text-right font-mono text-navy tabular sm:px-3">{num(r.armIn)}</td>
-                  <td className="px-2 py-2 text-right font-mono text-navy tabular sm:px-3">{num(r.momentLbIn)}</td>
+                  <td className="px-2 py-2 text-right font-mono text-ink tabular sm:px-3">{num(r.weightLb)}</td>
+                  <td className="px-2 py-2 text-right font-mono text-ink tabular sm:px-3">{num(r.armIn)}</td>
+                  <td className="px-2 py-2 text-right font-mono text-ink tabular sm:px-3">{num(r.momentLbIn)}</td>
                 </tr>
               ))}
             </tbody>
             <tfoot>
-              <tr className="border-t-2 border-line-strong bg-mist font-semibold">
-                <th scope="row" className="px-2 py-2 text-left text-navy sm:px-3">
+              <tr className="border-t-2 border-rim bg-key font-semibold">
+                <th scope="row" className="px-2 py-2 text-left text-ink sm:px-3">
                   Total and CG
                 </th>
-                <td className="px-2 py-2 text-right font-mono text-navy tabular sm:px-3">{num(takeoff.totalWeightLb)}</td>
-                <td className="px-2 py-2 text-right font-mono text-navy tabular sm:px-3">{takeoff.cgIn.toFixed(2)}</td>
-                <td className="px-2 py-2 text-right font-mono text-navy tabular sm:px-3">{num(takeoff.totalMomentLbIn)}</td>
+                <td className="px-2 py-2 text-right font-mono text-ink tabular sm:px-3">{num(takeoff.totalWeightLb)}</td>
+                <td className="px-2 py-2 text-right font-mono text-ink tabular sm:px-3">{takeoff.cgIn.toFixed(2)}</td>
+                <td className="px-2 py-2 text-right font-mono text-ink tabular sm:px-3">{num(takeoff.totalMomentLbIn)}</td>
               </tr>
             </tfoot>
           </table>
         </div>
-        <p className="mt-3 break-words font-mono text-sm font-bold text-navy">
+        <p className="mt-3 break-words font-mono text-sm font-bold text-ink">
           CG = {num(takeoff.totalMomentLbIn)} ÷ {num(takeoff.totalWeightLb)} = {inches(takeoff.cgIn)}
         </p>
-        <p className="mt-1 text-xs text-ink-muted">The CG is in inches behind the datum. A bigger number means the weight sits farther back.</p>
+        <p className="mt-1 text-xs text-muted">The CG is in inches behind the datum. A bigger number means the weight sits farther back.</p>
       </section>
 
       <DensityAltitude uid={uid} air={air} setAir={setAir} />
@@ -278,9 +278,9 @@ function LoadStatus({ title, sheet }) {
   const s = describeLoad(sheet);
   const Icon = s.ok ? CircleCheck : TriangleAlert;
   return (
-    <div className={`rounded-control border-2 bg-white p-4 ${s.ok ? "border-success" : "border-alert"}`}>
-      <p aria-hidden="true" className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">{title}</p>
-      <p role="status" className={`mt-1 flex items-start gap-2 font-display text-lg font-semibold leading-snug ${s.ok ? "text-success" : "text-alert"}`}>
+    <div className={`rounded-control border-2 bg-card p-4 ${s.ok ? "border-good" : "border-bad"}`}>
+      <p aria-hidden="true" className="font-display text-sm font-medium text-muted">{title}</p>
+      <p role="status" className={`mt-1 flex items-start gap-2 font-display text-lg font-semibold leading-snug ${s.ok ? "text-good" : "text-bad"}`}>
         <Icon aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0" />
         <span>
           <span className="sr-only">{title}: </span>
@@ -288,9 +288,9 @@ function LoadStatus({ title, sheet }) {
         </span>
       </p>
       {s.ok ? (
-        <p className="mt-1 text-sm leading-relaxed text-ink-soft">{s.detail}</p>
+        <p className="mt-1 text-sm leading-relaxed text-soft">{s.detail}</p>
       ) : (
-        <ul className="mt-1 grid gap-1 text-sm leading-relaxed text-navy">
+        <ul className="mt-1 grid gap-1 text-sm leading-relaxed text-ink">
           {s.issues.map((issue) => (
             <li key={issue.id}>{issue.detail}</li>
           ))}
@@ -315,11 +315,11 @@ function DensityAltitude({ uid, air, setAir }) {
         : "The air is exactly standard, so density altitude equals pressure altitude.";
 
   return (
-    <section aria-labelledby={`${uid}-da`} className="border-t border-line bg-cloud p-5 sm:p-6">
-      <h3 id={`${uid}-da`} className="font-display text-lg font-semibold text-navy">
+    <section aria-labelledby={`${uid}-da`} className="border-t border-hair bg-ground p-5 sm:p-6">
+      <h3 id={`${uid}-da`} className="font-display text-lg font-semibold text-ink">
         Density altitude
       </h3>
-      <p className="mt-1 max-w-2xl text-sm leading-relaxed text-ink-soft">
+      <p className="mt-1 max-w-2xl text-sm leading-relaxed text-soft">
         Hot air, high fields and low pressure all make the air thinner. Thin air means less lift and less engine power, so the airplane acts as if it were higher up. That
         height is the density altitude.
       </p>
@@ -367,7 +367,7 @@ function DensityAltitude({ uid, air, setAir }) {
         </div>
 
         <div className="grid content-start gap-3">
-          <dl className="grid gap-px overflow-hidden rounded-control bg-line ring-1 ring-line">
+          <dl className="grid gap-px overflow-hidden rounded-control bg-shape ring-1 ring-hair">
             <Result label="Pressure altitude" value={`${num(pa)} ft`} working={`${num(elevationFt)} + (29.92 - ${altimeterInHg.toFixed(2)}) × 1,000 = ${num(pa)} ft`} />
             <Result label={`Standard temperature at ${num(pa)} ft`} value={`${num(isa, 2)} °C`} working={`15 - 2 × ${term(pa / 1000, 2)} = ${num(isa, 2)} °C`} />
             <Result
@@ -377,8 +377,8 @@ function DensityAltitude({ uid, air, setAir }) {
               tag="Simplified"
             />
           </dl>
-          <p className="text-sm leading-relaxed text-navy">{summary}</p>
-          <p className="text-xs leading-relaxed text-ink-muted">
+          <p className="text-sm leading-relaxed text-ink">{summary}</p>
+          <p className="text-xs leading-relaxed text-muted">
             Pressure altitude adds 1,000 ft for each inch of mercury below 29.92. Standard temperature is 15 °C at sea level and drops about 2 °C per 1,000 ft. Simplified:
             density altitude here uses the rule of thumb of about 120 ft for each °C warmer than standard. Real performance charts and flight computers are more exact.
           </p>
@@ -390,13 +390,13 @@ function DensityAltitude({ uid, air, setAir }) {
 
 function Result({ label, value, working, tag }) {
   return (
-    <div className="bg-white px-4 py-3">
-      <dt className="flex flex-wrap items-center gap-2 text-xs text-ink-soft">
+    <div className="bg-card px-4 py-3">
+      <dt className="flex flex-wrap items-center gap-2 text-xs text-soft">
         {label}
-        {tag && <span className="rounded-full bg-sky-soft px-2 py-0.5 font-semibold text-sky-ink">{tag}</span>}
+        {tag && <span className="rounded-chip bg-key px-2 py-0.5 font-semibold text-link">{tag}</span>}
       </dt>
-      <dd className="mt-0.5 font-mono text-lg font-bold text-navy tabular">{value}</dd>
-      <dd className="mt-0.5 break-words font-mono text-sm text-ink-soft">{working}</dd>
+      <dd className="mt-0.5 font-mono text-lg font-bold text-ink tabular">{value}</dd>
+      <dd className="mt-0.5 break-words font-mono text-sm text-soft">{working}</dd>
     </div>
   );
 }
@@ -405,10 +405,10 @@ function Slider({ id, label, value, min, max, step, onChange, display, valueText
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3">
-        <label htmlFor={id} className="font-display text-sm font-semibold text-navy">
+        <label htmlFor={id} className="font-display text-sm font-semibold text-ink">
           {label}
         </label>
-        <span className="shrink-0 font-mono text-sm font-bold text-navy tabular">{display}</span>
+        <span className="shrink-0 font-mono text-sm font-bold text-ink tabular">{display}</span>
       </div>
       <input
         id={id}
@@ -420,13 +420,14 @@ function Slider({ id, label, value, min, max, step, onChange, display, valueText
         aria-valuetext={valueText}
         aria-describedby={`${id}-hint`}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="mt-2 h-11 w-full cursor-pointer accent-[var(--color-sky)]"
+        className="mt-2 h-11 w-full cursor-pointer"
+        style={{ "--fill": (value - min) / (max - min) }}
       />
-      <div className="flex justify-between text-xs text-ink-muted" aria-hidden="true">
+      <div className="flex justify-between text-xs text-muted" aria-hidden="true">
         <span>{ends[0]}</span>
         <span>{ends[1]}</span>
       </div>
-      <p id={`${id}-hint`} className="mt-1 text-sm text-ink-soft">
+      <p id={`${id}-hint`} className="mt-1 text-sm text-soft">
         {hint}
       </p>
     </div>

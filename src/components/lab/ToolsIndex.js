@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/icons";
 import { Diagram } from "@/components/diagrams";
 import { EXAMPLE_REPORTS, decodeMetar } from "@/lib/weather/metar";
 import { loadSheet } from "@/lib/performance/example-airplane";
@@ -60,15 +60,15 @@ function MetarPreview() {
   const groups = decodeMetar(EXAMPLE_REPORTS[5].raw).groups.filter((g) => g.kind !== "remarks" && g.kind !== "remark");
   const picked = groups.find((g) => g.kind === "visibility");
   return (
-    <div role="img" aria-label="An example METAR weather report split into groups, with the visibility group explained." className="grid aspect-[16/11] content-center gap-3 rounded-control bg-navy p-4 sm:p-6">
+    <div role="img" aria-label="An example METAR weather report split into groups, with the visibility group explained." className="grid h-full content-center gap-3 p-2 sm:p-4">
       <div aria-hidden="true" className="flex flex-wrap gap-1.5">
         {groups.map((g) => (
-          <span key={g.text} className={`whitespace-nowrap rounded-md px-2 py-1 font-mono text-xs font-bold sm:text-sm ${g === picked ? "bg-sky text-navy" : "text-cloud ring-1 ring-inset ring-white/20"}`}>
+          <span key={g.text} className={`whitespace-nowrap rounded-md px-2 py-1 font-mono text-xs font-bold sm:text-sm ${g === picked ? "bg-sign text-on-sign" : "text-ink ring-1 ring-inset ring-hair"}`}>
             {g.text}
           </span>
         ))}
       </div>
-      <p aria-hidden="true" className="text-sm text-cloud/80">
+      <p aria-hidden="true" className="text-sm text-soft">
         {picked.meaning.split(". ")[0]}.
       </p>
     </div>
@@ -78,11 +78,11 @@ function MetarPreview() {
 // Card picture for Radio practice: a hold short instruction and the readback.
 function RadioPreview() {
   return (
-    <div role="img" aria-label="Ground control says hold short of Runway one three, and the pilot reads it back." className="grid aspect-[16/11] content-center gap-3 rounded-control bg-navy p-4 text-sm font-semibold sm:p-6 sm:text-base">
-      <p aria-hidden="true" className="mr-8 justify-self-start rounded-control bg-white/10 px-3 py-2 text-cloud">
+    <div role="img" aria-label="Ground control says hold short of Runway one three, and the pilot reads it back." className="grid h-full content-center gap-3 p-2 text-sm font-semibold sm:p-4 sm:text-base">
+      <p aria-hidden="true" className="mr-8 justify-self-start rounded-control bg-key px-3 py-2 text-ink">
         Hold short of Runway one three.
       </p>
-      <p aria-hidden="true" className="ml-8 justify-self-end rounded-control bg-sky px-3 py-2 text-navy">
+      <p aria-hidden="true" className="ml-8 justify-self-end rounded-control bg-sign px-3 py-2 text-on-sign">
         Hold short of Runway one three, Skyhawk Four Two Bravo.
       </p>
     </div>
@@ -93,20 +93,20 @@ function RadioPreview() {
 export function ToolsIndex({ base = "/tools", eyebrow = "Tools" }) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-10">
-      <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">{eyebrow}</p>
-      <h1 className="mt-1 text-3xl font-semibold text-navy sm:text-[2.1rem]">Interactive labs</h1>
-      <p className="mt-1 max-w-2xl text-ink-soft">Open these any time to explore an idea on your own. They are simplified models for learning, not flight tools.</p>
+      <p className="font-display text-sm font-medium text-muted">{eyebrow}</p>
+      <h1 className="mt-1 text-3xl font-semibold text-ink sm:text-[2.1rem]">Interactive labs</h1>
+      <p className="mt-1 max-w-2xl text-soft">Open these any time to explore an idea on your own. They are simplified models for learning, not flight tools.</p>
       <ul className="mt-8 grid gap-6 md:grid-cols-2">
         {TOOLS.map((t) => (
           <li key={t.slug}>
-            <Link href={`${base}/${t.slug}`} className="group flex h-full flex-col overflow-hidden rounded-card border border-line bg-white shadow-card transition-shadow hover:shadow-lift">
-              <div className="border-b border-line bg-cloud p-3">
+            <Link href={`${base}/${t.slug}`} className="group flex h-full flex-col overflow-hidden rounded-card bg-card shadow-card transition-shadow hover:shadow-lift">
+              <div className="aspect-[16/11] shrink-0 overflow-hidden border-b border-hair bg-well p-3 [&_svg]:h-full">
                 {t.visual ? <Diagram name={t.visual.name} props={t.visual.props} alt={t.visual.alt} /> : t.preview}
               </div>
               <div className="flex flex-1 flex-col p-5">
-                <h2 className="text-xl font-semibold text-navy">{t.title}</h2>
-                <p className="mt-1 text-ink-soft">{t.text}</p>
-                <span className="mt-auto inline-flex items-center gap-1.5 pt-4 font-display font-semibold text-sky-ink group-hover:underline">
+                <h2 className="text-xl font-semibold text-ink">{t.title}</h2>
+                <p className="mt-1 text-soft">{t.text}</p>
+                <span className="mt-auto inline-flex items-center gap-1.5 pt-4 font-display font-semibold text-link group-hover:underline">
                   Open <ArrowRight aria-hidden="true" className="h-4 w-4" />
                 </span>
               </div>

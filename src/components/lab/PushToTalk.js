@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Mic, Play, Square } from "lucide-react";
+import { Mic, Play, Square } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
 
 const TAP_MS = 350;
@@ -106,12 +106,12 @@ export function PushToTalk({ example, player }) {
   const recording = status === "recording";
 
   return (
-    <section aria-label="Say it out loud" className="grid gap-3 rounded-control border border-line p-4">
+    <section aria-label="Say it out loud" className="grid gap-3 rounded-control border border-hair p-4">
       <div>
-        <h5 className="font-semibold text-navy">
-          Say it out loud <span className="font-normal text-ink-muted">(optional)</span>
+        <h5 className="font-semibold text-ink">
+          Say it out loud <span className="font-normal text-muted">(optional)</span>
         </h5>
-        <p className="mt-1 text-sm text-ink-soft">Record yourself and compare. The recording never leaves this page and is gone when you move on.</p>
+        <p className="mt-1 text-sm text-soft">Record yourself and compare. The recording never leaves this page and is gone when you move on.</p>
       </div>
       <div className="flex flex-wrap gap-2">
         <Button
@@ -155,7 +155,7 @@ export function PushToTalk({ example, player }) {
           {player.playing === example ? <Square aria-hidden="true" className="h-4 w-4" /> : <Play aria-hidden="true" className="h-4 w-4" />} Example
         </Button>
       </div>
-      <p role="status" className="text-sm font-semibold text-navy empty:hidden">
+      <p role="status" className="text-sm font-semibold text-ink empty:hidden">
         {recording ? "Talk now. Let go or tap again to stop." : message ? MESSAGES[message] : ""}
       </p>
     </section>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeftRight, TriangleAlert } from "lucide-react";
+import { ArrowLeftRight, TriangleAlert } from "@/components/icons";
 import { Diagram } from "@/components/diagrams";
 import { formatCourse, planLeg } from "@/lib/nav-math";
 import { AIRFIELDS, EXAMPLE_WINDS, TRAINING_AREA, getAirfield } from "@/lib/training-area";
@@ -48,15 +48,15 @@ export function RoutePlanner() {
   };
 
   return (
-    <div className="@container overflow-hidden rounded-card border border-line bg-white shadow-card">
+    <div className="@container overflow-hidden rounded-card bg-card shadow-card">
       <div className="grid @3xl:grid-cols-[1.15fr_1fr]">
-        <div className="border-b border-line bg-cloud p-3 sm:p-5 @3xl:border-b-0 @3xl:border-r">
+        <div className="border-b border-hair bg-well p-3 sm:p-5 @3xl:border-b-0 @3xl:border-r">
           <Diagram
             name="route-map"
             props={{ from: same ? undefined : fromId, to: same ? undefined : toId, selectable: true, selected: { from: fromId, to: toId }, onAirfieldSelect: onMapSelect }}
             alt={`Map of the fictional training area. ${same ? "No route selected." : `Route from ${from.name} to ${to.name}.`}`}
           />
-          <p className="mt-2 text-center text-xs text-ink-muted">
+          <p className="mt-2 text-center text-xs text-muted">
             Tap an airfield to set the {picking === "from" ? "departure" : "destination"}. Fictional training data, not for real-world navigation.
           </p>
         </div>
@@ -70,7 +70,7 @@ export function RoutePlanner() {
                 setFromId(toId);
                 setToId(fromId);
               }}
-              className="grid h-12 w-11 place-items-center rounded-control text-ink-soft ring-1 ring-inset ring-line-strong hover:bg-mist"
+              className="grid h-12 w-11 place-items-center rounded-control text-soft ring-1 ring-inset ring-rim hover:bg-key"
               aria-label="Swap departure and destination"
             >
               <ArrowLeftRight aria-hidden="true" className="h-4 w-4" />
@@ -79,7 +79,7 @@ export function RoutePlanner() {
           </div>
 
           <fieldset>
-            <legend className="font-display text-sm font-semibold text-navy">Example wind (true)</legend>
+            <legend className="font-display text-sm font-semibold text-ink">Example wind (true)</legend>
             <div className="mt-2 grid grid-cols-2 gap-2">
               {EXAMPLE_WINDS.map((w) => (
                 <button
@@ -88,7 +88,7 @@ export function RoutePlanner() {
                   aria-pressed={windId === w.id}
                   onClick={() => setWindId(w.id)}
                   className={`h-11 rounded-control px-3 text-sm font-semibold ring-1 ring-inset transition-colors ${
-                    windId === w.id ? "bg-navy text-cloud ring-navy" : "bg-white text-navy ring-line-strong hover:bg-mist"
+                    windId === w.id ? "bg-card text-ink ring-ink" : "bg-card text-ink ring-rim hover:bg-key"
                   }`}
                 >
                   {w.label}
@@ -98,10 +98,10 @@ export function RoutePlanner() {
           </fieldset>
 
           {same ? (
-            <p className="rounded-control bg-mist px-4 py-3 text-sm text-ink-soft">Choose two different airfields to plan a route.</p>
+            <p className="rounded-control bg-key px-4 py-3 text-sm text-soft">Choose two different airfields to plan a route.</p>
           ) : (
             <div aria-live="polite">
-              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-control bg-line ring-1 ring-line">
+              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-control bg-shape ring-1 ring-hair">
                 <Cell label="Distance" value={`${plan.distanceNm.toFixed(1)} NM`} />
                 <Cell label="True course" value={formatCourse(plan.trueCourse)} />
                 <Cell label="Magnetic course" value={formatCourse(plan.magneticCourse)} hint={`${variation.degrees}°${variation.direction} variation`} />
@@ -113,13 +113,13 @@ export function RoutePlanner() {
                 <Cell label="Trip fuel" value={`${plan.tripFuel.toFixed(1)} gal`} />
                 <Cell label={`Reserve (${reserveMinutes} min)`} value={`${plan.reserveFuel.toFixed(1)} gal`} />
               </dl>
-              <div className={`mt-2 flex items-center justify-between rounded-control px-4 py-3 ${overFuel ? "bg-alert-soft" : "bg-success-soft"}`}>
-                <span className="text-sm text-navy">Minimum fuel for this plan</span>
-                <span className="font-mono text-lg font-bold text-navy tabular">{plan.totalFuel.toFixed(1)} gal</span>
+              <div className={`mt-2 flex items-center justify-between rounded-control px-4 py-3 ${overFuel ? "bg-bad-bg" : "bg-good-bg"}`}>
+                <span className="text-sm text-ink">Minimum fuel for this plan</span>
+                <span className="font-mono text-lg font-bold text-ink tabular">{plan.totalFuel.toFixed(1)} gal</span>
               </div>
               {overFuel && (
-                <p className="mt-2 flex items-start gap-2 text-sm text-navy">
-                  <TriangleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-alert" />
+                <p className="mt-2 flex items-start gap-2 text-sm text-ink">
+                  <TriangleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-bad" />
                   This needs more than the example trainer&apos;s {aircraft.usableFuelGal} gal of usable fuel. Plan a fuel stop.
                 </p>
               )}
@@ -128,9 +128,9 @@ export function RoutePlanner() {
         </div>
       </div>
 
-      <details className="border-t border-line px-5 py-4 sm:px-6">
-        <summary className="cursor-pointer font-display font-semibold text-navy">How these numbers are calculated</summary>
-        <ul className="mt-3 grid list-disc gap-1.5 pl-5 text-sm leading-relaxed text-ink-soft">
+      <details className="border-t border-hair px-5 py-4 sm:px-6">
+        <summary className="cursor-pointer font-display font-semibold text-ink">How these numbers are calculated</summary>
+        <ul className="mt-3 grid list-disc gap-1.5 pl-5 text-sm leading-relaxed text-soft">
           <li>Airfields sit on a flat grid measured in nautical miles with true north up. Distance and true course come straight from the grid.</li>
           <li>Magnetic = true minus {variation.degrees}° (east variation is subtracted). Real variation changes from place to place; here it is one value for the whole area.</li>
           <li>
@@ -150,14 +150,14 @@ export function RoutePlanner() {
 function AirfieldSelect({ id, label, value, onChange }) {
   return (
     <div className="min-w-0">
-      <label htmlFor={id} className="font-display text-sm font-semibold text-navy">
+      <label htmlFor={id} className="font-display text-sm font-semibold text-ink">
         {label}
       </label>
       <select
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="mt-1.5 h-12 w-full rounded-control bg-white px-3 text-navy ring-1 ring-inset ring-line-strong focus:outline-3 focus:outline-sky"
+        className="mt-1.5 h-12 w-full rounded-control bg-card px-3 text-ink ring-1 ring-inset ring-rim focus:outline-3 focus:outline-sign"
       >
         {AIRFIELDS.map((a) => (
           <option key={a.id} value={a.id}>
@@ -171,10 +171,10 @@ function AirfieldSelect({ id, label, value, onChange }) {
 
 function Cell({ label, value, hint }) {
   return (
-    <div className="bg-white px-4 py-3">
-      <dt className="text-xs text-ink-soft">{label}</dt>
-      <dd className="mt-0.5 font-mono text-lg font-bold text-navy tabular">{value}</dd>
-      {hint && <dd className="text-[0.7rem] text-ink-muted">{hint}</dd>}
+    <div className="bg-card px-4 py-3">
+      <dt className="text-xs text-soft">{label}</dt>
+      <dd className="mt-0.5 font-mono text-lg font-bold text-ink tabular">{value}</dd>
+      {hint && <dd className="text-[0.7rem] text-muted">{hint}</dd>}
     </div>
   );
 }
