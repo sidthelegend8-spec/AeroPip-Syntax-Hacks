@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, Wrench } from "lucide-react";
+import { ChevronRight, Wrench } from "@/components/icons";
 import { Tally, withArticle } from "@/components/brand/Tally";
 import { Card } from "@/components/ui/Card";
 import { ProgressBar } from "@/components/ui/Progress";
@@ -10,45 +10,45 @@ export function TallyCard({ tally }) {
   const { stage, name, next, checksDue } = tally;
   return (
     <Card as="section" aria-labelledby="tally-title" className="overflow-hidden">
-      <div className="bg-gradient-to-b from-sky-soft to-white px-5 pt-4">
+      <div className="px-5 pt-4">
         <div className="flex items-center justify-between">
-          <p className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-sky-ink">Pip</p>
-          <p className="font-mono text-xs font-bold text-ink-muted">
+          <p className="font-display text-sm font-medium text-link">Pip</p>
+          <p className="tabular text-xs font-bold text-muted">
             Stage {stage + 1} of {TALLY_STAGES.length}
           </p>
         </div>
         <Tally stage={stage} title={`Pip, ${withArticle(name)}`} className="mx-auto h-auto w-full max-w-[16rem]" />
       </div>
       <div className="px-5 pb-5">
-        <h2 id="tally-title" className="text-lg font-semibold text-navy">
+        <h2 id="tally-title" className="text-lg font-semibold text-ink">
           Pip is {withArticle(name)}
         </h2>
         {next ? (
           <>
-            <p className="mt-1 text-sm text-ink-soft">
+            <p className="mt-1 text-sm text-soft">
               Next, {withArticle(next.name)}. {next.goal}
             </p>
             <div className="mt-3 flex items-center gap-3">
               <ProgressBar value={Math.min(next.current, next.target)} max={next.target} label={`Progress toward ${next.name}`} tone="sky" size="sm" />
-              <span className="shrink-0 font-mono text-xs font-bold text-navy">
+              <span className="shrink-0 tabular text-xs font-bold text-ink">
                 {Math.min(next.current, next.target)}/{next.target}
               </span>
             </div>
           </>
         ) : (
-          <p className="mt-1 text-sm text-ink-soft">Pip has reached its final stage. Every stage stays earned.</p>
+          <p className="mt-1 text-sm text-soft">Pip has reached its final stage. Every stage stays earned.</p>
         )}
         <ol className="mt-4 flex gap-1.5" aria-label={`Stage ${stage + 1} of ${TALLY_STAGES.length}`}>
           {TALLY_STAGES.map((s, i) => (
-            <li key={s.id} className={`h-1.5 flex-1 rounded-full ${i <= stage ? "bg-sky" : "bg-mist"}`} />
+            <li key={s.id} className={`h-1.5 flex-1 rounded-full ${i <= stage ? "bg-sign" : "bg-key"}`} />
           ))}
         </ol>
         {checksDue > 0 && (
           <Link
             href="/practice/session?mode=weak"
-            className="mt-4 flex min-h-11 items-center gap-3 rounded-control bg-amber-soft px-4 py-2.5 text-sm text-navy ring-1 ring-inset ring-amber/50 hover:bg-amber-soft/70"
+            className="mt-4 flex min-h-11 items-center gap-3 rounded-control bg-warn-bg px-4 py-2.5 text-sm text-ink ring-1 ring-inset ring-warn/50 hover:bg-warn-bg/70"
           >
-            <Wrench aria-hidden="true" className="h-4 w-4 shrink-0 text-amber-ink" />
+            <Wrench aria-hidden="true" className="h-4 w-4 shrink-0 text-warn" />
             <span className="flex-1">
               <span className="font-semibold">Due for an A-check.</span> {checksDue} mastered concept{checksDue === 1 ? " needs" : "s need"} a refresher.
             </span>

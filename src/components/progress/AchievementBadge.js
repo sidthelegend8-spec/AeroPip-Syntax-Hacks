@@ -1,10 +1,10 @@
-import { Award, CalendarCheck, CloudSun, Compass, Flame, Gauge, Layers, Lock, Map as MapIcon, Plane, PlaneTakeoff, RotateCcw, Scale, Target } from "lucide-react";
+import { Award, CalendarCheck, CloudSun, Compass, Gauge, Layers, Lock, Map as MapIcon, Plane, PlaneTakeoff, RotateCcw, Scale, Stripes, Target } from "@/components/icons";
 
 const ICONS = {
   "plane-takeoff": PlaneTakeoff,
   plane: Plane,
   compass: Compass,
-  flame: Flame,
+  flame: Stripes,
   "calendar-check": CalendarCheck,
   target: Target,
   gauge: Gauge,
@@ -27,13 +27,13 @@ export function AchievementBadge({ achievement, size = "md" }) {
       <svg viewBox="0 0 56 56" className="absolute inset-0 h-full w-full">
         <path
           d="M28 3 L49.6 15.5 L49.6 40.5 L28 53 L6.4 40.5 L6.4 15.5 Z"
-          fill={unlocked ? "var(--color-navy)" : "var(--color-mist)"}
-          stroke={unlocked ? "var(--color-amber)" : "var(--color-line-strong)"}
+          fill={unlocked ? "var(--color-card)" : "var(--color-well)"}
+          stroke={unlocked ? "var(--color-warn)" : "var(--color-edge)"}
           strokeWidth="2.5"
           strokeLinejoin="round"
         />
       </svg>
-      <Icon className={`relative ${icon} ${unlocked ? "text-amber" : "text-ink-muted"}`} />
+      <Icon className={`relative ${icon} ${unlocked ? "text-warn" : "text-muted"}`} />
     </span>
   );
 }
