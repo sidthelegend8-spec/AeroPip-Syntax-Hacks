@@ -32,15 +32,15 @@ export function Dialog({ open, onClose, title, description, children, actions, s
       }}
       aria-labelledby="dialog-title"
       aria-describedby={description ? "dialog-desc" : undefined}
-      className={`m-auto w-[min(92vw,28rem)] rounded-card border border-line bg-white p-0 text-left text-ink shadow-lift backdrop:bg-navy/50 backdrop:backdrop-blur-sm ${sheet ? SHEET : ""}`}
+      className={`m-auto w-[min(92vw,28rem)] rounded-card bg-card p-0 text-left text-ink shadow-lift backdrop:bg-black/65 ${sheet ? SHEET : ""}`}
     >
       {open && (
         <div className="p-6">
-          <h2 id="dialog-title" className="text-xl font-semibold text-navy">
+          <h2 id="dialog-title" className="text-xl font-semibold text-ink">
             {title}
           </h2>
           {description && (
-            <p id="dialog-desc" className="mt-2 text-ink-soft">
+            <p id="dialog-desc" className="mt-2 text-soft">
               {description}
             </p>
           )}

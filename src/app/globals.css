@@ -1,48 +1,264 @@
 @import "tailwindcss";
 
 /*
-  PilotPip design tokens.
-  Six brand colours only. Neutrals are Midnight Navy mixed with white, so no foreign hue enters.
+  PilotPip design tokens: "Taxiway".
+  Asphalt greys, chalk white, and airport-sign yellow for the one thing to do next.
+  Green and coral only ever mean right and wrong. No glows, no color fades.
 */
 @theme {
-  --color-navy: #0b1f33;
-  --color-sky: #46b8ff;
-  --color-amber: #ffb547;
-  --color-cloud: #f4f7fa;
-  --color-success: #20836b;
-  --color-alert: #c54d4d;
-  --color-white: #ffffff;
+  /* surfaces, darkest to lightest */
+  --color-well: #0d0e0f;
+  --color-rail: #111213;
+  --color-ground: #151617;
+  --color-card: #1e2022;
+  --color-key: #2a2d2f;
+  --color-shape: #34383b;
+  --color-edge: #55585b;
 
-  /* Navy tints for text, borders and surfaces */
-  --color-ink: #0b1f33;
-  --color-ink-soft: color-mix(in srgb, #0b1f33 72%, white); /* 6.6:1 on white */
-  --color-ink-muted: color-mix(in srgb, #0b1f33 66%, white); /* 5.4:1 on white */
-  --color-line: color-mix(in srgb, #0b1f33 12%, white);
-  --color-line-strong: color-mix(in srgb, #0b1f33 22%, white);
-  --color-mist: color-mix(in srgb, #0b1f33 5%, white);
-  --color-navy-800: color-mix(in srgb, #0b1f33 88%, white);
-  --color-navy-700: color-mix(in srgb, #0b1f33 76%, #46b8ff);
+  /* text */
+  --color-ink: #f4f2ec;
+  --color-soft: #c3c2bc;
+  --color-muted: #9f9f9a; /* 4.7:1 or better on card and key */
 
-  /* Shades of brand colours for text use on light surfaces */
-  --color-sky-ink: color-mix(in srgb, #46b8ff 60%, #0b1f33); /* 4.6:1 on white */
-  --color-sky-soft: color-mix(in srgb, #46b8ff 14%, white);
-  --color-amber-soft: color-mix(in srgb, #ffb547 20%, white);
-  --color-amber-ink: color-mix(in srgb, #ffb547 45%, #0b1f33);
-  --color-success-soft: color-mix(in srgb, #20836b 12%, white);
-  --color-alert-soft: color-mix(in srgb, #c54d4d 10%, white);
+  /* hairlines */
+  --color-hair: rgb(255 255 255 / 0.07);
+  --color-rim: rgb(255 255 255 / 0.16);
 
-  --font-sans: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-barlow-semi), var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", monospace;
+  /* signals */
+  --color-sign: #ffcb1f;
+  --color-on-sign: #17150c;
+  --color-link: #ffd75a;
+  --color-warn: #ff9a4a;
+  --color-warn-bg: #35271b;
+  --color-good: #74cf8e;
+  --color-good-bg: #1c2a21;
+  --color-on-good: #0c1a11;
+  --color-bad: #ff8a73;
+  --color-bad-bg: #33211d;
+  --color-on-bad: #2a0f08;
 
-  --radius-card: 1.25rem;
-  --radius-control: 0.875rem;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
 
-  --shadow-card: 0 1px 2px rgb(11 31 51 / 0.06), 0 8px 24px -12px rgb(11 31 51 / 0.18);
-  --shadow-lift: 0 2px 4px rgb(11 31 51 / 0.06), 0 18px 40px -18px rgb(11 31 51 / 0.32);
-  --shadow-press: inset 0 -3px 0 rgb(11 31 51 / 0.18);
+  /* corners are only slightly rounded */
+  --radius-card: 1rem;
+  --radius-control: 0.75rem;
+  --radius-button: 0.6875rem;
+  --radius-chip: 0.4375rem;
 
-  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  /* raised keys and sunk wells, always lit from above */
+  --shadow-card: inset 0 1px 0 var(--color-rim), inset 0 0 0 1px var(--color-hair), 0 14px 26px -18px rgb(0 0 0 / 0.75);
+  --shadow-lift: inset 0 1px 0 var(--color-rim), inset 0 0 0 1px var(--color-hair), 0 24px 44px -18px rgb(0 0 0 / 0.9);
+  --shadow-sunk: inset 0 2px 4px rgb(0 0 0 / 0.45), 0 1px 0 var(--color-hair);
+  --shadow-press: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 -3px 0 rgb(0 0 0 / 0.14), 0 10px 18px -12px rgb(0 0 0 / 0.8);
+
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-pop: cubic-bezier(0.34, 1.5, 0.64, 1);
+  --ease-move: cubic-bezier(0.6, 0, 0.3, 1);
+
+  /* the next gate opens: the line rolls on, the plane taxis in, the sign pops */
+  --animate-gate-line: gate-line 420ms var(--ease-move) both;
+  --animate-gate-taxi: gate-taxi 700ms var(--ease-move) 120ms both;
+  --animate-gate-pop: gate-pop 320ms var(--ease-pop) 420ms both;
+
+  /* right, wrong, and a field that needs fixing */
+  --animate-tick: draw 220ms var(--ease-out-soft) 60ms both;
+  --animate-shake: shake 280ms ease-out;
+  --animate-nudge: nudge 240ms ease-out;
+  --animate-light-up: light-up 180ms ease-out 260ms both;
+
+  /* Pip and the propeller */
+  --animate-pip-roll: pip-roll 560ms var(--ease-move);
+  --animate-prop-roll: prop 110ms linear 5;
+  --animate-prop-run: prop 110ms linear 14;
+  --animate-prop-idle: prop 110ms linear infinite;
+  --animate-prop-cough: prop 150ms ease-out 480ms 6;
+
+  /* pictures on the problem screens */
+  --animate-roll-in: roll-in 900ms var(--ease-out-soft) both;
+  --animate-cone: cone 380ms var(--ease-pop) both;
+  --animate-cough: cough 260ms ease-out 480ms 2;
+  --animate-puff: puff 950ms ease-out 480ms 2 both;
+  --animate-taxi-line: taxi-line 700ms linear infinite;
+  --animate-dashes: dashes 300ms linear infinite;
+  --animate-late: appear 200ms ease-out 500ms both;
+  --animate-very-late: appear 200ms ease-out 8s both;
+
+  /* the shapes of a page that is still loading */
+  --animate-breathe: breathe 1.6s ease-in-out infinite;
+
+  /* pop-up messages and windows */
+  --animate-toast: toast 240ms var(--ease-out-soft) both;
+  --animate-strip: strip 200ms var(--ease-out-soft) both;
+
+  @keyframes breathe {
+    50% {
+      opacity: 0.55;
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes shake {
+    25% {
+      transform: translateX(-6px);
+    }
+    50% {
+      transform: translateX(4px);
+    }
+    75% {
+      transform: translateX(-2px);
+    }
+  }
+  @keyframes nudge {
+    33% {
+      transform: translateX(-5px);
+    }
+    66% {
+      transform: translateX(3px);
+    }
+  }
+  @keyframes light-up {
+    from {
+      background-color: var(--color-card);
+      box-shadow: inset 0 0 0 1px var(--color-hair);
+    }
+  }
+  @keyframes pip-roll {
+    25% {
+      transform: rotate(-3deg);
+    }
+    86% {
+      transform: rotate(1.5deg);
+    }
+  }
+  @keyframes prop {
+    50% {
+      transform: scaleY(0.15);
+    }
+  }
+  @keyframes roll-in {
+    from {
+      transform: translateX(-26rem);
+    }
+  }
+  @keyframes cone {
+    from {
+      transform: translateY(-46px);
+      opacity: 0;
+    }
+  }
+  @keyframes cough {
+    33% {
+      transform: translateX(-2px) rotate(-1deg);
+    }
+    66% {
+      transform: translateX(1px);
+    }
+  }
+  @keyframes puff {
+    0% {
+      transform: scale(0.3);
+      opacity: 0;
+    }
+    35% {
+      transform: translate(8px, -14px);
+      opacity: 0.75;
+    }
+    100% {
+      transform: translate(22px, -52px) scale(1.5);
+      opacity: 0;
+    }
+  }
+  @keyframes taxi-line {
+    to {
+      stroke-dashoffset: 30;
+    }
+  }
+  @keyframes dashes {
+    from {
+      stroke-dashoffset: 8;
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes toast {
+    from {
+      transform: translateY(-1.25rem);
+      opacity: 0;
+    }
+  }
+  @keyframes strip {
+    from {
+      transform: translateY(-100%);
+    }
+  }
+
+  @keyframes gate-line {
+    from {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes gate-taxi {
+    from {
+      offset-distance: 0%;
+    }
+  }
+  @keyframes gate-pop {
+    from {
+      transform: scale(0.8);
+      opacity: 0;
+    }
+  }
+}
+
+/* Diagram ink. Diagrams are drawn on a dark plate, with yellow for the part being taught. */
+:root {
+  color-scheme: dark;
+  --strip: 0px; /* height of the no-connection strip; everything that sticks to the top starts below it */
+  --dg-ink: #eceae3;
+  --dg-bright: #d8d5cb;
+  --dg-paper: #202325;
+  --dg-halo: #0d0e0f;
+  --dg-shade: #2f3336;
+  --dg-land: #363b3e; /* ground, runways and other solid masses */
+  --dg-sky: #3e6d95; /* attitude indicators only: blue over brown, as in the airplane */
+  --dg-earth: #7b5636;
+  --dg-faint: #3a3f42;
+  --dg-edge: #55585b;
+  --dg-grid: #6a6f72;
+  --dg-soft: #c3c2bc;
+  --dg-muted: #a3a39d;
+  --dg-main: #ffcb1f;
+  --dg-main-fill: #4a4324;
+  --dg-main-text: #ffd75a;
+  --dg-second: #ff9a4a;
+  --dg-second-fill: #46301f;
+  --dg-second-text: #ffb27a;
+  --dg-good: #74cf8e;
+  --dg-good-fill: #24382b;
+  --dg-bad: #ff8a73;
+  --dg-bad-fill: #45291f;
+}
+
+:root:has([data-strip]) {
+  --strip: 3.25rem;
 }
 
 @layer base {
@@ -52,10 +268,9 @@
   }
 
   body {
-    background: var(--color-cloud);
+    background: var(--color-ground);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-feature-settings: "ss01", "tnum" 0;
     text-rendering: optimizeLegibility;
   }
 
@@ -64,8 +279,12 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
     text-wrap: balance;
+  }
+
+  h1 {
+    letter-spacing: -0.032em;
   }
 
   p {
@@ -73,14 +292,23 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-sky);
+    outline: 3px solid var(--color-link);
     outline-offset: 2px;
     border-radius: 6px;
   }
 
   ::selection {
-    background: color-mix(in srgb, #46b8ff 35%, white);
-    color: var(--color-navy);
+    background: var(--color-sign);
+    color: var(--color-on-sign);
+  }
+
+  /* fields are wells */
+  input:is([type="text"], :not([type])),
+  textarea,
+  select {
+    background: var(--color-well);
+    color: var(--color-ink);
+    box-shadow: var(--shadow-sunk);
   }
 }
 
@@ -89,35 +317,59 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Faint lat/long graticule used as texture on brand surfaces */
-  .bg-graticule {
-    background-image:
-      linear-gradient(to right, rgb(244 247 250 / 0.06) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(244 247 250 / 0.06) 1px, transparent 1px);
-    background-size: 56px 56px;
-  }
-
-  .bg-graticule-light {
-    background-image:
-      linear-gradient(to right, rgb(11 31 51 / 0.045) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(11 31 51 / 0.045) 1px, transparent 1px);
-    background-size: 48px 48px;
-  }
-
-  .glass {
-    background: rgb(255 255 255 / 0.72);
-    backdrop-filter: blur(14px) saturate(140%);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
-  }
-
-  .glass-dark {
-    background: rgb(11 31 51 / 0.62);
-    backdrop-filter: blur(14px) saturate(140%);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
-  }
-
   .pb-safe {
     padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Metal knob with a fine grip, on switches and sliders */
+  .bg-knob {
+    background:
+      radial-gradient(circle at 1.5px 1.5px, rgb(0 0 0 / 0.55) 1.1px, transparent 1.3px) 0 0 / 4px 4px,
+      var(--knob, #4a4f53);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 3px 6px rgb(0 0 0 / 0.55);
+  }
+}
+
+/* Sliders: a sunk track, filled up to the knob */
+@layer base {
+  input[type="range"] {
+    appearance: none;
+    background: none;
+    border-radius: var(--radius-button);
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 0.75rem;
+    border-radius: 0.375rem;
+    background: linear-gradient(var(--color-sign) 0 0) 0 / calc(1rem + var(--fill, 0) * (100% - 2rem)) 100% no-repeat var(--color-well);
+    box-shadow: var(--shadow-sunk);
+  }
+  input[type="range"]::-moz-range-track {
+    height: 0.75rem;
+    border-radius: 0.375rem;
+    background: var(--color-well);
+    box-shadow: var(--shadow-sunk);
+  }
+  input[type="range"]::-moz-range-progress {
+    height: 0.75rem;
+    border-radius: 0.375rem;
+    background: var(--color-sign);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 2rem;
+    height: 2rem;
+    margin-top: -0.625rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 1.5px 1.5px, rgb(0 0 0 / 0.55) 1.1px, transparent 1.3px) 0 0 / 4px 4px, #565b5f;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 3px 6px rgb(0 0 0 / 0.55);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 1.5px 1.5px, rgb(0 0 0 / 0.55) 1.1px, transparent 1.3px) 0 0 / 4px 4px, #565b5f;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 3px 6px rgb(0 0 0 / 0.55);
   }
 }
 

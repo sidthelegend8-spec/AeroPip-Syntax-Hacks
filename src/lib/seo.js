@@ -13,7 +13,7 @@ export const SITE = {
 
 // The link preview picture (src/app/opengraph-image.js). Raise the number when the picture changes, so apps that
 // saved the old one fetch it again.
-const PREVIEW = "/opengraph-image?v=2";
+const PREVIEW = "/opengraph-image?v=3";
 
 // Page-level `openGraph` replaces the parent object rather than merging, so every page spreads this base.
 export const OG_BASE = {

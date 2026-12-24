@@ -1,13 +1,12 @@
 // Progress bar and instrument-style progress ring.
 
 const tones = {
-  sky: "bg-sky",
-  success: "bg-success",
-  amber: "bg-amber",
-  navy: "bg-navy",
+  sky: "bg-sign",
+  success: "bg-good",
+  amber: "bg-warn",
 };
 
-export function ProgressBar({ value, max = 100, label, tone = "sky", className = "", trackClassName = "bg-mist", size = "md" }) {
+export function ProgressBar({ value, max = 100, label, tone = "sky", className = "", trackClassName = "bg-well", size = "md" }) {
   const pct = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0;
   const height = size === "sm" ? "h-1.5" : size === "lg" ? "h-3" : "h-2.5";
   return (
@@ -17,10 +16,10 @@ export function ProgressBar({ value, max = 100, label, tone = "sky", className =
       aria-valuemin={0}
       aria-valuemax={max}
       aria-valuenow={Math.round(value)}
-      className={`${height} w-full overflow-hidden rounded-full ${trackClassName} ${className}`}
+      className={`${height} w-full overflow-hidden rounded-[0.375rem] ${trackClassName} ${className}`}
     >
       <div
-        className={`h-full rounded-full ${tones[tone]} transition-[width] duration-700 ease-out-soft`}
+        className={`h-full ${tones[tone]} transition-[width] duration-700 ease-out-soft`}
         style={{ width: `${pct}%` }}
       />
     </div>
@@ -28,13 +27,13 @@ export function ProgressBar({ value, max = 100, label, tone = "sky", className =
 }
 
 const ringColors = {
-  sky: "var(--color-sky)",
-  success: "var(--color-success)",
-  amber: "var(--color-amber)",
+  sky: "var(--color-sign)",
+  success: "var(--color-good)",
+  amber: "var(--color-warn)",
 };
 
 /** A ring styled like an instrument bezel: tick marks around a progress arc. */
-export function ProgressRing({ value, max = 100, size = 96, stroke = 8, tone = "sky", label, children, dark = false }) {
+export function ProgressRing({ value, max = 100, size = 96, stroke = 8, tone = "sky", label, children }) {
   const pct = max > 0 ? Math.min(1, Math.max(0, value / max)) : 0;
   const r = (size - stroke) / 2 - 6;
   const c = 2 * Math.PI * r;
@@ -61,13 +60,13 @@ export function ProgressRing({ value, max = 100, size = 96, stroke = 8, tone = "
               y1={center + r1 * Math.sin(a)}
               x2={center + r2 * Math.cos(a)}
               y2={center + r2 * Math.sin(a)}
-              stroke={dark ? "rgb(244 247 250 / 0.35)" : "var(--color-line-strong)"}
+              stroke="var(--color-edge)"
               strokeWidth={major ? 1.5 : 1}
               strokeLinecap="round"
             />
           );
         })}
-        <circle cx={center} cy={center} r={r} fill="none" stroke={dark ? "rgb(244 247 250 / 0.12)" : "var(--color-mist)"} strokeWidth={stroke} />
+        <circle cx={center} cy={center} r={r} fill="none" stroke="var(--color-well)" strokeWidth={stroke} />
         <circle
           cx={center}
           cy={center}

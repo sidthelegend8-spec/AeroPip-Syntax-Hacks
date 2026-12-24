@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Plane } from "lucide-react";
+import { Plane } from "@/components/icons";
 import { SUBJECT_DEFINITIONS as SUBJECTS } from "@/content/subjects";
 import { SUBJECT_ICONS, subjectIconFor } from "../SubjectIcon";
 

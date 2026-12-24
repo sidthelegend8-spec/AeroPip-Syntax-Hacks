@@ -1,4 +1,4 @@
-import { CloudSun, Compass, Layers, Plane, Scale } from "lucide-react";
+import { CloudSun, Compass, Layers, Plane, Scale } from "@/components/icons";
 
 // One icon per course. The names are the `icon` values allowed by the subject schema
 // (src/content/schema.js), so a new course adds its icon here and there.

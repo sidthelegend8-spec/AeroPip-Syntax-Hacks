@@ -33,3 +33,20 @@ export function Tally({ stage = 0, title, className = "h-auto w-40", silhouette 
     </svg>
   );
 }
+
+// The lowest point of each stage in its own box: wheels, floats or belly.
+const LOWEST = { paper: 92, trainer: 108, sport: 105, twin: 93, turboprop: 90, regional: 91, airliner: 100, super: 108 };
+
+/** Pip inside another drawing, standing on (x, y). `turning` spins the propeller; stages without one just stay still. */
+export function PipOn({ stage = 2, x = 0, y = 0, scale = 1, turning = "" }) {
+  const { id } = TALLY_STAGES[stage] ?? TALLY_STAGES[0];
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale}) translate(-120 -${LOWEST[id]})`}>
+      {TALLY_ART[id].shapes
+        .filter((s) => !s.trail && !s.ground)
+        .map(({ el: El, cls, ...attrs }, i) => (
+          <El key={i} {...TALLY_STYLE[cls]} {...attrs} className={cls === "p" ? `origin-center [transform-box:fill-box] ${turning}` : undefined} />
+        ))}
+    </g>
+  );
+}

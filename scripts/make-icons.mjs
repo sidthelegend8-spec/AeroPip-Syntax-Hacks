@@ -27,5 +27,5 @@ writeFileSync(new URL("favicon.ico", app), Buffer.concat([header, ...images]));
 
 // Phones round the corners themselves, so this one is a full square with the mark a little smaller.
 const inner = svg.replace(/^[\s\S]*?<rect[^>]*>/, "").replace("</svg>", "");
-const square = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#0b1f33"/><g transform="translate(20 20) scale(0.84) translate(-20.5 -20)">${inner}</g></svg>`;
+const square = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#1e2022"/><g transform="translate(20 20) scale(0.84) translate(-20.5 -20)">${inner}</g></svg>`;
 writeFileSync(new URL("apple-icon.png", app), await png(square, 180));
