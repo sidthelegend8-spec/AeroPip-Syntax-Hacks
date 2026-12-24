@@ -92,27 +92,27 @@ export function Airfoil({ angleOfAttack = 4, showFlow = false, showLabels = fals
   return (
     <DiagramFrame viewBox="0 0 640 300" alt={alt} hotspot={hotspot}>
       {streamlines.map((d, i) => (
-        <path key={i} d={d} fill="none" stroke={C.sky} strokeWidth={1.8} opacity={0.75} />
+        <path key={i} d={d} fill="none" stroke={C.main} strokeWidth={1.8} opacity={0.75} />
       ))}
-      <path d={outline} fill={active === "upper-camber" ? C.skySoft : C.white} stroke={active === "upper-camber" ? C.sky : C.navy} strokeWidth={active === "upper-camber" ? 3.2 : 2.4} strokeLinejoin="round" />
-      <line x1={r2(le[0])} y1={r2(le[1])} x2={r2(te[0])} y2={r2(te[1])} stroke={active === "chord-line" ? C.sky : C.inkMuted} strokeWidth={active === "chord-line" ? 3 : 1.6} strokeDasharray="8 6" />
-      {active === "leading-edge" && <circle cx={r2(le[0])} cy={r2(le[1])} r="10" fill="none" stroke={C.sky} strokeWidth={3} />}
-      {active === "trailing-edge" && <circle cx={r2(te[0])} cy={r2(te[1])} r="10" fill="none" stroke={C.sky} strokeWidth={3} />}
+      <path d={outline} fill={active === "upper-camber" ? C.mainFill : C.paper} stroke={active === "upper-camber" ? C.main : C.ink} strokeWidth={active === "upper-camber" ? 3.2 : 2.4} strokeLinejoin="round" />
+      <line x1={r2(le[0])} y1={r2(le[1])} x2={r2(te[0])} y2={r2(te[1])} stroke={active === "chord-line" ? C.main : C.muted} strokeWidth={active === "chord-line" ? 3 : 1.6} strokeDasharray="8 6" />
+      {active === "leading-edge" && <circle cx={r2(le[0])} cy={r2(le[1])} r="10" fill="none" stroke={C.main} strokeWidth={3} />}
+      {active === "trailing-edge" && <circle cx={r2(te[0])} cy={r2(te[1])} r="10" fill="none" stroke={C.main} strokeWidth={3} />}
 
       {/* relative wind */}
       {[226, 262].map((y, i) => (
-        <Arrow key={y} from={[20 + i * 14, y]} to={[110 + i * 14, y]} color={active === "relative-wind" ? C.sky : C.navy} width={active === "relative-wind" ? 3.5 : 2.4} head={11} />
+        <Arrow key={y} from={[20 + i * 14, y]} to={[110 + i * 14, y]} color={active === "relative-wind" ? C.main : C.ink} width={active === "relative-wind" ? 3.5 : 2.4} head={11} />
       ))}
-      <Label x={132} y={290} anchor="start" size={13} color={active === "relative-wind" ? C.skyInk : C.inkSoft} weight={active === "relative-wind" ? 700 : 600}>
+      <Label x={132} y={290} anchor="start" size={13} color={active === "relative-wind" ? C.mainText : C.soft} weight={active === "relative-wind" ? 700 : 600}>
         Relative wind
       </Label>
 
       {Math.abs(aoa) >= 1 && (
         <g>
-          <line x1={r2(le[0])} y1={r2(le[1])} x2={r2(le[0] - arcR - 24)} y2={r2(le[1])} stroke={C.navy} strokeWidth={1.4} strokeDasharray="3 4" />
-          <line x1={r2(le[0])} y1={r2(le[1])} x2={r2(le[0] + chordDir[0] * (arcR + 24))} y2={r2(le[1] + chordDir[1] * (arcR + 24))} stroke={C.inkMuted} strokeWidth={1.4} strokeDasharray="8 6" />
-          <path d={`M${r2(le[0] - arcR)} ${r2(le[1])} A${arcR} ${arcR} 0 0 ${aoa > 0 ? 1 : 0} ${r2(arcEnd[0])} ${r2(arcEnd[1])}`} fill="none" stroke={C.amberInk} strokeWidth={2.2} />
-          <Label x={le[0] - arcR - 14} y={le[1] - (aoa > 0 ? 8 : -20)} anchor="end" size={15} weight={700} color={C.amberInk}>
+          <line x1={r2(le[0])} y1={r2(le[1])} x2={r2(le[0] - arcR - 24)} y2={r2(le[1])} stroke={C.ink} strokeWidth={1.4} strokeDasharray="3 4" />
+          <line x1={r2(le[0])} y1={r2(le[1])} x2={r2(le[0] + chordDir[0] * (arcR + 24))} y2={r2(le[1] + chordDir[1] * (arcR + 24))} stroke={C.muted} strokeWidth={1.4} strokeDasharray="8 6" />
+          <path d={`M${r2(le[0] - arcR)} ${r2(le[1])} A${arcR} ${arcR} 0 0 ${aoa > 0 ? 1 : 0} ${r2(arcEnd[0])} ${r2(arcEnd[1])}`} fill="none" stroke={C.secondText} strokeWidth={2.2} />
+          <Label x={le[0] - arcR - 14} y={le[1] - (aoa > 0 ? 8 : -20)} anchor="end" size={15} weight={700} color={C.secondText}>
             {`α ${Math.round(aoa)}°`}
           </Label>
         </g>
@@ -152,31 +152,39 @@ export function DragCurve({ highlight, alt, hotspot }) {
   };
   return (
     <DiagramFrame viewBox="0 0 540 320" alt={alt} hotspot={hotspot}>
-      <Arrow from={[ox, oy]} to={[510, oy]} color={C.navy} width={2} head={10} />
-      <Arrow from={[ox, oy]} to={[ox, 22]} color={C.navy} width={2} head={10} />
+      <Arrow from={[ox, oy]} to={[510, oy]} color={C.ink} width={2} head={10} />
+      <Arrow from={[ox, oy]} to={[ox, 22]} color={C.ink} width={2} head={10} />
       <Label x={505} y={oy + 26} anchor="end" size={14}>
         Airspeed
       </Label>
       <Label x={ox - 14} y={36} anchor="end" size={14}>
         Drag
       </Label>
-      <line x1={ld[0]} y1={ld[1]} x2={ld[0]} y2={oy} stroke={C.success} strokeWidth={1.6} strokeDasharray="4 5" />
-      <path d={sample(induced)} fill="none" stroke={C.amber} strokeWidth={w("induced")} opacity={op("induced")} strokeLinecap="round" />
-      <path d={sample(parasite)} fill="none" stroke={C.sky} strokeWidth={w("parasite")} opacity={op("parasite")} strokeLinecap="round" />
-      <path d={sample((v) => parasite(v) + induced(v))} fill="none" stroke={C.navy} strokeWidth={w("total")} opacity={op("total")} strokeLinecap="round" />
-      <circle cx={ld[0]} cy={ld[1]} r={active === "ld-max" ? 9 : 7} fill={C.success} stroke={C.white} strokeWidth={2} />
+      <path d={sample(induced)} fill="none" stroke={C.second} strokeWidth={w("induced")} opacity={op("induced")} strokeLinecap="round" />
+      <path d={sample(parasite)} fill="none" stroke={C.main} strokeWidth={w("parasite")} opacity={op("parasite")} strokeLinecap="round" />
+      <path d={sample((v) => parasite(v) + induced(v))} fill="none" stroke={C.ink} strokeWidth={w("total")} opacity={op("total")} strokeLinecap="round" />
+      {/* In a question every point looks the same, so the picture doesn't point at the answer. */}
+      {hotspot &&
+        Object.entries(anchors).map(([id, { point, marker }]) => (
+          <g key={id}>
+            <line x1={point[0]} y1={point[1]} x2={marker[0]} y2={marker[1]} stroke={C.muted} strokeWidth={1.4} />
+            <circle cx={point[0]} cy={point[1]} r={4.5} fill={C.ink} />
+          </g>
+        ))}
       {!hotspot && (
         <>
-          <Label x={X(1.9) - 4} y={Y(parasite(1.9)) + 26} anchor="end" size={13} color={C.skyInk}>
+          <line x1={ld[0]} y1={ld[1]} x2={ld[0]} y2={oy} stroke={C.good} strokeWidth={1.6} strokeDasharray="4 5" />
+          <circle cx={ld[0]} cy={ld[1]} r={active === "ld-max" ? 9 : 7} fill={C.good} stroke={C.paper} strokeWidth={2} />
+          <Label x={X(1.9) - 4} y={Y(parasite(1.9)) + 26} anchor="end" size={13} color={C.mainText}>
             Parasite drag
           </Label>
-          <Label x={X(0.6) + 14} y={Y(induced(0.6)) + 4} anchor="start" size={13} color={C.amberInk}>
+          <Label x={X(0.6) + 14} y={Y(induced(0.6)) + 4} anchor="start" size={13} color={C.secondText}>
             Induced drag
           </Label>
           <Label x={X(1.82)} y={Y(parasite(1.82) + induced(1.82)) - 12} anchor="end" size={13}>
             Total drag
           </Label>
-          <Label x={ld[0] + 12} y={ld[1] + 30} anchor="start" size={13} color={C.success} weight={700}>
+          <Label x={ld[0] + 12} y={ld[1] + 30} anchor="start" size={13} color={C.good} weight={700}>
             L/D max (least total drag)
           </Label>
         </>

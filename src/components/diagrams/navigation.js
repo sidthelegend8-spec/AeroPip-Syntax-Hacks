@@ -17,7 +17,7 @@ export function CompassRose({ heading, course, windFrom, alt }) {
     const len = d % 30 === 0 ? 16 : d % 10 === 0 ? 10 : 6;
     const [x1, y1] = polar(cx, cy, 128, d);
     const [x2, y2] = polar(cx, cy, 128 - len, d);
-    ticks.push(<line key={d} x1={x1} y1={y1} x2={x2} y2={y2} stroke={C.navy} strokeWidth={d % 30 === 0 ? 2.4 : 1.2} />);
+    ticks.push(<line key={d} x1={x1} y1={y1} x2={x2} y2={y2} stroke={C.ink} strokeWidth={d % 30 === 0 ? 2.4 : 1.2} />);
   }
   const hasHeading = typeof heading === "number";
   const hasCourse = typeof course === "number";
@@ -29,40 +29,40 @@ export function CompassRose({ heading, course, windFrom, alt }) {
   ].filter(Boolean);
   return (
     <DiagramFrame viewBox={`0 0 320 ${readouts.length ? 352 : 320}`} alt={alt}>
-      <circle cx={cx} cy={cy} r="132" fill={C.white} stroke={C.navy} strokeWidth={2.5} />
-      <circle cx={cx} cy={cy} r="78" fill={C.mist} stroke={C.line} />
+      <circle cx={cx} cy={cy} r="132" fill={C.paper} stroke={C.ink} strokeWidth={2.5} />
+      <circle cx={cx} cy={cy} r="78" fill={C.shade} stroke={C.faint} />
       {ticks}
       {Object.entries(ROSE_LABELS).map(([d, t]) => {
         const [x, y] = polar(cx, cy, 98, Number(d));
         const cardinal = /[NESW]/.test(t);
         return (
-          <text key={d} x={x} y={y + 6} textAnchor="middle" fontSize={cardinal ? 19 : 15} fontWeight="700" fill={cardinal ? C.navy : C.inkSoft} className="font-display">
+          <text key={d} x={x} y={y + 6} textAnchor="middle" fontSize={cardinal ? 19 : 15} fontWeight="700" fill={cardinal ? C.ink : C.soft} className="font-display">
             {t}
           </text>
         );
       })}
       {hasCourse && (
         <g>
-          <line x1={cx} y1={cy} x2={polar(cx, cy, 126, course)[0]} y2={polar(cx, cy, 126, course)[1]} stroke={C.success} strokeWidth={3} strokeDasharray="8 6" />
-          <circle cx={polar(cx, cy, 126, course)[0]} cy={polar(cx, cy, 126, course)[1]} r="5" fill={C.success} />
+          <line x1={cx} y1={cy} x2={polar(cx, cy, 126, course)[0]} y2={polar(cx, cy, 126, course)[1]} stroke={C.good} strokeWidth={3} strokeDasharray="8 6" />
+          <circle cx={polar(cx, cy, 126, course)[0]} cy={polar(cx, cy, 126, course)[1]} r="5" fill={C.good} />
         </g>
       )}
       {hasWind &&
         (() => {
           const start = polar(cx, cy, 152, windFrom);
           const end = polar(cx, cy, 92, windFrom);
-          return <Arrow from={start} to={end} color={C.amberInk} width={5} head={16} />;
+          return <Arrow from={start} to={end} color={C.secondText} width={5} head={16} />;
         })()}
       {hasHeading && (
         <g transform={`rotate(${r2(norm360(heading))} ${cx} ${cy})`}>
-          <line x1={cx} y1={cy} x2={cx} y2={cy - 70} stroke={C.sky} strokeWidth={3} />
+          <line x1={cx} y1={cy} x2={cx} y2={cy - 70} stroke={C.main} strokeWidth={3} />
           <path
             d={`M${cx} ${cy - 30} L${cx + 3.5} ${cy - 10} L${cx + 26} ${cy} L${cx + 26} ${cy + 5} L${cx + 3.5} ${cy + 1} L${cx + 3} ${cy + 18} L${cx + 10} ${cy + 24} L${cx + 10} ${cy + 27} L${cx} ${cy + 25} L${cx - 10} ${cy + 27} L${cx - 10} ${cy + 24} L${cx - 3} ${cy + 18} L${cx - 3.5} ${cy + 1} L${cx - 26} ${cy + 5} L${cx - 26} ${cy} L${cx - 3.5} ${cy - 10} Z`}
-            fill={C.navy}
+            fill={C.ink}
           />
         </g>
       )}
-      {!hasHeading && <circle cx={cx} cy={cy} r="4" fill={C.navy} />}
+      {!hasHeading && <circle cx={cx} cy={cy} r="4" fill={C.ink} />}
       {readouts.length > 0 && (
         <Label x={cx} y={344} size={14} mono halo={null}>
           {readouts.join("   ")}
@@ -120,32 +120,32 @@ export function GlobeGrid({ mark, emphasis = "both", alt, hotspot }) {
   const fmt = (v, pos, neg) => `${Math.abs(v)}°${v >= 0 ? pos : neg}`;
   return (
     <DiagramFrame viewBox="0 0 340 340" alt={alt} hotspot={hotspot}>
-      <circle cx={G.cx} cy={G.cy} r={G.R} fill={C.skySoft} stroke={C.navy} strokeWidth={2.5} />
+      <circle cx={G.cx} cy={G.cy} r={G.R} fill={C.mainFill} stroke={C.ink} strokeWidth={2.5} />
       <g fill="none" strokeLinecap="round">
-        {parallels.flatMap((lat) => parallel(lat).map((d, i) => <path key={`p${lat}${i}`} d={d} stroke={C.skyInk} strokeWidth={1.4} opacity={dimLat ? 0.25 : 0.85} />))}
-        {meridians.flatMap((lon) => meridian(lon).map((d, i) => <path key={`m${lon}${i}`} d={d} stroke={C.navy} strokeWidth={1.2} opacity={dimLon ? 0.2 : 0.6} />))}
+        {parallels.flatMap((lat) => parallel(lat).map((d, i) => <path key={`p${lat}${i}`} d={d} stroke={C.mainText} strokeWidth={1.4} opacity={dimLat ? 0.25 : 0.85} />))}
+        {meridians.flatMap((lon) => meridian(lon).map((d, i) => <path key={`m${lon}${i}`} d={d} stroke={C.ink} strokeWidth={1.2} opacity={dimLon ? 0.2 : 0.6} />))}
         {parallel(0).map((d, i) => (
-          <path key={`eq${i}`} d={d} stroke={C.skyInk} strokeWidth={3.5} opacity={dimLat ? 0.35 : 1} />
+          <path key={`eq${i}`} d={d} stroke={C.mainText} strokeWidth={3.5} opacity={dimLat ? 0.35 : 1} />
         ))}
         {meridian(0).map((d, i) => (
-          <path key={`pm${i}`} d={d} stroke={C.amberInk} strokeWidth={3.5} opacity={dimLon ? 0.35 : 1} />
+          <path key={`pm${i}`} d={d} stroke={C.secondText} strokeWidth={3.5} opacity={dimLon ? 0.35 : 1} />
         ))}
       </g>
       {!hotspot && (
         <>
-          <Label x={project(0, -78).p[0]} y={project(0, -78).p[1] + 18} size={13} color={C.skyInk} weight={700}>
+          <Label x={project(0, -78).p[0]} y={project(0, -78).p[1] + 18} size={13} color={C.mainText} weight={700}>
             Equator
           </Label>
-          <Label x={project(42, 0).p[0] + 8} y={project(42, 0).p[1]} anchor="start" size={13} color={C.amberInk} weight={700}>
+          <Label x={project(42, 0).p[0] + 8} y={project(42, 0).p[1]} anchor="start" size={13} color={C.secondText} weight={700}>
             Prime meridian
           </Label>
           {[30, 60, -30].map((lat) => (
-            <Label key={lat} x={project(lat, -88).p[0] + 4} y={project(lat, -88).p[1] - 4} anchor="start" size={11} color={C.inkSoft}>
+            <Label key={lat} x={project(lat, -88).p[0] + 4} y={project(lat, -88).p[1] - 4} anchor="start" size={11} color={C.soft}>
               {fmt(lat, "N", "S")}
             </Label>
           ))}
           {[-90, -60, 30].map((lon) => (
-            <Label key={lon} x={project(-6, lon).p[0]} y={project(-6, lon).p[1] + 12} size={11} color={C.inkSoft}>
+            <Label key={lon} x={project(-6, lon).p[0]} y={project(-6, lon).p[1] + 12} size={11} color={C.soft}>
               {fmt(lon, "E", "W")}
             </Label>
           ))}
@@ -155,7 +155,7 @@ export function GlobeGrid({ mark, emphasis = "both", alt, hotspot }) {
         const np = project(90, 0).p;
         return (
           <g>
-            <circle cx={np[0]} cy={np[1]} r="4" fill={C.navy} />
+            <circle cx={np[0]} cy={np[1]} r="4" fill={C.ink} />
             <Label x={np[0]} y={np[1] - 10} size={12} weight={700}>
               North Pole
             </Label>
@@ -164,7 +164,7 @@ export function GlobeGrid({ mark, emphasis = "both", alt, hotspot }) {
       })()}
       {m?.visible && (
         <g>
-          <circle cx={m.p[0]} cy={m.p[1]} r="7" fill={C.alert} stroke={C.white} strokeWidth={2.5} />
+          <circle cx={m.p[0]} cy={m.p[1]} r="7" fill={C.bad} stroke={C.paper} strokeWidth={2.5} />
           <Label x={m.p[0] + 12} y={m.p[1] - 8} anchor="start" size={13} weight={700}>
             {`${fmt(mark.lat, "N", "S")} ${fmt(mark.lon, "E", "W")}`}
           </Label>
@@ -180,10 +180,10 @@ export function GlobeGrid({ mark, emphasis = "both", alt, hotspot }) {
 /* ------------------------------------------------------------------ */
 
 function AirportSymbol({ x, y, tone }) {
-  const stroke = tone === "towered" ? C.skyInk : C.navy;
+  const stroke = tone === "towered" ? C.mainText : C.ink;
   return (
     <g>
-      <circle cx={x} cy={y} r="15" fill={tone === "towered" ? C.sky : C.white} stroke={stroke} strokeWidth={3} />
+      <circle cx={x} cy={y} r="15" fill={tone === "towered" ? C.main : C.paper} stroke={stroke} strokeWidth={3} />
       <rect x={x - 2.5} y={y - 11} width="5" height="22" rx="1" fill={stroke} transform={`rotate(35 ${x} ${y})`} />
       <rect x={x - 2.5} y={y - 9} width="5" height="18" rx="1" fill={stroke} transform={`rotate(-50 ${x} ${y})`} />
       {[0, 90, 180, 270].map((d) => {
@@ -205,53 +205,53 @@ const CHART_ANCHORS = {
 
 export function ChartExcerpt({ highlight, showLegend = false, alt, hotspot }) {
   const active = hotspot?.selected ?? highlight;
-  const ring = (id, x, y, r = 34) => active === id && <circle cx={x} cy={y} r={r} fill="none" stroke={C.sky} strokeWidth={4} />;
+  const ring = (id, x, y, r = 34) => active === id && <circle cx={x} cy={y} r={r} fill="none" stroke={C.main} strokeWidth={4} />;
   const height = showLegend ? 500 : 400;
   return (
     <DiagramFrame viewBox={`0 0 640 ${height}`} alt={alt} hotspot={hotspot}>
-      <rect x="0" y="0" width="640" height="400" rx="16" fill={C.white} />
+      <rect x="0" y="0" width="640" height="400" rx="16" fill={C.paper} />
       {/* terrain tint and contours */}
-      <path d="M0 0 H330 V190 H0 Z" fill={C.amberSoft} opacity={0.55} />
+      <path d="M0 0 H330 V190 H0 Z" fill={C.secondFill} opacity={0.55} />
       {[0, 1, 2].map((i) => (
-        <path key={i} d={`M${-10 + i * 18} ${40 + i * 26} C 80 ${20 + i * 24}, 160 ${70 + i * 18}, 300 ${30 + i * 30}`} fill="none" stroke={C.amberInk} strokeWidth={1} opacity={0.35} />
+        <path key={i} d={`M${-10 + i * 18} ${40 + i * 26} C 80 ${20 + i * 24}, 160 ${70 + i * 18}, 300 ${30 + i * 30}`} fill="none" stroke={C.secondText} strokeWidth={1} opacity={0.35} />
       ))}
       {/* lake and river */}
-      <path d="M300 228 C 330 204, 392 210, 400 240 C 408 268, 360 282, 330 272 C 300 264, 282 248, 300 228 Z" fill={C.skySoft} stroke={C.sky} strokeWidth={1.5} />
-      <path d="M400 240 C 470 250, 520 220, 640 236" fill="none" stroke={C.sky} strokeWidth={3} />
+      <path d="M300 228 C 330 204, 392 210, 400 240 C 408 268, 360 282, 330 272 C 300 264, 282 248, 300 228 Z" fill={C.mainFill} stroke={C.main} strokeWidth={1.5} />
+      <path d="M400 240 C 470 250, 520 220, 640 236" fill="none" stroke={C.main} strokeWidth={3} />
       {/* highway */}
-      <path d="M0 352 C 160 330, 320 380, 640 338" fill="none" stroke={C.lineStrong} strokeWidth={5} />
-      <path d="M0 352 C 160 330, 320 380, 640 338" fill="none" stroke={C.white} strokeWidth={1.5} />
+      <path d="M0 352 C 160 330, 320 380, 640 338" fill="none" stroke={C.grid} strokeWidth={5} />
+      <path d="M0 352 C 160 330, 320 380, 640 338" fill="none" stroke={C.paper} strokeWidth={1.5} />
       {/* latitude/longitude ticks */}
-      <line x1="330" y1="0" x2="330" y2="400" stroke={C.navy} strokeWidth={1.2} />
-      <line x1="0" y1="190" x2="640" y2="190" stroke={C.navy} strokeWidth={1.2} />
+      <line x1="330" y1="0" x2="330" y2="400" stroke={C.ink} strokeWidth={1.2} />
+      <line x1="0" y1="190" x2="640" y2="190" stroke={C.ink} strokeWidth={1.2} />
       {Array.from({ length: 16 }, (_, i) => (
-        <line key={`v${i}`} x1="324" y1={i * 25 + 6} x2="336" y2={i * 25 + 6} stroke={C.navy} strokeWidth={1} />
+        <line key={`v${i}`} x1="324" y1={i * 25 + 6} x2="336" y2={i * 25 + 6} stroke={C.ink} strokeWidth={1} />
       ))}
       {Array.from({ length: 26 }, (_, i) => (
-        <line key={`h${i}`} x1={i * 25 + 4} y1="184" x2={i * 25 + 4} y2="196" stroke={C.navy} strokeWidth={1} />
+        <line key={`h${i}`} x1={i * 25 + 4} y1="184" x2={i * 25 + 4} y2="196" stroke={C.ink} strokeWidth={1} />
       ))}
       {/* maximum elevation figure */}
       {ring("mef", 170, 76, 42)}
-      <text x="160" y="100" textAnchor="middle" fontSize="64" fontWeight="700" fill={C.navy} className="font-display">
+      <text x="160" y="100" textAnchor="middle" fontSize="64" fontWeight="700" fill={C.ink} className="font-display">
         3
       </text>
-      <text x="190" y="72" textAnchor="middle" fontSize="32" fontWeight="700" fill={C.navy} className="font-display">
+      <text x="190" y="72" textAnchor="middle" fontSize="32" fontWeight="700" fill={C.ink} className="font-display">
         5
       </text>
       {/* obstacle */}
       {ring("obstacle", 92, 156, 30)}
-      <path d="M84 170 L92 140 L100 170" fill="none" stroke={C.navy} strokeWidth={3} strokeLinejoin="round" />
-      <circle cx="92" cy="174" r="3" fill={C.navy} />
-      <Label x={106} y={146} anchor="start" size={15} weight={700} halo={C.amberSoft}>
+      <path d="M84 170 L92 140 L100 170" fill="none" stroke={C.ink} strokeWidth={3} strokeLinejoin="round" />
+      <circle cx="92" cy="174" r="3" fill={C.ink} />
+      <Label x={106} y={146} anchor="start" size={15} weight={700} halo={C.secondFill}>
         1249
       </Label>
-      <Label x={106} y={164} anchor="start" size={13} halo={C.amberSoft}>
+      <Label x={106} y={164} anchor="start" size={13} halo={C.secondFill}>
         (319)
       </Label>
       {/* towered airport */}
       {ring("airport-towered", 470, 112)}
       <AirportSymbol x={470} y={112} tone="towered" />
-      <g className="font-display" fontWeight="700" fill={C.skyInk}>
+      <g className="font-display" fontWeight="700" fill={C.mainText}>
         <text x="500" y="100" fontSize="14">
           ALDER FIELD (ALD)
         </text>
@@ -265,14 +265,14 @@ export function ChartExcerpt({ highlight, showLegend = false, alt, hotspot }) {
       {/* non-towered airport */}
       {ring("airport-nontowered", 214, 286)}
       <AirportSymbol x={214} y={286} tone="nontowered" />
-      <g className="font-display" fontWeight="700" fill={C.navy}>
+      <g className="font-display" fontWeight="700" fill={C.ink}>
         <text x="96" y="318" fontSize="14">
           BIRCH POINT (BCH)
         </text>
         <text x="96" y="336" fontSize="13">
           CTAF 122.8
         </text>
-        <circle cx="184" cy="331" r="7.5" fill="none" stroke={C.navy} strokeWidth={1.8} />
+        <circle cx="184" cy="331" r="7.5" fill="none" stroke={C.ink} strokeWidth={1.8} />
         <text x="184" y="335.5" fontSize="10" textAnchor="middle">
           C
         </text>
@@ -282,16 +282,16 @@ export function ChartExcerpt({ highlight, showLegend = false, alt, hotspot }) {
       </g>
       {/* VOR with compass rose */}
       {ring("vor", 446, 300, 50)}
-      <circle cx="446" cy="300" r="40" fill="none" stroke={C.skyInk} strokeWidth={1.5} />
+      <circle cx="446" cy="300" r="40" fill="none" stroke={C.mainText} strokeWidth={1.5} />
       {Array.from({ length: 36 }, (_, i) => {
         const [x1, y1] = polar(446, 300, 40, i * 10);
         const [x2, y2] = polar(446, 300, i % 9 === 0 ? 30 : 35, i * 10);
-        return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={C.skyInk} strokeWidth={1.2} />;
+        return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={C.mainText} strokeWidth={1.2} />;
       })}
-      <path d={pathFrom(Array.from({ length: 6 }, (_, i) => polar(446, 300, 10, i * 60 + 30)), true)} fill={C.white} stroke={C.navy} strokeWidth={2.2} />
-      <circle cx="446" cy="300" r="2.5" fill={C.navy} />
-      <rect x="496" y="276" width="132" height="44" rx="4" fill={C.white} stroke={C.skyInk} strokeWidth={1.5} />
-      <g className="font-display" fontWeight="700" fill={C.skyInk}>
+      <path d={pathFrom(Array.from({ length: 6 }, (_, i) => polar(446, 300, 10, i * 60 + 30)), true)} fill={C.paper} stroke={C.ink} strokeWidth={2.2} />
+      <circle cx="446" cy="300" r="2.5" fill={C.ink} />
+      <rect x="496" y="276" width="132" height="44" rx="4" fill={C.paper} stroke={C.mainText} strokeWidth={1.5} />
+      <g className="font-display" fontWeight="700" fill={C.mainText}>
         <text x="562" y="294" fontSize="12" textAnchor="middle">
           CEDAR VALLEY
         </text>
@@ -299,13 +299,13 @@ export function ChartExcerpt({ highlight, showLegend = false, alt, hotspot }) {
           112.4 CDV
         </text>
       </g>
-      <rect x="430" y="370" width="200" height="22" rx="11" fill={C.navy} />
-      <text x="530" y="385" fontSize="11.5" fontWeight="700" textAnchor="middle" fill={C.cloud} className="font-display">
+      <rect x="430" y="370" width="200" height="22" rx="5" fill={C.halo} />
+      <text x="530" y="385" fontSize="11.5" fontWeight="700" textAnchor="middle" fill={C.ink} className="font-display">
         Illustration only. Not for navigation.
       </text>
       {showLegend && (
-        <g className="font-display" fontSize="12.5" fill={C.navy}>
-          <rect x="0" y="408" width="640" height="92" rx="14" fill={C.mist} />
+        <g className="font-display" fontSize="12.5" fill={C.ink}>
+          <rect x="0" y="408" width="640" height="92" rx="14" fill={C.shade} />
           <text x="18" y="432" fontWeight="700">
             Legend (real charts print towered airports in blue and non-towered airports in magenta)
           </text>
@@ -362,37 +362,37 @@ export function WindTriangle({ course = 90, tas = 105, windFrom = 360, windSpeed
   const wcaText = Math.round(wca) === 0 ? "0°" : `${Math.abs(Math.round(wca))}° ${wca > 0 ? "R" : "L"}`;
   return (
     <DiagramFrame viewBox="0 0 420 360" alt={alt} hotspot={hotspot}>
-      <rect x="0" y="0" width="420" height="360" rx="16" fill={C.white} />
+      <rect x="0" y="0" width="420" height="360" rx="16" fill={C.paper} />
       <g transform="translate(30 34)">
-        <Arrow from={[0, 16]} to={[0, -14]} color={C.navy} width={2.4} head={9} />
+        <Arrow from={[0, 16]} to={[0, -14]} color={C.ink} width={2.4} head={9} />
         <Label x={0} y={30} size={12} weight={700}>
           N
         </Label>
       </g>
-      <line x1={r2(back[0])} y1={r2(back[1])} x2={r2(ext[0])} y2={r2(ext[1])} stroke={C.navy} strokeWidth={2} strokeDasharray="8 6" />
-      <Arrow from={O} to={B} color={C.success} width={4} head={14} />
-      <Arrow from={O} to={A} color={C.sky} width={4.5} head={14} />
-      {V > 0 && <Arrow from={A} to={B} color={C.amberInk} width={4} head={13} />}
-      <circle cx={r2(O[0])} cy={r2(O[1])} r="4" fill={C.navy} />
+      <line x1={r2(back[0])} y1={r2(back[1])} x2={r2(ext[0])} y2={r2(ext[1])} stroke={C.ink} strokeWidth={2} strokeDasharray="8 6" />
+      <Arrow from={O} to={B} color={C.good} width={4} head={14} />
+      <Arrow from={O} to={A} color={C.main} width={4.5} head={14} />
+      {V > 0 && <Arrow from={A} to={B} color={C.secondText} width={4} head={13} />}
+      <circle cx={r2(O[0])} cy={r2(O[1])} r="4" fill={C.ink} />
       {!hotspot && (
         <>
-          <Label x={mid(O, A)[0] - 8} y={mid(O, A)[1] - 12} anchor="end" size={12.5} color={C.skyInk} weight={700}>
+          <Label x={mid(O, A)[0] - 8} y={mid(O, A)[1] - 12} anchor="end" size={12.5} color={C.mainText} weight={700}>
             {`Heading ${fmtHeading(th)}°, TAS ${Math.round(T)} kt`}
           </Label>
           {V > 0 && (
-            <Label x={mid(A, B)[0] + 10} y={mid(A, B)[1]} anchor="start" size={12.5} color={C.amberInk} weight={700}>
+            <Label x={mid(A, B)[0] + 10} y={mid(A, B)[1]} anchor="start" size={12.5} color={C.secondText} weight={700}>
               {`Wind ${fmtHeading(W)}° at ${Math.round(V)} kt`}
             </Label>
           )}
-          <Label x={mid(O, B)[0] + 6} y={mid(O, B)[1] + 22} anchor="middle" size={12.5} color={C.success} weight={700}>
+          <Label x={mid(O, B)[0] + 6} y={mid(O, B)[1] + 22} anchor="middle" size={12.5} color={C.good} weight={700}>
             {`Track ${fmtHeading(tc)}°, GS ${Math.round(gs)} kt`}
           </Label>
-          <Label x={ext[0]} y={ext[1] + (cdir[1] > 0 ? 18 : -10)} size={11.5} color={C.inkSoft}>
+          <Label x={ext[0]} y={ext[1] + (cdir[1] > 0 ? 18 : -10)} size={11.5} color={C.soft}>
             True course
           </Label>
         </>
       )}
-      <rect x="20" y="314" width="380" height="32" rx="10" fill={C.mist} />
+      <rect x="20" y="314" width="380" height="32" rx="10" fill={C.shade} />
       <Label x={210} y={335} size={13} mono halo={null}>
         {`TC ${fmtHeading(tc)}°  WCA ${wcaText}  TH ${fmtHeading(th)}°  GS ${Math.round(gs)} kt`}
       </Label>
@@ -415,8 +415,8 @@ export function RouteMap({ from, to, selectable = false, selected, onAirfieldSel
   const grid = [];
   for (let v = 0; v <= TRAINING_AREA.widthNm; v += 10) {
     const strong = v % 50 === 0;
-    grid.push(<line key={`gx${v}`} x1={mx(v)} y1={my(0)} x2={mx(v)} y2={my(TRAINING_AREA.heightNm)} stroke={C.navy} strokeOpacity={strong ? 0.14 : 0.06} />);
-    grid.push(<line key={`gy${v}`} x1={mx(0)} y1={my(v)} x2={mx(TRAINING_AREA.widthNm)} y2={my(v)} stroke={C.navy} strokeOpacity={strong ? 0.14 : 0.06} />);
+    grid.push(<line key={`gx${v}`} x1={mx(v)} y1={my(0)} x2={mx(v)} y2={my(TRAINING_AREA.heightNm)} stroke={C.ink} strokeOpacity={strong ? 0.14 : 0.06} />);
+    grid.push(<line key={`gy${v}`} x1={mx(0)} y1={my(v)} x2={mx(TRAINING_AREA.widthNm)} y2={my(v)} stroke={C.ink} strokeOpacity={strong ? 0.14 : 0.06} />);
   }
   let route = null;
   if (a && b && a.id !== b.id) {
@@ -429,13 +429,13 @@ export function RouteMap({ from, to, selectable = false, selected, onAirfieldSel
     const lbl = [m[0] + nrm[0] * 30, m[1] + nrm[1] * 30];
     route = (
       <g>
-        <line x1={mx(a.x)} y1={my(a.y)} x2={mx(b.x)} y2={my(b.y)} stroke={C.sky} strokeWidth={4.5} strokeLinecap="round" />
+        <line x1={mx(a.x)} y1={my(a.y)} x2={mx(b.x)} y2={my(b.y)} stroke={C.main} strokeWidth={4.5} strokeLinecap="round" />
         <g transform={`translate(${r2(m[0])} ${r2(m[1])}) rotate(${r2(tc)})`}>
-          <path d="M0 -11 L2.4 -3 L12 2 L12 4.5 L2.2 2 L2 8 L5.5 10.5 L5.5 12.5 L0 11.5 L-5.5 12.5 L-5.5 10.5 L-2 8 L-2.2 2 L-12 4.5 L-12 2 L-2.4 -3 Z" fill={C.navy} stroke={C.white} strokeWidth={1.2} />
+          <path d="M0 -11 L2.4 -3 L12 2 L12 4.5 L2.2 2 L2 8 L5.5 10.5 L5.5 12.5 L0 11.5 L-5.5 12.5 L-5.5 10.5 L-2 8 L-2.2 2 L-12 4.5 L-12 2 L-2.4 -3 Z" fill={C.ink} stroke={C.paper} strokeWidth={1.2} />
         </g>
         <g transform={`translate(${r2(clamp(lbl[0], 70, 330))} ${r2(clamp(lbl[1], 30, 360))})`}>
-          <rect x="-56" y="-15" width="112" height="30" rx="8" fill={C.navy} />
-          <text x="0" y="5" textAnchor="middle" fontSize="12.5" fontWeight="700" fill={C.cloud} className="font-mono">
+          <rect x="-56" y="-15" width="112" height="30" rx="6" fill={C.halo} />
+          <text x="0" y="5" textAnchor="middle" fontSize="12.5" fontWeight="700" fill={C.ink} className="font-mono">
             {`${dist.toFixed(1)} NM · ${fmtHeading(tc)}°`}
           </text>
         </g>
@@ -445,10 +445,10 @@ export function RouteMap({ from, to, selectable = false, selected, onAirfieldSel
   const sel = selected ?? { from, to };
   return (
     <DiagramFrame viewBox="0 0 410 420" alt={alt} hotspot={selectable ? {} : undefined}>
-      <rect x={mx(0)} y={my(TRAINING_AREA.heightNm)} width={TRAINING_AREA.widthNm * MAP.s} height={TRAINING_AREA.heightNm * MAP.s} rx="10" fill={C.white} stroke={C.line} />
+      <rect x={mx(0)} y={my(TRAINING_AREA.heightNm)} width={TRAINING_AREA.widthNm * MAP.s} height={TRAINING_AREA.heightNm * MAP.s} rx="10" fill={C.paper} stroke={C.faint} />
       {grid}
-      <path d={`M${mx(118)} ${my(118)} C ${mx(128)} ${my(132)}, ${mx(146)} ${my(136)}, ${mx(160)} ${my(130)} C ${mx(170)} ${my(124)}, ${mx(156)} ${my(108)}, ${mx(140)} ${my(108)} C ${mx(126)} ${my(108)}, ${mx(112)} ${my(108)}, ${mx(118)} ${my(118)} Z`} fill={C.skySoft} />
-      <path d={`M${mx(0)} ${my(60)} C ${mx(40)} ${my(70)}, ${mx(70)} ${my(40)}, ${mx(110)} ${my(55)} S ${mx(150)} ${my(70)}, ${mx(170)} ${my(64)}`} fill="none" stroke={C.sky} strokeWidth={2} opacity={0.7} />
+      <path d={`M${mx(118)} ${my(118)} C ${mx(128)} ${my(132)}, ${mx(146)} ${my(136)}, ${mx(160)} ${my(130)} C ${mx(170)} ${my(124)}, ${mx(156)} ${my(108)}, ${mx(140)} ${my(108)} C ${mx(126)} ${my(108)}, ${mx(112)} ${my(108)}, ${mx(118)} ${my(118)} Z`} fill={C.mainFill} />
+      <path d={`M${mx(0)} ${my(60)} C ${mx(40)} ${my(70)}, ${mx(70)} ${my(40)}, ${mx(110)} ${my(55)} S ${mx(150)} ${my(70)}, ${mx(170)} ${my(64)}`} fill="none" stroke={C.main} strokeWidth={2} opacity={0.7} />
       {route}
       {AIRFIELDS.map((f) => {
         const x = mx(f.x);
@@ -458,13 +458,13 @@ export function RouteMap({ from, to, selectable = false, selected, onAirfieldSel
         const labelLeft = f.x > 120;
         const inner = (
           <>
-            {(isFrom || isTo) && <circle cx={x} cy={y} r="14" fill="none" stroke={isFrom ? C.sky : C.amberInk} strokeWidth={3.5} />}
-            <circle cx={x} cy={y} r="8" fill={C.white} stroke={C.navy} strokeWidth={2.5} />
-            <circle cx={x} cy={y} r="3" fill={C.navy} />
+            {(isFrom || isTo) && <circle cx={x} cy={y} r="14" fill="none" stroke={isFrom ? C.main : C.secondText} strokeWidth={3.5} />}
+            <circle cx={x} cy={y} r="8" fill={C.paper} stroke={C.ink} strokeWidth={2.5} />
+            <circle cx={x} cy={y} r="3" fill={C.ink} />
             <Label x={labelLeft ? x - 18 : x + 18} y={y - 3} anchor={labelLeft ? "end" : "start"} size={13} weight={700}>
               {f.id}
             </Label>
-            <Label x={labelLeft ? x - 18 : x + 18} y={y + 12} anchor={labelLeft ? "end" : "start"} size={10.5} color={C.inkSoft}>
+            <Label x={labelLeft ? x - 18 : x + 18} y={y + 12} anchor={labelLeft ? "end" : "start"} size={10.5} color={C.soft}>
               {f.name}
             </Label>
           </>
@@ -486,21 +486,21 @@ export function RouteMap({ from, to, selectable = false, selected, onAirfieldSel
             }}
           >
             <circle cx={x} cy={y} r="22" fill="transparent" />
-            <circle cx={x} cy={y} r="18" fill="none" stroke={C.sky} strokeWidth={3} className="opacity-0 transition-opacity group-hover:opacity-50 group-focus-visible:opacity-100" />
+            <circle cx={x} cy={y} r="18" fill="none" stroke={C.main} strokeWidth={3} className="opacity-0 transition-opacity group-hover:opacity-50 group-focus-visible:opacity-100" />
             {inner}
           </g>
         );
       })}
       <g transform={`translate(${mx(TRAINING_AREA.widthNm) - 6} 28)`}>
-        <Arrow from={[0, 12]} to={[0, -16]} color={C.navy} width={2.4} head={9} />
+        <Arrow from={[0, 12]} to={[0, -16]} color={C.ink} width={2.4} head={9} />
         <Label x={-14} y={8} size={11} weight={700}>
           N
         </Label>
       </g>
       <g transform={`translate(${mx(4)} ${my(4)})`}>
-        <line x1="0" y1="-8" x2={20 * MAP.s} y2="-8" stroke={C.navy} strokeWidth={2.5} />
-        <line x1="0" y1="-13" x2="0" y2="-3" stroke={C.navy} strokeWidth={2} />
-        <line x1={20 * MAP.s} y1="-13" x2={20 * MAP.s} y2="-3" stroke={C.navy} strokeWidth={2} />
+        <line x1="0" y1="-8" x2={20 * MAP.s} y2="-8" stroke={C.ink} strokeWidth={2.5} />
+        <line x1="0" y1="-13" x2="0" y2="-3" stroke={C.ink} strokeWidth={2} />
+        <line x1={20 * MAP.s} y1="-13" x2={20 * MAP.s} y2="-3" stroke={C.ink} strokeWidth={2} />
         <Label x={20 * MAP.s + 6} y={-4} anchor="start" size={10.5}>
           20 NM
         </Label>
@@ -508,7 +508,7 @@ export function RouteMap({ from, to, selectable = false, selected, onAirfieldSel
       <Label x={mx(0)} y={22} anchor="start" size={13} weight={700}>
         Fictional training area
       </Label>
-      <Label x={mx(0)} y={40} anchor="start" size={11} color={C.inkSoft}>
+      <Label x={mx(0)} y={40} anchor="start" size={11} color={C.soft}>
         {`True north up · Variation ${TRAINING_AREA.variation.degrees}°${TRAINING_AREA.variation.direction}`}
       </Label>
     </DiagramFrame>

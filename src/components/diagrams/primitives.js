@@ -3,34 +3,35 @@ import { r2 } from "./geometry";
 // Shared drawing pieces. Colours come only from the design tokens.
 
 export const C = {
-  navy: "var(--color-navy)",
-  sky: "var(--color-sky)",
-  amber: "var(--color-amber)",
-  cloud: "var(--color-cloud)",
-  success: "var(--color-success)",
-  alert: "var(--color-alert)",
-  white: "var(--color-white)",
-  inkSoft: "var(--color-ink-soft)",
-  inkMuted: "var(--color-ink-muted)",
-  line: "var(--color-line)",
-  lineStrong: "var(--color-line-strong)",
-  mist: "var(--color-mist)",
-  skySoft: "var(--color-sky-soft)",
-  skyInk: "var(--color-sky-ink)",
-  amberSoft: "var(--color-amber-soft)",
-  amberInk: "var(--color-amber-ink)",
-  successSoft: "var(--color-success-soft)",
-  alertSoft: "var(--color-alert-soft)",
-  navy800: "var(--color-navy-800)",
+  ink: "var(--dg-ink)",
+  bright: "var(--dg-bright)",
+  paper: "var(--dg-paper)",
+  halo: "var(--dg-halo)",
+  shade: "var(--dg-shade)",
+  land: "var(--dg-land)",
+  faint: "var(--dg-faint)",
+  grid: "var(--dg-grid)",
+  soft: "var(--dg-soft)",
+  muted: "var(--dg-muted)",
+  main: "var(--dg-main)",
+  mainFill: "var(--dg-main-fill)",
+  mainText: "var(--dg-main-text)",
+  second: "var(--dg-second)",
+  secondFill: "var(--dg-second-fill)",
+  secondText: "var(--dg-second-text)",
+  good: "var(--dg-good)",
+  goodFill: "var(--dg-good-fill)",
+  bad: "var(--dg-bad)",
+  badFill: "var(--dg-bad-fill)",
 };
 
-export const FORCE_COLORS = { lift: C.sky, weight: C.navy, thrust: C.amber, drag: C.alert };
+export const FORCE_COLORS = { lift: C.main, weight: C.ink, thrust: C.second, drag: C.bad };
 
 /** Fill and stroke for a part, tinted when it is highlighted. */
-export function partStyle(highlighted, base = C.white) {
+export function partStyle(highlighted, base = C.paper) {
   return highlighted
-    ? { fill: C.skySoft, stroke: C.sky, strokeWidth: 3 }
-    : { fill: base, stroke: C.navy, strokeWidth: 2 };
+    ? { fill: C.mainFill, stroke: C.main, strokeWidth: 3 }
+    : { fill: base, stroke: C.ink, strokeWidth: 2 };
 }
 
 export function DiagramFrame({ viewBox, alt, hotspot, className = "", children }) {
@@ -49,7 +50,7 @@ export function DiagramFrame({ viewBox, alt, hotspot, className = "", children }
   );
 }
 
-export function Arrow({ from, to, color = C.navy, width = 3, head = 12, dashed = false, opacity = 1 }) {
+export function Arrow({ from, to, color = C.ink, width = 3, head = 12, dashed = false, opacity = 1 }) {
   const [x1, y1] = from;
   const [x2, y2] = to;
   const len = Math.hypot(x2 - x1, y2 - y1) || 1;
@@ -77,7 +78,7 @@ export function Arrow({ from, to, color = C.navy, width = 3, head = 12, dashed =
 }
 
 /** Text with a light halo so it stays legible over lines. */
-export function Label({ x, y, children, size = 14, anchor = "middle", color = C.navy, weight = 600, halo = C.white, mono = false, ...rest }) {
+export function Label({ x, y, children, size = 14, anchor = "middle", color = C.ink, weight = 600, halo = C.halo, mono = false, ...rest }) {
   return (
     <text
       x={r2(x)}
@@ -99,14 +100,14 @@ export function Label({ x, y, children, size = 14, anchor = "middle", color = C.
 }
 
 /** A labelled leader line from a label position to a point on the drawing. */
-export function Callout({ at, label, anchor = "middle", size = 14, color = C.navy, emphasis = false }) {
+export function Callout({ at, label, anchor = "middle", size = 14, color = C.ink, emphasis = false }) {
   const [ax, ay] = at.point;
   const [lx, ly] = at.label;
   return (
     <g>
-      <line x1={r2(lx)} y1={r2(ly)} x2={r2(ax)} y2={r2(ay)} stroke={emphasis ? C.sky : C.inkMuted} strokeWidth={emphasis ? 2 : 1.2} />
-      <circle cx={r2(ax)} cy={r2(ay)} r={2.6} fill={emphasis ? C.sky : C.navy} />
-      <Label x={lx} y={ly + (ly < ay ? -4 : 14)} size={size} anchor={anchor} color={emphasis ? C.skyInk : color} weight={emphasis ? 700 : 600}>
+      <line x1={r2(lx)} y1={r2(ly)} x2={r2(ax)} y2={r2(ay)} stroke={emphasis ? C.main : C.muted} strokeWidth={emphasis ? 2 : 1.2} />
+      <circle cx={r2(ax)} cy={r2(ay)} r={2.6} fill={emphasis ? C.main : C.ink} />
+      <Label x={lx} y={ly + (ly < ay ? -4 : 14)} size={size} anchor={anchor} color={emphasis ? C.mainText : color} weight={emphasis ? 700 : 600}>
         {label}
       </Label>
     </g>
@@ -136,24 +137,24 @@ export function HotspotLayer({ targets, hotspot, r = 14, hit = 26 }) {
         const [mx, my] = t.marker ?? t.point;
         const [px, py] = t.point;
         const isSelected = selected === t.id;
-        let fill = C.navy;
-        let text = C.cloud;
+        let fill = C.ink;
+        let text = C.paper;
         let ring = null;
         if (isSelected) {
-          fill = C.sky;
-          text = C.navy;
+          fill = C.main;
+          text = C.ink;
         }
         if (reveal) {
           if (t.id === reveal.correct) {
-            fill = C.success;
-            text = C.white;
-            ring = C.success;
+            fill = C.good;
+            text = C.paper;
+            ring = C.good;
           } else if (t.id === reveal.chosen) {
-            fill = C.alert;
-            text = C.white;
-            ring = C.alert;
+            fill = C.bad;
+            text = C.paper;
+            ring = C.bad;
           } else {
-            fill = C.inkMuted;
+            fill = C.muted;
           }
         }
         const glyph = reveal && t.id === reveal.correct ? "check" : reveal && t.id === reveal.chosen ? "x" : null;
@@ -186,13 +187,13 @@ export function HotspotLayer({ targets, hotspot, r = 14, hit = 26 }) {
             }
           >
             {(mx !== px || my !== py) && (
-              <line x1={r2(mx)} y1={r2(my)} x2={r2(px)} y2={r2(py)} stroke={isSelected ? C.sky : C.navy} strokeWidth={isSelected ? 2.4 : 1.4} strokeDasharray="3 3" />
+              <line x1={r2(mx)} y1={r2(my)} x2={r2(px)} y2={r2(py)} stroke={isSelected ? C.main : C.ink} strokeWidth={isSelected ? 2.4 : 1.4} strokeDasharray="3 3" />
             )}
-            <circle cx={r2(px)} cy={r2(py)} r={3.2} fill={isSelected ? C.sky : C.navy} />
+            <circle cx={r2(px)} cy={r2(py)} r={3.2} fill={isSelected ? C.main : C.ink} />
             <circle cx={r2(mx)} cy={r2(my)} r={hit} fill="transparent" />
-            <circle cx={r2(mx)} cy={r2(my)} r={r + 5} fill="none" stroke={C.sky} strokeWidth={3} className="opacity-0 transition-opacity group-hover:opacity-60 group-focus-visible:opacity-100" />
+            <circle cx={r2(mx)} cy={r2(my)} r={r + 5} fill="none" stroke={C.main} strokeWidth={3} className="opacity-0 transition-opacity group-hover:opacity-60 group-focus-visible:opacity-100" />
             {ring && <circle cx={r2(mx)} cy={r2(my)} r={r + 5} fill="none" stroke={ring} strokeWidth={3} />}
-            <circle cx={r2(mx)} cy={r2(my)} r={r} fill={fill} stroke={C.white} strokeWidth={2} />
+            <circle cx={r2(mx)} cy={r2(my)} r={r} fill={fill} stroke={C.paper} strokeWidth={2} />
             {glyph === "check" ? (
               <path d={`M${r2(mx - r * 0.42)} ${r2(my)} l${r2(r * 0.3)} ${r2(r * 0.32)} l${r2(r * 0.55)} ${r2(-r * 0.62)}`} fill="none" stroke={text} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
             ) : glyph === "x" ? (

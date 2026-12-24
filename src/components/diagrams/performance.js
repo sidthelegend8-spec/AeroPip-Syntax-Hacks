@@ -4,7 +4,7 @@ import { VISUALS } from "@/content/visuals";
 import { EXAMPLE_AIRPLANE, EXAMPLE_NOTICE, TAKEOFF_TABLE, forwardLimitAt, windComponents } from "@/lib/performance/example-airplane";
 
 const fmt = (n) => Math.round(n).toLocaleString("en-US");
-const tint = (on) => (on ? { fill: C.skySoft, stroke: C.sky, strokeWidth: 3 } : null);
+const tint = (on) => (on ? { fill: C.mainFill, stroke: C.main, strokeWidth: 3 } : null);
 
 /* ---------------------------------------------------------------------------------------------- */
 /* CG envelope                                                                                     */
@@ -44,11 +44,11 @@ export function CgEnvelope({ points = [], highlight, showLabels = true, alt = CG
   const fwdLine = A.envelope.slice(0, 3).map(([arm, lb]) => [cgX(arm), lbY(lb)]);
   const aftLine = [envelope[3], envelope[4]];
   const topLine = [envelope[2], envelope[3]];
-  const lineStyle = (id) => (active === id ? { stroke: C.sky, strokeWidth: 5 } : { stroke: C.navy, strokeWidth: 3 });
+  const lineStyle = (id) => (active === id ? { stroke: C.main, strokeWidth: 5 } : { stroke: C.ink, strokeWidth: 3 });
 
   return (
     <DiagramFrame viewBox="0 0 640 420" alt={alt} hotspot={hotspot}>
-      <rect x="0" y="0" width="640" height="420" rx="16" fill={C.white} />
+      <rect x="0" y="0" width="640" height="420" rx="16" fill={C.paper} />
       <Label x={20} y={30} size={15} anchor="start" weight={700}>
         Example CG envelope
       </Label>
@@ -56,9 +56,9 @@ export function CgEnvelope({ points = [], highlight, showLabels = true, alt = CG
       {/* grid and axes */}
       {Array.from({ length: 11 }, (_, i) => CG.minLb + i * 100).map((lb) => (
         <g key={lb}>
-          <line x1={CG.left} x2={CG.right} y1={r2(lbY(lb))} y2={r2(lbY(lb))} stroke={C.line} strokeWidth={1} />
+          <line x1={CG.left} x2={CG.right} y1={r2(lbY(lb))} y2={r2(lbY(lb))} stroke={C.faint} strokeWidth={1} />
           {(lb - CG.minLb) % 200 === 0 && (
-            <Label x={CG.left - 8} y={lbY(lb) + 5} size={13} anchor="end" color={C.inkSoft} weight={500} halo={null} mono>
+            <Label x={CG.left - 8} y={lbY(lb) + 5} size={13} anchor="end" color={C.soft} weight={500} halo={null} mono>
               {fmt(lb)}
             </Label>
           )}
@@ -66,25 +66,25 @@ export function CgEnvelope({ points = [], highlight, showLabels = true, alt = CG
       ))}
       {Array.from({ length: CG.maxIn - CG.minIn + 1 }, (_, i) => CG.minIn + i).map((inch) => (
         <g key={inch}>
-          <line x1={r2(cgX(inch))} x2={r2(cgX(inch))} y1={CG.top} y2={CG.bottom} stroke={C.line} strokeWidth={1} />
-          <Label x={cgX(inch)} y={CG.bottom + 20} size={13} color={C.inkSoft} weight={500} halo={null} mono>
+          <line x1={r2(cgX(inch))} x2={r2(cgX(inch))} y1={CG.top} y2={CG.bottom} stroke={C.faint} strokeWidth={1} />
+          <Label x={cgX(inch)} y={CG.bottom + 20} size={13} color={C.soft} weight={500} halo={null} mono>
             {inch}
           </Label>
         </g>
       ))}
-      <Label x={(CG.left + CG.right) / 2} y={CG.bottom + 42} size={13} color={C.inkSoft} weight={600} halo={null}>
+      <Label x={(CG.left + CG.right) / 2} y={CG.bottom + 42} size={13} color={C.soft} weight={600} halo={null}>
         CG (inches aft of the datum)
       </Label>
-      <Label x={24} y={(CG.top + CG.bottom) / 2} size={13} color={C.inkSoft} weight={600} halo={null} transform={`rotate(-90 24 ${(CG.top + CG.bottom) / 2})`}>
+      <Label x={24} y={(CG.top + CG.bottom) / 2} size={13} color={C.soft} weight={600} halo={null} transform={`rotate(-90 24 ${(CG.top + CG.bottom) / 2})`}>
         Weight (lb)
       </Label>
 
       {/* the envelope */}
-      <path d={pathFrom(envelope, true)} fill={active === "envelope" ? C.skySoft : C.successSoft} stroke="none" />
+      <path d={pathFrom(envelope, true)} fill={active === "envelope" ? C.mainFill : C.goodFill} stroke="none" />
       <path d={pathFrom(fwdLine)} fill="none" strokeLinejoin="round" {...lineStyle("forward-limit")} />
       <path d={pathFrom(aftLine)} fill="none" {...lineStyle("aft-limit")} />
       <path d={pathFrom(topLine)} fill="none" {...lineStyle("max-weight")} />
-      <line x1={r2(envelope[0][0])} y1={r2(envelope[0][1])} x2={r2(envelope[4][0])} y2={r2(envelope[4][1])} stroke={C.navy} strokeWidth={1.5} strokeDasharray="4 4" />
+      <line x1={r2(envelope[0][0])} y1={r2(envelope[0][1])} x2={r2(envelope[4][0])} y2={r2(envelope[4][1])} stroke={C.ink} strokeWidth={1.5} strokeDasharray="4 4" />
 
       {labels && (
         <g>
@@ -100,27 +100,27 @@ export function CgEnvelope({ points = [], highlight, showLabels = true, alt = CG
           <Label x={cgX(43)} y={lbY(A.maxWeightLb) - 9} size={14}>
             {`Maximum weight ${fmt(A.maxWeightLb)} lb`}
           </Label>
-          <Label x={cgX(42)} y={lbY(1780)} size={14} color={C.success} weight={700} halo={C.successSoft}>
+          <Label x={cgX(42)} y={lbY(1780)} size={14} color={C.good} weight={700} halo={C.goodFill}>
             Allowed range
           </Label>
         </g>
       )}
 
       {/* loading points */}
-      {plotted.length > 1 && <path d={pathFrom(plotted.map((p) => [p.x, p.y]))} fill="none" stroke={C.navy} strokeWidth={2} strokeDasharray="6 5" />}
+      {plotted.length > 1 && <path d={pathFrom(plotted.map((p) => [p.x, p.y]))} fill="none" stroke={C.ink} strokeWidth={2} strokeDasharray="6 5" />}
       {plotted.map((p, i) => {
         const right = p.x < 470;
         return (
           <g key={`${p.label}-${i}`}>
-            <circle cx={r2(p.x)} cy={r2(p.y)} r={8} fill={p.out ? C.alert : C.navy} stroke={C.white} strokeWidth={2.5} />
-            <Label x={p.x + (right ? 14 : -14)} y={p.y - 10} size={14} anchor={right ? "start" : "end"} color={p.out ? C.alert : C.navy} weight={700}>
+            <circle cx={r2(p.x)} cy={r2(p.y)} r={8} fill={p.out ? C.bad : C.ink} stroke={C.paper} strokeWidth={2.5} />
+            <Label x={p.x + (right ? 14 : -14)} y={p.y - 10} size={14} anchor={right ? "start" : "end"} color={p.out ? C.bad : C.ink} weight={700}>
               {p.out ? `${p.label ?? "Load"} (outside limits)` : (p.label ?? "Load")}
             </Label>
           </g>
         );
       })}
 
-      <Label x={320} y={410} size={13} color={C.inkSoft} weight={600} halo={null}>
+      <Label x={320} y={410} size={13} color={C.soft} weight={600} halo={null}>
         {EXAMPLE_NOTICE}
       </Label>
       {hotspot && <HotspotLayer targets={targetList(VISUALS["cg-envelope"].targets, CG_ANCHORS)} hotspot={hotspot} />}
@@ -175,22 +175,22 @@ export function WindComponents({ runwayHeadingDeg = 360, windDirDeg = 30, windKt
 
   return (
     <DiagramFrame viewBox="0 0 640 440" alt={alt} hotspot={hotspot}>
-      <rect x="0" y="0" width="640" height="440" rx="16" fill={C.white} />
+      <rect x="0" y="0" width="640" height="440" rx="16" fill={C.paper} />
 
       {/* runway, takeoff toward the top of the drawing */}
-      {active === "runway" && <rect x={RWY.x - 6} y={RWY.top - 6} width={RWY.w + 12} height={RWY.bottom - RWY.top + 12} rx={6} fill={C.skySoft} stroke={C.sky} strokeWidth={3} />}
-      <rect x={RWY.x} y={RWY.top} width={RWY.w} height={RWY.bottom - RWY.top} rx={3} fill={C.navy} />
-      <line x1={RWY.x + RWY.w / 2} x2={RWY.x + RWY.w / 2} y1={RWY.top + 16} y2={RWY.bottom - 60} stroke={C.white} strokeWidth={2.5} strokeDasharray="14 12" />
-      <Label x={RWY.x + RWY.w / 2} y={RWY.bottom - 16} size={20} color={C.white} weight={700} halo={null}>
+      {active === "runway" && <rect x={RWY.x - 6} y={RWY.top - 6} width={RWY.w + 12} height={RWY.bottom - RWY.top + 12} rx={6} fill={C.mainFill} stroke={C.main} strokeWidth={3} />}
+      <rect x={RWY.x} y={RWY.top} width={RWY.w} height={RWY.bottom - RWY.top} rx={3} fill={C.land} />
+      <line x1={RWY.x + RWY.w / 2} x2={RWY.x + RWY.w / 2} y1={RWY.top + 16} y2={RWY.bottom - 60} stroke={C.ink} strokeWidth={2.5} strokeDasharray="14 12" />
+      <Label x={RWY.x + RWY.w / 2} y={RWY.bottom - 16} size={20} color={C.ink} weight={700} halo={null}>
         {runwayNumber(heading)}
       </Label>
-      <Arrow from={[RWY.x + RWY.w + 16, 170]} to={[RWY.x + RWY.w + 16, 110]} color={C.inkSoft} width={2} head={9} />
+      <Arrow from={[RWY.x + RWY.w + 16, 170]} to={[RWY.x + RWY.w + 16, 110]} color={C.soft} width={2} head={9} />
       {labels && (
         <g>
-          <Label x={RWY.x + RWY.w + 26} y={126} size={13} anchor="start" color={C.inkSoft}>
+          <Label x={RWY.x + RWY.w + 26} y={126} size={13} anchor="start" color={C.soft}>
             Takeoff
           </Label>
-          <Label x={RWY.x + RWY.w + 26} y={142} size={13} anchor="start" color={C.inkSoft}>
+          <Label x={RWY.x + RWY.w + 26} y={142} size={13} anchor="start" color={C.soft}>
             direction
           </Label>
           <Label x={RWY.x + RWY.w + 8} y={268} size={14} anchor="start">
@@ -200,26 +200,26 @@ export function WindComponents({ runwayHeadingDeg = 360, windDirDeg = 30, windKt
       )}
 
       {/* airplane at the corner where the wind arrives */}
-      <path d={`M${O[0]} ${O[1] - 16} L${O[0] + 4} ${O[1] - 4} L${O[0] + 16} ${O[1] + 2} L${O[0] + 4} ${O[1] + 4} L${O[0] + 3} ${O[1] + 12} L${O[0] + 7} ${O[1] + 16} L${O[0] - 7} ${O[1] + 16} L${O[0] - 3} ${O[1] + 12} L${O[0] - 4} ${O[1] + 4} L${O[0] - 16} ${O[1] + 2} L${O[0] - 4} ${O[1] - 4} Z`} fill={C.inkSoft} />
+      <path d={`M${O[0]} ${O[1] - 16} L${O[0] + 4} ${O[1] - 4} L${O[0] + 16} ${O[1] + 2} L${O[0] + 4} ${O[1] + 4} L${O[0] + 3} ${O[1] + 12} L${O[0] + 7} ${O[1] + 16} L${O[0] - 7} ${O[1] + 16} L${O[0] - 3} ${O[1] + 12} L${O[0] - 4} ${O[1] + 4} L${O[0] - 16} ${O[1] + 2} L${O[0] - 4} ${O[1] - 4} Z`} fill={C.soft} />
 
       {/* components and the wind */}
       {hasCross && hasAlong && (
-        <path d={`M${r2(H[0] + crossSide * 12)} ${r2(H[1])} L${r2(H[0] + crossSide * 12)} ${r2(H[1] + (O[1] > H[1] ? 12 : -12))} L${r2(H[0])} ${r2(H[1] + (O[1] > H[1] ? 12 : -12))}`} fill="none" stroke={C.inkMuted} strokeWidth={1.5} />
+        <path d={`M${r2(H[0] + crossSide * 12)} ${r2(H[1])} L${r2(H[0] + crossSide * 12)} ${r2(H[1] + (O[1] > H[1] ? 12 : -12))} L${r2(H[0])} ${r2(H[1] + (O[1] > H[1] ? 12 : -12))}`} fill="none" stroke={C.muted} strokeWidth={1.5} />
       )}
       {hasCross && (
         <g>
-          {active === "crosswind" && <line x1={r2(S[0])} y1={r2(H[1])} x2={r2(H[0])} y2={r2(H[1])} stroke={C.skySoft} strokeWidth={glowW("crosswind") + 8} strokeLinecap="round" />}
-          <Arrow from={S} to={H} color={C.skyInk} width={4} head={13} dashed />
+          {active === "crosswind" && <line x1={r2(S[0])} y1={r2(H[1])} x2={r2(H[0])} y2={r2(H[1])} stroke={C.mainFill} strokeWidth={glowW("crosswind") + 8} strokeLinecap="round" />}
+          <Arrow from={S} to={H} color={C.mainText} width={4} head={13} dashed />
         </g>
       )}
       {hasAlong && (
         <g>
-          {active === "headwind" && <line x1={r2(O[0])} y1={r2(H[1])} x2={r2(O[0])} y2={r2(O[1])} stroke={C.skySoft} strokeWidth={glowW("headwind") + 8} strokeLinecap="round" />}
-          <Arrow from={H} to={[O[0], O[1] + (O[1] > H[1] ? -18 : 18)]} color={C.sky} width={5} head={14} />
+          {active === "headwind" && <line x1={r2(O[0])} y1={r2(H[1])} x2={r2(O[0])} y2={r2(O[1])} stroke={C.mainFill} strokeWidth={glowW("headwind") + 8} strokeLinecap="round" />}
+          <Arrow from={H} to={[O[0], O[1] + (O[1] > H[1] ? -18 : 18)]} color={C.main} width={5} head={14} />
         </g>
       )}
-      {active === "wind" && <line x1={r2(S[0])} y1={r2(S[1])} x2={r2(O[0])} y2={r2(O[1])} stroke={C.skySoft} strokeWidth={17} strokeLinecap="round" />}
-      <Arrow from={S} to={[O[0] + (S[0] - O[0]) * 0.13, O[1] + (S[1] - O[1]) * 0.13]} color={C.navy} width={4} head={14} />
+      {active === "wind" && <line x1={r2(S[0])} y1={r2(S[1])} x2={r2(O[0])} y2={r2(O[1])} stroke={C.mainFill} strokeWidth={17} strokeLinecap="round" />}
+      <Arrow from={S} to={[O[0] + (S[0] - O[0]) * 0.13, O[1] + (S[1] - O[1]) * 0.13]} color={C.ink} width={4} head={14} />
 
       {labels && (
         <g>
@@ -227,12 +227,12 @@ export function WindComponents({ runwayHeadingDeg = 360, windDirDeg = 30, windKt
             Wind
           </Label>
           {hasCross && (
-            <Label x={(S[0] + H[0]) / 2} y={H[1] + (S[1] <= O[1] ? -12 : 24)} size={14} color={C.skyInk} weight={700}>
+            <Label x={(S[0] + H[0]) / 2} y={H[1] + (S[1] <= O[1] ? -12 : 24)} size={14} color={C.mainText} weight={700}>
               Crosswind
             </Label>
           )}
           {hasAlong && (
-            <Label x={O[0] - crossSide * 14} y={(H[1] + O[1]) / 2 + 5} size={14} anchor={crossSide > 0 ? "end" : "start"} color={C.skyInk} weight={700}>
+            <Label x={O[0] - crossSide * 14} y={(H[1] + O[1]) / 2 + 5} size={14} anchor={crossSide > 0 ? "end" : "start"} color={C.mainText} weight={700}>
               {along}
             </Label>
           )}
@@ -244,7 +244,7 @@ export function WindComponents({ runwayHeadingDeg = 360, windDirDeg = 30, windKt
           <Label x={150} y={408} size={14} anchor="start" weight={600} halo={null}>
             {`Wind ${pad3(dir)}° at ${Math.round(speed)} kt, ${Math.abs(Math.round(w.angleDeg))}° off runway ${runwayNumber(heading)}`}
           </Label>
-          <Label x={150} y={428} size={14} anchor="start" weight={700} color={C.skyInk} halo={null}>
+          <Label x={150} y={428} size={14} anchor="start" weight={700} color={C.mainText} halo={null}>
             {`${along} ${Math.abs(Math.round(w.headwindKt))} kt, ${crossText}`}
           </Label>
         </g>
@@ -277,7 +277,7 @@ export function TakeoffTable({ highlightCell, showNotes = true, highlight, showL
   const notesTop = TABLE_BOTTOM + 26;
   const noticeY = showNotes ? notesTop + T.notes.length * 20 + 14 : TABLE_BOTTOM + 30;
   const height = noticeY + 16;
-  const numColor = (id) => (active === id ? C.skyInk : C.navy);
+  const numColor = (id) => (active === id ? C.mainText : C.ink);
 
   const lastCol = T.tempsC.length - 1;
   const anchors = {
@@ -290,15 +290,15 @@ export function TakeoffTable({ highlightCell, showNotes = true, highlight, showL
 
   return (
     <DiagramFrame viewBox={`0 0 640 ${height}`} alt={alt} hotspot={hotspot}>
-      <rect x="0" y="0" width="640" height={height} rx="16" fill={C.white} />
+      <rect x="0" y="0" width="640" height={height} rx="16" fill={C.paper} />
       <Label x={TB.left} y={30} size={15} anchor="start" weight={700}>
         {`Example takeoff distance at ${fmt(T.weightLb)} lb`}
       </Label>
-      <Label x={TB.left} y={50} size={13} anchor="start" color={C.inkSoft} weight={500} halo={null}>
+      <Label x={TB.left} y={50} size={13} anchor="start" color={C.soft} weight={500} halo={null}>
         {T.conditions}
       </Label>
       {labels && (
-        <Label x={TB.left} y={70} size={13} anchor="start" color={C.inkSoft} weight={500} halo={null}>
+        <Label x={TB.left} y={70} size={13} anchor="start" color={C.soft} weight={500} halo={null}>
           Each cell: ground roll (top), total to clear a 50 ft obstacle (bottom), in feet
         </Label>
       )}
@@ -308,13 +308,13 @@ export function TakeoffTable({ highlightCell, showNotes = true, highlight, showL
       {active === "pressure-altitude" && <rect x={TB.left} y={TB.headTop + TB.headH} width={TB.firstW} height={TABLE_BOTTOM - TB.headTop - TB.headH} {...tint(true)} />}
       {hasCell && (
         <g>
-          <rect x={TB.left} y={rowY(cellR)} width={TB.right - TB.left} height={TB.rowH} fill={C.skySoft} />
-          <rect x={colX(cellC)} y={TB.headTop} width={colW} height={TABLE_BOTTOM - TB.headTop} fill={C.skySoft} />
+          <rect x={TB.left} y={rowY(cellR)} width={TB.right - TB.left} height={TB.rowH} fill={C.mainFill} />
+          <rect x={colX(cellC)} y={TB.headTop} width={colW} height={TABLE_BOTTOM - TB.headTop} fill={C.mainFill} />
         </g>
       )}
 
       {/* header */}
-      <rect x={TB.left} y={TB.headTop} width={TB.right - TB.left} height={TB.headH} fill="none" stroke={C.navy} strokeWidth={1.5} />
+      <rect x={TB.left} y={TB.headTop} width={TB.right - TB.left} height={TB.headH} fill="none" stroke={C.ink} strokeWidth={1.5} />
       {labels && (
         <Label x={TB.left + 8} y={TB.headTop + 25} size={14} anchor="start" weight={700} halo={null}>
           Press. alt.
@@ -329,7 +329,7 @@ export function TakeoffTable({ highlightCell, showNotes = true, highlight, showL
       {/* rows */}
       {T.rows.map((row, r) => (
         <g key={row.pressureAltitudeFt}>
-          <line x1={TB.left} x2={TB.right} y1={rowY(r + 1)} y2={rowY(r + 1)} stroke={C.line} strokeWidth={1.2} />
+          <line x1={TB.left} x2={TB.right} y1={rowY(r + 1)} y2={rowY(r + 1)} stroke={C.faint} strokeWidth={1.2} />
           <Label x={TB.left + 8} y={rowY(r) + 36} size={16} anchor="start" weight={700} halo={null} mono>
             {`${fmt(row.pressureAltitudeFt)} ft`}
           </Label>
@@ -346,22 +346,22 @@ export function TakeoffTable({ highlightCell, showNotes = true, highlight, showL
         </g>
       ))}
       {T.tempsC.map((t, c) => (
-        <line key={t} x1={colX(c)} x2={colX(c)} y1={TB.headTop} y2={TABLE_BOTTOM} stroke={c === 0 ? C.navy : C.line} strokeWidth={c === 0 ? 1.5 : 1.2} />
+        <line key={t} x1={colX(c)} x2={colX(c)} y1={TB.headTop} y2={TABLE_BOTTOM} stroke={c === 0 ? C.ink : C.faint} strokeWidth={c === 0 ? 1.5 : 1.2} />
       ))}
-      <rect x={TB.left} y={TB.headTop} width={TB.right - TB.left} height={TABLE_BOTTOM - TB.headTop} fill="none" stroke={C.navy} strokeWidth={1.5} />
-      {hasCell && <rect x={colX(cellC) + 2} y={rowY(cellR) + 2} width={colW - 4} height={TB.rowH - 4} rx={4} fill="none" stroke={C.sky} strokeWidth={3} />}
+      <rect x={TB.left} y={TB.headTop} width={TB.right - TB.left} height={TABLE_BOTTOM - TB.headTop} fill="none" stroke={C.ink} strokeWidth={1.5} />
+      {hasCell && <rect x={colX(cellC) + 2} y={rowY(cellR) + 2} width={colW - 4} height={TB.rowH - 4} rx={4} fill="none" stroke={C.main} strokeWidth={3} />}
 
       {showNotes && (
         <g>
           {active === "notes" && <rect x={TB.left - 6} y={notesTop - 18} width={TB.right - TB.left + 12} height={T.notes.length * 20 + 10} rx={6} {...tint(true)} />}
           {T.notes.map((n, i) => (
-            <Label key={n} x={TB.left} y={notesTop + i * 20} size={13} anchor="start" color={C.inkSoft} weight={500} halo={null}>
+            <Label key={n} x={TB.left} y={notesTop + i * 20} size={13} anchor="start" color={C.soft} weight={500} halo={null}>
               {n}
             </Label>
           ))}
         </g>
       )}
-      <Label x={TB.left} y={noticeY} size={13} anchor="start" color={C.inkSoft} weight={600} halo={null}>
+      <Label x={TB.left} y={noticeY} size={13} anchor="start" color={C.soft} weight={600} halo={null}>
         {EXAMPLE_NOTICE}
       </Label>
       {hotspot && <HotspotLayer targets={targetList(VISUALS["takeoff-table"].targets, anchors)} hotspot={hotspot} />}

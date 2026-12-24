@@ -139,12 +139,12 @@ const BREAK_TOP = zigPoints(BREAK_Y - 4);
 const BREAK_BOTTOM = zigPoints(BREAK_Y + 5);
 
 const TINT = {
-  A: { fill: C.line, stroke: C.navy },
-  B: { fill: C.skySoft, stroke: C.sky },
-  C: { fill: C.alertSoft, stroke: C.alert },
-  D: { fill: C.successSoft, stroke: C.success, dash: "7 5" },
-  E: { fill: C.white, stroke: C.lineStrong },
-  G: { fill: C.amberSoft, stroke: C.amberInk },
+  A: { fill: C.faint, stroke: C.ink },
+  B: { fill: C.mainFill, stroke: C.main },
+  C: { fill: C.badFill, stroke: C.bad },
+  D: { fill: C.goodFill, stroke: C.good, dash: "7 5" },
+  E: { fill: C.paper, stroke: C.grid },
+  G: { fill: C.secondFill, stroke: C.secondText },
 };
 
 const lkp = AIRPORTS.LKZ;
@@ -179,10 +179,10 @@ const ALTITUDE_FIGURES = [
 function Tower({ x, y }) {
   return (
     <g>
-      <path d={`M${r2(x - 2.5)} ${r2(y)}L${r2(x - 1.5)} ${r2(y - 14)}L${r2(x + 1.5)} ${r2(y - 14)}L${r2(x + 2.5)} ${r2(y)}Z`} fill={C.navy} />
-      <path d={`M${r2(x - 5)} ${r2(y - 14)}L${r2(x + 5)} ${r2(y - 14)}L${r2(x + 6.5)} ${r2(y - 20)}L${r2(x - 6.5)} ${r2(y - 20)}Z`} fill={C.navy} />
-      <rect x={r2(x - 4.5)} y={r2(y - 19)} width="9" height="3" fill={C.sky} />
-      <rect x={r2(x - 7)} y={r2(y - 22.5)} width="14" height="2.5" rx="1" fill={C.navy} />
+      <path d={`M${r2(x - 2.5)} ${r2(y)}L${r2(x - 1.5)} ${r2(y - 14)}L${r2(x + 1.5)} ${r2(y - 14)}L${r2(x + 2.5)} ${r2(y)}Z`} fill={C.ink} />
+      <path d={`M${r2(x - 5)} ${r2(y - 14)}L${r2(x + 5)} ${r2(y - 14)}L${r2(x + 6.5)} ${r2(y - 20)}L${r2(x - 6.5)} ${r2(y - 20)}Z`} fill={C.ink} />
+      <rect x={r2(x - 4.5)} y={r2(y - 19)} width="9" height="3" fill={C.main} />
+      <rect x={r2(x - 7)} y={r2(y - 22.5)} width="14" height="2.5" rx="1" fill={C.ink} />
     </g>
   );
 }
@@ -192,12 +192,12 @@ function Airplane({ x, y }) {
     <g transform={`translate(${r2(x)} ${r2(y)})`}>
       <path
         d="M-17 -2 L-20 -12 L-15 -12 L-9 -3.5 L7 -4 C12 -4 16 -2 18 0.5 C16 3 12 4 7 4 L-15 3 Z"
-        fill={C.navy}
-        stroke={C.white}
+        fill={C.ink}
+        stroke={C.paper}
         strokeWidth={1.6}
         strokeLinejoin="round"
       />
-      <path d="M-4 -1 L9 -1" stroke={C.sky} strokeWidth={2.4} strokeLinecap="round" />
+      <path d="M-4 -1 L9 -1" stroke={C.main} strokeWidth={2.4} strokeLinecap="round" />
     </g>
   );
 }
@@ -216,13 +216,13 @@ export function AirspaceProfile({ highlight, showLabels = true, showAltitudes = 
     plane = { x: clamp(nmToPx(nm), 20, W - 20), gx: nmToPx(nm), y: altitudeToY(ft), gy: altitudeToY(ground) };
   }
 
-  const outline = { stroke: C.navy, strokeWidth: 3.5, fill: "none", strokeLinejoin: "round" };
+  const outline = { stroke: C.ink, strokeWidth: 3.5, fill: "none", strokeLinejoin: "round" };
 
   return (
     <DiagramFrame viewBox={`0 0 ${W} ${H}`} alt={alt} hotspot={hotspot}>
       {/* Class E: the open background (also above FL600) */}
       <rect x="0" y="0" width={W} height={H} rx="16" fill={TINT.E.fill} />
-      <rect x="0" y="0" width={W} height={H} rx="16" fill="none" stroke={C.line} />
+      <rect x="0" y="0" width={W} height={H} rx="16" fill="none" stroke={C.faint} />
 
       {/* Class G between the ground and the Class E base */}
       {G_PIECES.map((g, i) => (
@@ -239,11 +239,11 @@ export function AirspaceProfile({ highlight, showLabels = true, showAltitudes = 
 
       {/* Class A, with a scale break between 20,000 ft and FL600 */}
       <rect x="0" y={r2(Y_A_TOP)} width={W} height={r2(Y_A_FLOOR - Y_A_TOP)} fill={TINT.A.fill} />
-      <path d={pathFrom([...BREAK_TOP, ...[...BREAK_BOTTOM].reverse()], true)} fill={C.white} />
-      <path d={pathFrom(BREAK_TOP)} fill="none" stroke={C.inkMuted} strokeWidth={1.2} />
-      <path d={pathFrom(BREAK_BOTTOM)} fill="none" stroke={C.inkMuted} strokeWidth={1.2} />
-      <line x1="0" y1={r2(Y_A_TOP)} x2={W} y2={r2(Y_A_TOP)} stroke={C.navy} strokeWidth={1.5} />
-      <line x1="0" y1={r2(Y_A_FLOOR)} x2={W} y2={r2(Y_A_FLOOR)} stroke={C.navy} strokeWidth={1.5} />
+      <path d={pathFrom([...BREAK_TOP, ...[...BREAK_BOTTOM].reverse()], true)} fill={C.paper} />
+      <path d={pathFrom(BREAK_TOP)} fill="none" stroke={C.muted} strokeWidth={1.2} />
+      <path d={pathFrom(BREAK_BOTTOM)} fill="none" stroke={C.muted} strokeWidth={1.2} />
+      <line x1="0" y1={r2(Y_A_TOP)} x2={W} y2={r2(Y_A_TOP)} stroke={C.ink} strokeWidth={1.5} />
+      <line x1="0" y1={r2(Y_A_FLOOR)} x2={W} y2={r2(Y_A_FLOOR)} stroke={C.ink} strokeWidth={1.5} />
 
       {/* Highlight */}
       {activeCls === "A" && <rect x="1.75" y={r2(Y_A_TOP)} width={W - 3.5} height={r2(Y_A_FLOOR - Y_A_TOP)} {...outline} />}
@@ -252,18 +252,18 @@ export function AirspaceProfile({ highlight, showLabels = true, showAltitudes = 
       {["B", "C", "D"].includes(activeCls) && <path d={AREAS.find((a) => a.cls === activeCls).fill} {...outline} />}
 
       {/* Ground and airports */}
-      <path d={TERRAIN_PATH} fill={C.navy} />
+      <path d={TERRAIN_PATH} fill={C.land} />
       {Object.values(AIRPORTS).map((ap) => {
         const x = nmToPx(ap.nm);
         const y = altitudeToY(ap.elevationFt);
         return (
           <g key={ap.id}>
-            <rect x={r2(x - 10)} y={r2(y - 1.5)} width="20" height="4" rx="1" fill={C.cloud} />
+            <rect x={r2(x - 10)} y={r2(y - 1.5)} width="20" height="4" rx="1" fill={C.ink} />
             {ap.towered && <Tower x={x + 15} y={y} />}
-            <Label x={x} y={y + 24} size={13} color={C.cloud} halo={null}>
+            <Label x={x} y={y + 24} size={13} color={C.ink} halo={null}>
               {ap.name}
             </Label>
-            <Label x={x} y={y + 40} size={13} color={C.cloud} halo={null} weight={500} mono>
+            <Label x={x} y={y + 40} size={13} color={C.ink} halo={null} weight={500} mono>
               {`${ap.id} ${ap.elevationFt.toLocaleString("en-US")} ft`}
             </Label>
           </g>
@@ -272,12 +272,12 @@ export function AirspaceProfile({ highlight, showLabels = true, showAltitudes = 
 
       {showAltitudes &&
         ALTITUDE_FIGURES.map((f) => (
-          <Label key={f.text} x={f.x} y={f.y} size={13} anchor={f.anchor ?? "middle"} color={C.inkSoft} weight={600}>
+          <Label key={f.text} x={f.x} y={f.y} size={13} anchor={f.anchor ?? "middle"} color={C.soft} weight={600}>
             {f.text}
           </Label>
         ))}
 
-      <Label x={W - 10} y={Y_A_TOP - 6} size={13} anchor="end" color={C.inkSoft} weight={600}>
+      <Label x={W - 10} y={Y_A_TOP - 6} size={13} anchor="end" color={C.soft} weight={600}>
         Not to scale
       </Label>
 
@@ -285,7 +285,7 @@ export function AirspaceProfile({ highlight, showLabels = true, showAltitudes = 
         Object.entries(SPOTS).map(([id, [x, y]]) => {
           const cls = id.slice(6).toUpperCase();
           const emphasis = activeCls === cls;
-          const color = emphasis ? C.skyInk : C.navy;
+          const color = emphasis ? C.mainText : C.ink;
           // The Class D area is narrow, so its label is stacked.
           if (cls === "D") {
             return (
@@ -308,8 +308,8 @@ export function AirspaceProfile({ highlight, showLabels = true, showAltitudes = 
 
       {plane && (
         <g>
-          <line x1={r2(plane.gx)} y1={r2(plane.y + 5)} x2={r2(plane.gx)} y2={r2(plane.gy)} stroke={C.navy} strokeWidth={1.4} strokeDasharray="3 3" />
-          <circle cx={r2(plane.gx)} cy={r2(plane.gy)} r="3" fill={C.amber} stroke={C.navy} strokeWidth={1.2} />
+          <line x1={r2(plane.gx)} y1={r2(plane.y + 5)} x2={r2(plane.gx)} y2={r2(plane.gy)} stroke={C.ink} strokeWidth={1.4} strokeDasharray="3 3" />
+          <circle cx={r2(plane.gx)} cy={r2(plane.gy)} r="3" fill={C.second} stroke={C.ink} strokeWidth={1.2} />
           <Airplane x={plane.x} y={plane.y} />
         </g>
       )}

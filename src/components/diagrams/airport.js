@@ -9,8 +9,8 @@ import { Arrow, C, Callout, DiagramFrame, HotspotLayer, Label, targetList } from
 // Real charts print Class B, Class D and restricted areas in blue and Class C, Class E and MOAs in
 // magenta. Magenta is not in the site palette, so the "magenta" family is drawn in brown (amber ink)
 // and each class keeps its own line style, which is what the legend explains.
-const BLUE = C.skyInk;
-const WARM = C.amberInk;
+const BLUE = C.mainText;
+const WARM = C.secondText;
 
 const LKZ = { x: 178, y: 252, r: [58, 100, 140] };
 const GRC = { x: 448, y: 132, r: [50, 84] };
@@ -52,10 +52,10 @@ function hatchTicks(points, { spacing, len, slant = 0 }) {
 const polyPath = (points) => `${points.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join("")}Z`;
 
 function ChartAirport({ x, y, towered }) {
-  const stroke = towered ? C.skyInk : C.navy;
+  const stroke = towered ? C.mainText : C.ink;
   return (
     <g>
-      <circle cx={x} cy={y} r="9" fill={towered ? C.sky : C.white} stroke={stroke} strokeWidth={2.4} />
+      <circle cx={x} cy={y} r="9" fill={towered ? C.main : C.paper} stroke={stroke} strokeWidth={2.4} />
       <rect x={x - 2} y={y - 6.5} width="4" height="13" rx="1" fill={stroke} transform={`rotate(40 ${x} ${y})`} />
       {[0, 90, 180, 270].map((d) => {
         const [x1, y1] = polar(x, y, 9, d);
@@ -71,7 +71,7 @@ function Fraction({ x, y, top, bottom, color }) {
   const w = Math.max(top.length, bottom.length) * 8 + 4;
   return (
     <g>
-      <line x1={x - w / 2} y1={y} x2={x + w / 2} y2={y} stroke={C.white} strokeWidth={5} />
+      <line x1={x - w / 2} y1={y} x2={x + w / 2} y2={y} stroke={C.paper} strokeWidth={5} />
       <line x1={x - w / 2} y1={y} x2={x + w / 2} y2={y} stroke={color} strokeWidth={1.6} />
       <Label x={x} y={y - 4} size={13} weight={700} color={color}>
         {top}
@@ -100,14 +100,14 @@ export function AirspaceChart({ highlight, showLegend = false, showLabels = true
   const active = hotspot?.selected ?? highlight;
   const on = (id) => active === id;
   // A highlighted area gets a sky tint inside and a soft sky glow along its boundary.
-  const glow = { fill: C.skySoft, stroke: C.sky, strokeWidth: 10, strokeOpacity: 0.55 };
+  const glow = { fill: C.mainFill, stroke: C.main, strokeWidth: 10, strokeOpacity: 0.55 };
   const height = showLegend ? 600 : 440;
   return (
     <DiagramFrame viewBox={`0 0 640 ${height}`} alt={alt} hotspot={hotspot}>
-      <rect x="0" y="0" width="640" height="440" rx="16" fill={C.white} />
+      <rect x="0" y="0" width="640" height="440" rx="16" fill={C.paper} />
       {/* a little terrain: lake and river */}
-      <path d="M96 352 C 112 336, 150 338, 156 356 C 162 374, 130 384, 110 378 C 94 372, 86 362, 96 352 Z" fill={C.skySoft} stroke={C.sky} strokeWidth={1.2} />
-      <path d="M156 356 C 230 372, 300 330, 370 400 S 470 430, 520 440" fill="none" stroke={C.sky} strokeWidth={2.2} opacity={0.7} />
+      <path d="M96 352 C 112 336, 150 338, 156 356 C 162 374, 130 384, 110 378 C 94 372, 86 362, 96 352 Z" fill={C.mainFill} stroke={C.main} strokeWidth={1.2} />
+      <path d="M156 356 C 230 372, 300 330, 370 400 S 470 430, 520 440" fill="none" stroke={C.main} strokeWidth={2.2} opacity={0.7} />
 
       {/* highlight tints sit under every boundary */}
       {on("class-b") && <circle cx={LKZ.x} cy={LKZ.y} r={LKZ.r[2]} {...glow} />}
@@ -127,7 +127,7 @@ export function AirspaceChart({ highlight, showLegend = false, showLabels = true
 
       {/* Birch Point 700 ft Class E: soft band shaded on the inside of the boundary */}
       {Array.from({ length: 7 }, (_, i) => (
-        <circle key={i} cx={BCH.x} cy={BCH.y} r={BCH.r - 1.5 - i * 2.6} fill="none" stroke={C.amber} strokeWidth={3} opacity={r2(0.62 * (1 - i / 7))} />
+        <circle key={i} cx={BCH.x} cy={BCH.y} r={BCH.r - 1.5 - i * 2.6} fill="none" stroke={C.second} strokeWidth={3} opacity={r2(0.62 * (1 - i / 7))} />
       ))}
       {/* Fairhaven Class E surface area: dashed brown */}
       <circle cx={FHV.x} cy={FHV.y} r={FHV.r} fill="none" stroke={WARM} strokeWidth={2.4} strokeDasharray="7 5" />
@@ -166,7 +166,7 @@ export function AirspaceChart({ highlight, showLegend = false, showLabels = true
           <Label x={ALD.x} y={ALD.y + 52} size={13} weight={700} color={BLUE}>
             ALDER FIELD (ALD)
           </Label>
-          <rect x={ALD.x + 6} y={ALD.y - 30} width="30" height="20" fill={C.white} stroke={BLUE} strokeWidth={1.5} strokeDasharray="3 2" />
+          <rect x={ALD.x + 6} y={ALD.y - 30} width="30" height="20" fill={C.paper} stroke={BLUE} strokeWidth={1.5} strokeDasharray="3 2" />
           <Label x={ALD.x + 21} y={ALD.y - 15} size={13} weight={700} color={BLUE} halo={null}>
             29
           </Label>
@@ -187,8 +187,8 @@ export function AirspaceChart({ highlight, showLegend = false, showLabels = true
         </g>
       )}
 
-      <rect x="16" y="406" width="214" height="24" rx="12" fill={C.navy} />
-      <text x="123" y="422.5" fontSize="13" fontWeight="700" textAnchor="middle" fill={C.cloud} className="font-display">
+      <rect x="16" y="406" width="214" height="24" rx="5" fill={C.halo} />
+      <text x="123" y="422.5" fontSize="13" fontWeight="700" textAnchor="middle" fill={C.ink} className="font-display">
         Illustration only. Not a real chart.
       </text>
 
@@ -219,7 +219,7 @@ function AirspaceLegend({ y }) {
       case "es":
         return <line x1={x} y1={sy} x2={x + 34} y2={sy} stroke={WARM} strokeWidth={2.4} strokeDasharray="7 5" />;
       case "e7":
-        return <rect x={x} y={sy - 6} width="34" height="12" rx="3" fill={C.amber} opacity={0.6} />;
+        return <rect x={x} y={sy - 6} width="34" height="12" rx="3" fill={C.second} opacity={0.6} />;
       case "r":
         return (
           <g>
@@ -241,8 +241,8 @@ function AirspaceLegend({ y }) {
     }
   };
   return (
-    <g className="font-display" fontSize="13" fill={C.navy}>
-      <rect x="0" y={y} width="640" height="152" rx="14" fill={C.mist} />
+    <g className="font-display" fontSize="13" fill={C.ink}>
+      <rect x="0" y={y} width="640" height="152" rx="14" fill={C.shade} />
       <text x="18" y={y + 24} fontWeight="700">
         Legend. Real charts print the blue items in blue and the brown ones in magenta.
       </text>
@@ -321,8 +321,8 @@ function PairedBars({ x, length, offsets, fill }) {
 
 export function RunwayMarkings({ highlight, showLabels = false, runwayNumber = "27", alt, hotspot }) {
   const active = hotspot?.selected ?? highlight;
-  const paint = (id) => (active === id ? C.sky : C.white);
-  const yellow = active === "hold-short" ? C.sky : C.amber;
+  const paint = (id) => (active === id ? C.main : C.paper);
+  const yellow = active === "hold-short" ? C.main : C.second;
   const raw = String(runwayNumber ?? "27").trim().toUpperCase().slice(0, 3) || "27";
   const m = raw.match(/^(\d{1,2})([LCR])$/);
   const digits = m ? m[1] : raw;
@@ -336,13 +336,13 @@ export function RunwayMarkings({ highlight, showLabels = false, runwayNumber = "
     `Top view of runway ${digits}${letter ?? ""} seen from its approach end: a displaced threshold with arrows, the threshold bar and stripes, the runway number, touchdown zone and aiming point markings, a dashed centerline, and a taxiway with yellow hold-short markings.`;
   return (
     <DiagramFrame viewBox="0 0 640 330" alt={description} hotspot={hotspot}>
-      <rect x="0" y="0" width="640" height="330" rx="16" fill={C.successSoft} />
+      <rect x="0" y="0" width="640" height="330" rx="16" fill={C.goodFill} />
       {/* taxiway joining from below, with small fillets */}
       <path
         d={`M${tx0 - 14} ${RW.bottom} Q${tx0} ${RW.bottom} ${tx0} ${RW.bottom + 14} V330 H${tx1} V${RW.bottom + 14} Q${tx1} ${RW.bottom} ${tx1 + 14} ${RW.bottom} Z`}
-        fill={C.navy800}
+        fill={C.bright}
       />
-      <rect x={RW.x0} y={RW.top} width={640 - RW.x0} height={RW.bottom - RW.top} fill={C.navy800} />
+      <rect x={RW.x0} y={RW.top} width={640 - RW.x0} height={RW.bottom - RW.top} fill={C.bright} />
       {/* taxiway centerline leads to the runway edge */}
       <line x1={tcx} y1={330} x2={tcx} y2={RW.bottom} stroke={yellow} strokeWidth={2.5} />
       {/* runway holding position markings: two dashed lines on the runway side, two solid on the taxiway side */}
@@ -393,10 +393,10 @@ export function RunwayMarkings({ highlight, showLabels = false, runwayNumber = "
       {/* aiming point: one broad stripe either side of the centerline */}
       <PairedBars x={392} length={68} offsets={[[30, 54]]} fill={paint("aiming-point")} />
 
-      {ring && <rect x={ring[0]} y={ring[1]} width={ring[2] - ring[0]} height={ring[3] - ring[1]} rx="6" fill="none" stroke={C.sky} strokeWidth={3} strokeDasharray="6 4" />}
+      {ring && <rect x={ring[0]} y={ring[1]} width={ring[2] - ring[0]} height={ring[3] - ring[1]} rx="6" fill="none" stroke={C.main} strokeWidth={3} strokeDasharray="6 4" />}
 
-      <Arrow from={[18, 306]} to={[74, 306]} color={C.navy} width={2.5} head={10} />
-      <Label x={82} y={311} anchor="start" size={13} halo={C.successSoft}>
+      <Arrow from={[18, 306]} to={[74, 306]} color={C.ink} width={2.5} head={10} />
+      <Label x={82} y={311} anchor="start" size={13} halo={C.goodFill}>
         Landing direction
       </Label>
       {showLabels && !hotspot && Object.entries(RW_LABELS).map(([id, l]) => <Callout key={id} at={l} label={l.text} size={14} emphasis={active === id} />)}
@@ -415,12 +415,12 @@ const SIGN_ROWS = [40, 176];
 
 // Registry order: holding-position, no-entry, location, direction, destination, distance-remaining.
 const SIGNS = {
-  "holding-position": { col: 0, row: 0, w: 136, face: C.alert, ink: C.white, caption: "Runway holding position" },
-  "no-entry": { col: 1, row: 0, w: 76, face: C.alert, ink: C.white, caption: "No entry" },
-  location: { col: 2, row: 0, w: 64, face: C.navy, ink: C.amber, border: true, caption: "Taxiway location" },
-  direction: { col: 0, row: 1, w: 116, face: C.amber, ink: C.navy, caption: "Direction" },
-  destination: { col: 1, row: 1, w: 184, face: C.amber, ink: C.navy, caption: "Destination" },
-  "distance-remaining": { col: 2, row: 1, w: 64, face: C.navy, ink: C.white, caption: "Runway distance remaining" },
+  "holding-position": { col: 0, row: 0, w: 136, face: C.bad, ink: C.paper, caption: "Runway holding position" },
+  "no-entry": { col: 1, row: 0, w: 76, face: C.bad, ink: C.paper, caption: "No entry" },
+  location: { col: 2, row: 0, w: 64, face: C.ink, ink: C.second, border: true, caption: "Taxiway location" },
+  direction: { col: 0, row: 1, w: 116, face: C.second, ink: C.ink, caption: "Direction" },
+  destination: { col: 1, row: 1, w: 184, face: C.second, ink: C.ink, caption: "Destination" },
+  "distance-remaining": { col: 2, row: 1, w: 64, face: C.ink, ink: C.paper, caption: "Runway distance remaining" },
 };
 
 function signBox(id) {
@@ -493,12 +493,12 @@ function SignFace({ id }) {
   return (
     <g>
       {/* sign cabinet, then the face */}
-      <rect x={b.left - 4} y={b.top - 4} width={b.w + 8} height={SIGN_H + 8} rx="6" fill={C.navy} />
+      <rect x={b.left - 4} y={b.top - 4} width={b.w + 8} height={SIGN_H + 8} rx="6" fill={C.ink} />
       <rect x={b.left} y={b.top} width={b.w} height={SIGN_H} rx="3" fill={b.face} />
       {b.border && <rect x={b.left + 5} y={b.top + 5} width={b.w - 10} height={SIGN_H - 10} rx="2" fill="none" stroke={b.ink} strokeWidth={3} />}
       {inscription}
-      <rect x={b.cx - b.w / 2 + 10} y={b.top + SIGN_H + 4} width="6" height="10" fill={C.inkMuted} />
-      <rect x={b.cx + b.w / 2 - 16} y={b.top + SIGN_H + 4} width="6" height="10" fill={C.inkMuted} />
+      <rect x={b.cx - b.w / 2 + 10} y={b.top + SIGN_H + 4} width="6" height="10" fill={C.muted} />
+      <rect x={b.cx + b.w / 2 - 16} y={b.top + SIGN_H + 4} width="6" height="10" fill={C.muted} />
     </g>
   );
 }
@@ -517,15 +517,15 @@ export function AirportSigns({ highlight, showLabels = false, alt = SIGNS_ALT, h
   );
   return (
     <DiagramFrame viewBox="0 0 640 290" alt={alt} hotspot={hotspot}>
-      <rect x="0" y="0" width="640" height="290" rx="16" fill={C.white} />
+      <rect x="0" y="0" width="640" height="290" rx="16" fill={C.paper} />
       {ids.map((id) => {
         const b = signBox(id);
         return (
           <g key={id}>
-            {active === id && <rect x={b.left - 11} y={b.top - 11} width={b.w + 22} height={SIGN_H + 22} rx="11" fill="none" stroke={C.sky} strokeWidth={3.5} />}
+            {active === id && <rect x={b.left - 11} y={b.top - 11} width={b.w + 22} height={SIGN_H + 22} rx="11" fill="none" stroke={C.main} strokeWidth={3.5} />}
             <SignFace id={id} />
             {showLabels && !hotspot && (
-              <Label x={b.cx} y={b.top + SIGN_H + 36} size={14} weight={active === id ? 700 : 600} color={active === id ? C.skyInk : C.navy}>
+              <Label x={b.cx} y={b.top + SIGN_H + 36} size={14} weight={active === id ? 700 : 600} color={active === id ? C.mainText : C.ink}>
                 {b.caption}
               </Label>
             )}
@@ -567,7 +567,7 @@ function Windsock({ x, y }) {
   const bot = (i) => y + 16 - i * 1.6;
   return (
     <g>
-      <line x1={x} y1={y - 4} x2={x} y2={y + 44} stroke={C.navy} strokeWidth={3} strokeLinecap="round" />
+      <line x1={x} y1={y - 4} x2={x} y2={y + 44} stroke={C.ink} strokeWidth={3} strokeLinecap="round" />
       {bands.map((i) => {
         const xa = x - i * 10;
         const xb = x - (i + 1) * 10;
@@ -575,8 +575,8 @@ function Windsock({ x, y }) {
           <path
             key={i}
             d={`M${xa} ${r2(top(i))}L${xb} ${r2(top(i + 1))}L${xb} ${r2(bot(i + 1))}L${xa} ${r2(bot(i))}Z`}
-            fill={i % 2 ? C.white : C.amber}
-            stroke={C.navy}
+            fill={i % 2 ? C.paper : C.second}
+            stroke={C.ink}
             strokeWidth={1.4}
             strokeLinejoin="round"
           />
@@ -622,7 +622,7 @@ export function TrafficPattern({ highlight, showLabels = true, direction = "left
   const entryTo = [xMid + 5, Y(D + 5)];
   const entryMid = [xMid + e / 2, Y(D + e / 2)];
 
-  const color = (id) => (active === id ? C.sky : C.navy);
+  const color = (id) => (active === id ? C.main : C.ink);
   const width = (id) => (active === id ? 6 : 3.5);
   const text = (d) => Y(d) + 5; // baseline that centres 14 px text on Y(d)
 
@@ -643,18 +643,18 @@ export function TrafficPattern({ highlight, showLabels = true, direction = "left
 
   return (
     <DiagramFrame viewBox="0 0 640 350" alt={description} hotspot={hotspot}>
-      <rect x="0" y="0" width="640" height="350" rx="16" fill={C.white} />
+      <rect x="0" y="0" width="640" height="350" rx="16" fill={C.paper} />
       {/* runway with threshold stripes and a dashed centerline */}
-      <rect x={x0} y={RY - 9} width={x1 - x0} height="18" rx="2" fill={C.navy800} />
+      <rect x={x0} y={RY - 9} width={x1 - x0} height="18" rx="2" fill={C.bright} />
       {[x0 + 4, x1 - 16].map((sx) =>
-        [-6, -2, 2, 6].map((o) => <rect key={`${sx}${o}`} x={sx} y={RY + o - 1} width="12" height="2" fill={C.white} />),
+        [-6, -2, 2, 6].map((o) => <rect key={`${sx}${o}`} x={sx} y={RY + o - 1} width="12" height="2" fill={C.paper} />),
       )}
-      <line x1={x0 + 24} y1={RY} x2={x1 - 24} y2={RY} stroke={C.white} strokeWidth={1.6} strokeDasharray="10 8" />
+      <line x1={x0 + 24} y1={RY} x2={x1 - 24} y2={RY} stroke={C.paper} strokeWidth={1.6} strokeDasharray="10 8" />
 
       {/* the circuit: corners first, then each leg so a highlighted leg sits on top */}
       <g fill="none" strokeLinecap="round">
         {corners.map((d) => (
-          <path key={d} d={d} stroke={C.navy} strokeWidth={3.5} />
+          <path key={d} d={d} stroke={C.ink} strokeWidth={3.5} />
         ))}
         {Object.entries(legs)
           .sort(([a]) => (a === active ? 1 : -1))
@@ -669,37 +669,37 @@ export function TrafficPattern({ highlight, showLabels = true, direction = "left
 
       {/* airplane on final, nose toward the runway */}
       <g transform={`translate(206 ${Y(0)}) rotate(90) scale(1.15)`}>
-        <path d="M0 -11 L2.4 -3 L12 2 L12 4.5 L2.2 2 L2 8 L5.5 10.5 L5.5 12.5 L0 11.5 L-5.5 12.5 L-5.5 10.5 L-2 8 L-2.2 2 L-12 4.5 L-12 2 L-2.4 -3 Z" fill={C.navy} stroke={C.white} strokeWidth={1.2} />
+        <path d="M0 -11 L2.4 -3 L12 2 L12 4.5 L2.2 2 L2 8 L5.5 10.5 L5.5 12.5 L0 11.5 L-5.5 12.5 L-5.5 10.5 L-2 8 L-2.2 2 L-12 4.5 L-12 2 L-2.4 -3 Z" fill={C.ink} stroke={C.paper} strokeWidth={1.2} />
       </g>
 
       <Windsock x={xMid + 54} y={right ? RY - 74 : RY + 28} />
-      <Label x={xMid + 64} y={right ? RY - 58 : RY + 44} anchor="start" size={13} color={C.inkSoft}>
+      <Label x={xMid + 64} y={right ? RY - 58 : RY + 44} anchor="start" size={13} color={C.soft}>
         Wind
       </Label>
 
       {showLabels && !hotspot && (
         <g>
-          <Label x={legs.departure.mid[0]} y={text(-22)} size={14} weight={700} color={active === "departure" ? C.skyInk : C.navy}>
+          <Label x={legs.departure.mid[0]} y={text(-22)} size={14} weight={700} color={active === "departure" ? C.mainText : C.ink}>
             {LEG_NAMES.departure}
           </Label>
-          <Label x={xUp - 14} y={text(D / 2)} anchor="end" size={14} weight={700} color={active === "crosswind" ? C.skyInk : C.navy}>
+          <Label x={xUp - 14} y={text(D / 2)} anchor="end" size={14} weight={700} color={active === "crosswind" ? C.mainText : C.ink}>
             {LEG_NAMES.crosswind}
           </Label>
-          <Label x={xMid - 70} y={text(D - 24)} size={14} weight={700} color={active === "downwind" ? C.skyInk : C.navy}>
+          <Label x={xMid - 70} y={text(D - 24)} size={14} weight={700} color={active === "downwind" ? C.mainText : C.ink}>
             {LEG_NAMES.downwind}
           </Label>
-          <Label x={xBase + 14} y={text(D / 2)} anchor="start" size={14} weight={700} color={active === "base" ? C.skyInk : C.navy}>
+          <Label x={xBase + 14} y={text(D / 2)} anchor="start" size={14} weight={700} color={active === "base" ? C.mainText : C.ink}>
             {LEG_NAMES.base}
           </Label>
-          <Label x={(xBase + rc + x0) / 2} y={text(-22)} size={14} weight={700} color={active === "final" ? C.skyInk : C.navy}>
+          <Label x={(xBase + rc + x0) / 2} y={text(-22)} size={14} weight={700} color={active === "final" ? C.mainText : C.ink}>
             {LEG_NAMES.final}
           </Label>
-          <Label x={entryFrom[0] + 10} y={text(D + e - 4)} anchor="start" size={14} weight={700} color={active === "entry-45" ? C.skyInk : C.navy}>
+          <Label x={entryFrom[0] + 10} y={text(D + e - 4)} anchor="start" size={14} weight={700} color={active === "entry-45" ? C.mainText : C.ink}>
             {LEG_NAMES["entry-45"]}
           </Label>
         </g>
       )}
-      <Label x={16} y={right ? 338 : 24} anchor="start" size={13} color={C.inkSoft}>
+      <Label x={16} y={right ? 338 : 24} anchor="start" size={13} color={C.soft}>
         {right ? "Right traffic: every turn is to the right" : "Left traffic: every turn is to the left"}
       </Label>
       {hotspot && <HotspotLayer targets={targetList(VISUALS["traffic-pattern"].targets, anchors)} hotspot={hotspot} r={15} hit={26} />}

@@ -76,15 +76,15 @@ function shapeEl(part, key) {
  * A cloud drawn as the union of simple shapes with one clean outline: every shape is painted
  * in the outline color with a double-width stroke, then filled again on top.
  */
-function CloudShape({ parts, on, fill = C.white, outline = C.navy, width = 2 }) {
-  const stroke = on ? C.sky : outline;
+function CloudShape({ parts, on, fill = C.paper, outline = C.ink, width = 2 }) {
+  const stroke = on ? C.main : outline;
   const w = on ? 3 : width;
   return (
     <g>
       <g fill={stroke} stroke={stroke} strokeWidth={w * 2} strokeLinejoin="round">
         {parts.map(shapeEl)}
       </g>
-      <g fill={on ? C.skySoft : fill}>{parts.map(shapeEl)}</g>
+      <g fill={on ? C.mainFill : fill}>{parts.map(shapeEl)}</g>
     </g>
   );
 }
@@ -205,8 +205,8 @@ const SA_ALT =
 function PressureCenter({ c, letter, on }) {
   return (
     <g>
-      {on && <circle cx={c[0]} cy={c[1]} r={24} fill={C.skySoft} stroke={C.sky} strokeWidth={3} />}
-      <Label x={c[0]} y={c[1] + 12.5} size={36} weight={800} color={on ? C.skyInk : C.navy} halo={on ? C.skySoft : C.white}>
+      {on && <circle cx={c[0]} cy={c[1]} r={24} fill={C.mainFill} stroke={C.main} strokeWidth={3} />}
+      <Label x={c[0]} y={c[1] + 12.5} size={36} weight={800} color={on ? C.mainText : C.ink} halo={on ? C.mainFill : C.paper}>
         {letter}
       </Label>
     </g>
@@ -218,24 +218,24 @@ export function SurfaceAnalysis({ highlight, showLabels = true, showWind = true,
   const on = (id) => active === id;
   const labels = showLabels && !hotspot;
   // Highlighted isobars keep their navy line over a sky glow, so they never look like the cold front.
-  const glow = { fill: "none", stroke: C.sky, strokeWidth: 18, strokeOpacity: 0.35, strokeLinecap: "round", strokeLinejoin: "round" };
+  const glow = { fill: "none", stroke: C.main, strokeWidth: 18, strokeOpacity: 0.35, strokeLinecap: "round", strokeLinejoin: "round" };
   const isobarPaths = [
     ...LOW.rings.map(([rx, ry, v]) => <path key={v} d={ringPath(LOW.c, rx, ry)} />),
     ...HIGH.rings.map(([rx, ry, v]) => <path key={v} d={ringPath(HIGH.c, rx, ry)} />),
     <path key="1012" d={smoothPath(OPEN_ISOBAR)} />,
   ];
-  const text = (id) => ({ size: 14, weight: on(id) ? 700 : 600, color: on(id) ? C.skyInk : C.navy });
+  const text = (id) => ({ size: 14, weight: on(id) ? 700 : 600, color: on(id) ? C.mainText : C.ink });
   const value = (x, y, v) => (
-    <Label key={v} x={x} y={y + 4.5} size={13} weight={600} color={C.inkSoft} mono>
+    <Label key={v} x={x} y={y + 4.5} size={13} weight={600} color={C.soft} mono>
       {v}
     </Label>
   );
 
   return (
     <DiagramFrame viewBox="0 0 640 400" alt={alt} hotspot={hotspot}>
-      <rect x="0" y="0" width="640" height="400" rx="16" fill={C.white} />
+      <rect x="0" y="0" width="640" height="400" rx="16" fill={C.paper} />
       {/* a fictional coastline: land shaded, open water in the lower right */}
-      <path d="M0 0H640V286C 604 300, 586 334, 548 348 C 512 362, 500 392, 470 400 H0 Z" fill={C.mist} />
+      <path d="M0 0H640V286C 604 300, 586 334, 548 348 C 512 362, 500 392, 470 400 H0 Z" fill={C.shade} />
 
       {/* isobars */}
       {on("isobars") && (
@@ -243,7 +243,7 @@ export function SurfaceAnalysis({ highlight, showLabels = true, showWind = true,
           {isobarPaths}
         </g>
       )}
-      <g fill="none" stroke={C.navy} strokeWidth={on("isobars") ? 2.4 : 1.6}>
+      <g fill="none" stroke={C.ink} strokeWidth={on("isobars") ? 2.4 : 1.6}>
         {isobarPaths}
       </g>
       {LOW.rings.map(([rx, ry, v]) => value(...ringPoint(LOW.c, rx, ry, -60), v))}
@@ -253,7 +253,7 @@ export function SurfaceAnalysis({ highlight, showLabels = true, showWind = true,
       {showWind && (
         <g>
           {[...LOW_WIND, ...HIGH_WIND].map((w, i) => (
-            <Arrow key={i} from={w.from} to={w.to} color={C.inkSoft} width={2} head={8} />
+            <Arrow key={i} from={w.from} to={w.to} color={C.soft} width={2} head={8} />
           ))}
         </g>
       )}
@@ -261,10 +261,10 @@ export function SurfaceAnalysis({ highlight, showLabels = true, showWind = true,
       {/* fronts: highlight glow underneath, then line and symbols */}
       {on("cold-front") && <path d={smoothPath(COLD_FRONT)} {...glow} />}
       {on("warm-front") && <path d={smoothPath(WARM_FRONT)} {...glow} />}
-      <path d={smoothPath(WARM_FRONT)} fill="none" stroke={C.alert} strokeWidth={4} strokeLinecap="round" />
-      <path d={WARM_SYMBOLS} fill={C.alert} />
-      <path d={smoothPath(COLD_FRONT)} fill="none" stroke={C.sky} strokeWidth={4} strokeLinecap="round" />
-      <path d={COLD_SYMBOLS} fill={C.sky} />
+      <path d={smoothPath(WARM_FRONT)} fill="none" stroke={C.bad} strokeWidth={4} strokeLinecap="round" />
+      <path d={WARM_SYMBOLS} fill={C.bad} />
+      <path d={smoothPath(COLD_FRONT)} fill="none" stroke={C.main} strokeWidth={4} strokeLinecap="round" />
+      <path d={COLD_SYMBOLS} fill={C.main} />
 
       <PressureCenter c={LOW.c} letter="L" on={on("low")} />
       <PressureCenter c={HIGH.c} letter="H" on={on("high")} />
@@ -287,8 +287,8 @@ export function SurfaceAnalysis({ highlight, showLabels = true, showWind = true,
         </g>
       )}
 
-      <rect x="16" y="362" width="214" height="24" rx="12" fill={C.navy} />
-      <text x="123" y="378.5" fontSize="13" fontWeight="700" textAnchor="middle" fill={C.cloud} className="font-display">
+      <rect x="16" y="362" width="214" height="24" rx="5" fill={C.halo} />
+      <text x="123" y="378.5" fontSize="13" fontWeight="700" textAnchor="middle" fill={C.ink} className="font-display">
         Example data, not live weather
       </text>
 
@@ -422,9 +422,9 @@ export function FrontCrossSection({ type = "cold", highlight, showLabels = true,
   const active = hotspot?.selected ?? highlight;
   const on = (id) => active === id;
   const labels = showLabels && !hotspot;
-  const text = (id, size = 14) => ({ size, weight: on(id) ? 700 : 600, color: on(id) ? C.skyInk : C.navy });
-  const tint = { fill: C.sky, fillOpacity: 0.22, stroke: C.sky, strokeWidth: 3, strokeLinejoin: "round" };
-  const airGlow = { fill: "none", stroke: C.sky, strokeWidth: 12, strokeOpacity: 0.7, strokeLinejoin: "round" };
+  const text = (id, size = 14) => ({ size, weight: on(id) ? 700 : 600, color: on(id) ? C.mainText : C.ink });
+  const tint = { fill: C.main, fillOpacity: 0.22, stroke: C.main, strokeWidth: 3, strokeLinejoin: "round" };
+  const airGlow = { fill: "none", stroke: C.main, strokeWidth: 12, strokeOpacity: 0.7, strokeLinejoin: "round" };
   const surfaceD = smoothPath(fx.surface);
 
   return (
@@ -436,8 +436,8 @@ export function FrontCrossSection({ type = "cold", highlight, showLabels = true,
       </defs>
       <g clipPath={`url(#fx-frame-${kind})`}>
         {/* air masses; a highlighted one glows along its edge so it keeps its warm or cold color */}
-        <path d={fx.regions.warm} fill={C.alertSoft} />
-        <path d={fx.regions.cold} fill={C.skySoft} />
+        <path d={fx.regions.warm} fill={C.badFill} />
+        <path d={fx.regions.cold} fill={C.mainFill} />
         {on("warm-air") && <path d={fx.regions.warm} {...airGlow} />}
         {on("cold-air") && <path d={fx.regions.cold} {...airGlow} />}
 
@@ -449,34 +449,34 @@ export function FrontCrossSection({ type = "cold", highlight, showLabels = true,
           </g>
         ) : (
           <g>
-            <g fill="none" stroke={on("clouds") ? C.sky : C.navy} strokeWidth={on("clouds") ? 3 : 2.2} strokeLinecap="round">
+            <g fill="none" stroke={on("clouds") ? C.main : C.ink} strokeWidth={on("clouds") ? 3 : 2.2} strokeLinecap="round">
               {CIRRUS_WISPS.map((d) => (
                 <path key={d} d={d} />
               ))}
             </g>
-            <CloudShape parts={[{ d: smoothPath(CS_POINTS, true) }]} on={on("clouds")} outline={C.inkMuted} width={1.4} />
-            <CloudShape parts={[{ d: smoothPath(AS_POINTS, true) }]} on={on("clouds")} fill={C.line} />
-            <CloudShape parts={[{ d: smoothPath(NS_POINTS, true) }]} on={on("clouds")} fill={C.lineStrong} />
+            <CloudShape parts={[{ d: smoothPath(CS_POINTS, true) }]} on={on("clouds")} outline={C.muted} width={1.4} />
+            <CloudShape parts={[{ d: smoothPath(AS_POINTS, true) }]} on={on("clouds")} fill={C.faint} />
+            <CloudShape parts={[{ d: smoothPath(NS_POINTS, true) }]} on={on("clouds")} fill={C.grid} />
           </g>
         )}
 
         {/* precipitation */}
         {on("precipitation") && <path d={fx.rainArea} {...tint} strokeWidth={2.5} strokeDasharray="6 4" />}
-        <path d={rainPath(fx.rain)} stroke={C.skyInk} strokeWidth={on("precipitation") ? 2.6 : 2} strokeLinecap="round" />
+        <path d={rainPath(fx.rain)} stroke={C.mainText} strokeWidth={on("precipitation") ? 2.6 : 2} strokeLinecap="round" />
 
         {/* frontal surface */}
-        {on("frontal-surface") && <path d={surfaceD} fill="none" stroke={C.sky} strokeWidth={14} strokeOpacity={0.45} strokeLinecap="round" />}
-        <path d={surfaceD} fill="none" stroke={on("frontal-surface") ? C.skyInk : C.navy} strokeWidth={3} strokeLinecap="round" />
+        {on("frontal-surface") && <path d={surfaceD} fill="none" stroke={C.main} strokeWidth={14} strokeOpacity={0.45} strokeLinecap="round" />}
+        <path d={surfaceD} fill="none" stroke={on("frontal-surface") ? C.mainText : C.ink} strokeWidth={3} strokeLinecap="round" />
 
         {/* ground */}
-        <rect x="0" y={GROUND} width="640" height={360 - GROUND} fill={C.navy} />
+        <rect x="0" y={GROUND} width="640" height={360 - GROUND} fill={C.land} />
       </g>
 
-      <Arrow from={fx.arrow.from} to={fx.arrow.to} color={C.navy} width={3} head={12} />
-      <Label x={fx.arrow.label[0]} y={fx.arrow.label[1]} size={13} weight={600} color={C.navy}>
+      <Arrow from={fx.arrow.from} to={fx.arrow.to} color={C.ink} width={3} head={12} />
+      <Label x={fx.arrow.label[0]} y={fx.arrow.label[1]} size={13} weight={600} color={C.ink}>
         Front moves this way
       </Label>
-      <Label x={624} y={344} anchor="end" size={13} weight={600} color={C.cloud} halo={null}>
+      <Label x={624} y={344} anchor="end" size={13} weight={600} color={C.ink} halo={null}>
         Not to scale
       </Label>
 
@@ -502,7 +502,7 @@ export function FrontCrossSection({ type = "cold", highlight, showLabels = true,
             <Label x={600} y={222} {...text("clouds", 13)}>
               cumulus
             </Label>
-            <Label x={426} y={344} size={13} weight={on("precipitation") ? 700 : 600} color={C.cloud} halo={null}>
+            <Label x={426} y={344} size={13} weight={on("precipitation") ? 700 : 600} color={C.paper} halo={null}>
               Heavy showers
             </Label>
           </g>
@@ -530,7 +530,7 @@ export function FrontCrossSection({ type = "cold", highlight, showLabels = true,
             <Label x={318} y={224} {...text("clouds")}>
               Nimbostratus
             </Label>
-            <Label x={312} y={344} size={13} weight={on("precipitation") ? 700 : 600} color={C.cloud} halo={null}>
+            <Label x={312} y={344} size={13} weight={on("precipitation") ? 700 : 600} color={C.paper} halo={null}>
               Steady rain
             </Label>
           </g>
@@ -645,16 +645,16 @@ export function CloudTypes({ highlight, showLabels = true, showHeights = true, a
   const active = hotspot?.selected ?? highlight;
   const on = (id) => active === id;
   const labels = showLabels && !hotspot;
-  const name = (id) => ({ size: 14, weight: on(id) ? 700 : 600, color: on(id) ? C.skyInk : C.navy });
-  const other = { size: 14, weight: 600, color: C.navy };
+  const name = (id) => ({ size: 14, weight: on(id) ? 700 : 600, color: on(id) ? C.mainText : C.ink });
+  const other = { size: 14, weight: 600, color: C.ink };
 
   return (
     <DiagramFrame viewBox="0 0 640 420" alt={alt} hotspot={hotspot}>
-      <rect x="0" y="0" width="640" height="420" rx="16" fill={C.cloud} />
-      <path d={`M0 ${CT_GROUND}H640V404Q640 420 624 420H16Q0 420 0 404Z`} fill={C.navy} />
+      <rect x="0" y="0" width="640" height="420" rx="16" fill={C.paper} />
+      <path d={`M0 ${CT_GROUND}H640V404Q640 420 624 420H16Q0 420 0 404Z`} fill={C.land} />
 
       {/* family boundaries */}
-      <g stroke={C.lineStrong} strokeWidth={1.4} strokeDasharray="6 6">
+      <g stroke={C.grid} strokeWidth={1.4} strokeDasharray="6 6">
         {[20000, 6500].map((ft) => (
           <line key={ft} x1="112" y1={ftToY(ft)} x2="640" y2={ftToY(ft)} />
         ))}
@@ -662,19 +662,19 @@ export function CloudTypes({ highlight, showLabels = true, showHeights = true, a
 
       {showHeights && (
         <g>
-          <line x1="112" y1={ftToY(40000)} x2="112" y2={CT_GROUND} stroke={C.inkMuted} strokeWidth={1.6} />
+          <line x1="112" y1={ftToY(40000)} x2="112" y2={CT_GROUND} stroke={C.muted} strokeWidth={1.6} />
           {[40000, 20000, 6500].map((ft) => (
             <g key={ft}>
-              <line x1="106" y1={ftToY(ft)} x2="112" y2={ftToY(ft)} stroke={C.inkMuted} strokeWidth={1.6} />
-              <Label x={102} y={ftToY(ft) + 4.5} anchor="end" size={13} color={C.inkSoft} halo={C.cloud}>
+              <line x1="106" y1={ftToY(ft)} x2="112" y2={ftToY(ft)} stroke={C.muted} strokeWidth={1.6} />
+              <Label x={102} y={ftToY(ft) + 4.5} anchor="end" size={13} color={C.soft} halo={C.paper}>
                 {`${ft.toLocaleString("en-US")} ft`}
               </Label>
             </g>
           ))}
-          <Label x={102} y={406} anchor="end" size={13} color={C.cloud} halo={null}>
+          <Label x={102} y={406} anchor="end" size={13} color={C.ink} halo={null}>
             Surface
           </Label>
-          <Label x={12} y={26} anchor="start" size={13} color={C.inkSoft} halo={C.cloud}>
+          <Label x={12} y={26} anchor="start" size={13} color={C.soft} halo={C.paper}>
             Rough heights above ground
           </Label>
         </g>
@@ -686,37 +686,37 @@ export function CloudTypes({ highlight, showLabels = true, showHeights = true, a
             const mid = (ftToY(b.top) + ftToY(b.bottom)) / 2;
             return (
               <g key={b.name}>
-                <Label x={54} y={mid + (showHeights ? 14 : 0)} size={14} weight={700} color={C.inkSoft} halo={C.cloud}>
+                <Label x={54} y={mid + (showHeights ? 14 : 0)} size={14} weight={700} color={C.soft} halo={C.paper}>
                   {b.name}
                 </Label>
-                <Label x={54} y={mid + (showHeights ? 30 : 16)} size={13} color={C.inkSoft} halo={C.cloud}>
+                <Label x={54} y={mid + (showHeights ? 30 : 16)} size={13} color={C.soft} halo={C.paper}>
                   clouds
                 </Label>
               </g>
             );
           })}
-          <Label x={556} y={30} size={13} weight={700} color={C.inkSoft} halo={C.cloud}>
+          <Label x={556} y={30} size={13} weight={700} color={C.soft} halo={C.paper}>
             Vertical development
           </Label>
         </g>
       )}
 
       {/* high */}
-      <g fill="none" stroke={on("cirrus") ? C.sky : C.navy} strokeWidth={on("cirrus") ? 3.2 : 2.4} strokeLinecap="round">
+      <g fill="none" stroke={on("cirrus") ? C.main : C.ink} strokeWidth={on("cirrus") ? 3.2 : 2.4} strokeLinecap="round">
         {CT_CIRRUS.map((d) => (
           <path key={d} d={d} />
         ))}
       </g>
-      <CloudShape parts={[{ d: smoothPath(CT_CIRROSTRATUS, true) }]} outline={C.inkMuted} width={1.4} />
+      <CloudShape parts={[{ d: smoothPath(CT_CIRROSTRATUS, true) }]} outline={C.muted} width={1.4} />
       {/* middle */}
-      <CloudShape parts={[{ d: smoothPath(CT_ALTOSTRATUS, true) }]} on={on("altostratus")} fill={C.line} />
+      <CloudShape parts={[{ d: smoothPath(CT_ALTOSTRATUS, true) }]} on={on("altostratus")} fill={C.faint} />
       <CloudShape parts={CT_ALTOCUMULUS} on={on("altocumulus")} />
       {/* low */}
-      <CloudShape parts={CT_STRATOCUMULUS} fill={C.mist} />
-      <CloudShape parts={CT_STRATUS} on={on("stratus")} fill={C.lineStrong} />
+      <CloudShape parts={CT_STRATOCUMULUS} fill={C.shade} />
+      <CloudShape parts={CT_STRATUS} on={on("stratus")} fill={C.grid} />
       {/* vertical development */}
       <CloudShape parts={CT_CUMULUS} on={on("cumulus")} />
-      <path d={rainPath(CT_RAIN)} stroke={C.skyInk} strokeWidth={2} strokeLinecap="round" />
+      <path d={rainPath(CT_RAIN)} stroke={C.mainText} strokeWidth={2} strokeLinecap="round" />
       <CloudShape parts={CT_CUMULONIMBUS} on={on("cumulonimbus")} />
 
       {labels && (

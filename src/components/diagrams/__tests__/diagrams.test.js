@@ -88,6 +88,21 @@ describe("diagram library", () => {
   });
 });
 
+describe("the drag graph", () => {
+  const draw = (props) => renderToStaticMarkup(<Diagram name="drag-curve" alt="x" {...props} />);
+
+  it("marks the lowest drag when it teaches", () => {
+    expect(draw({})).toContain("least total drag");
+    expect(draw({})).toContain("--dg-good");
+  });
+
+  it("doesn't point at the answer when it is a question", () => {
+    const html = draw({ hotspot: { selected: null, onSelect: () => {} } });
+    expect(html).not.toContain("least total drag");
+    expect(html).not.toContain("--dg-good");
+  });
+});
+
 describe("performance drawings", () => {
   const html = (name, props) => renderToStaticMarkup(<Diagram name={name} props={props} alt="x" />);
 

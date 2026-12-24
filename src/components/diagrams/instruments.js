@@ -4,21 +4,21 @@ import { C, DiagramFrame, HotspotLayer, Label, targetList } from "./primitives";
 
 // Each face draws into a 200 x 200 box so faces can be reused inside the instrument panel.
 
-const FACE = "#0b1f33";
-const MARK = "var(--color-cloud)";
+const FACE = C.halo;
+const MARK = C.ink;
 
 function Case({ children }) {
   return (
     <g>
-      <rect x="2" y="2" width="196" height="196" rx="26" fill="var(--color-navy-800)" />
-      <circle cx="100" cy="100" r="94" fill={FACE} stroke="rgb(244 247 250 / 0.22)" strokeWidth="3" />
+      <rect x="2" y="2" width="196" height="196" rx="22" fill={C.shade} />
+      <circle cx="100" cy="100" r="94" fill={FACE} stroke={C.grid} strokeWidth="2" />
       {[
         [16, 16],
         [184, 16],
         [16, 184],
         [184, 184],
       ].map(([x, y]) => (
-        <circle key={`${x}${y}`} cx={x} cy={y} r="4" fill="rgb(244 247 250 / 0.18)" />
+        <circle key={`${x}${y}`} cx={x} cy={y} r="4" fill={C.grid} />
       ))}
       {children}
     </g>
@@ -48,7 +48,7 @@ function Needle({ angle, length = 74, tail = 16, width = 4, color = MARK }) {
 }
 
 function Hub() {
-  return <circle cx="100" cy="100" r="6" fill="var(--color-navy-800)" stroke={MARK} strokeWidth="1.5" />;
+  return <circle cx="100" cy="100" r="6" fill={C.faint} stroke={MARK} strokeWidth="1.5" />;
 }
 
 function Caption({ y, children, size = 7.5 }) {
@@ -69,12 +69,12 @@ export function AirspeedFace({ knots = 100 }) {
   return (
     <Case>
       <path d={arcPath(100, 100, 63, asiAngle(ASI.white[0]), asiAngle(ASI.white[1]))} fill="none" stroke={MARK} strokeWidth="5" />
-      <path d={arcPath(100, 100, 74, asiAngle(ASI.green[0]), asiAngle(ASI.green[1]))} fill="none" stroke="var(--color-success)" strokeWidth="8" />
-      <path d={arcPath(100, 100, 74, asiAngle(ASI.yellow[0]), asiAngle(ASI.yellow[1]))} fill="none" stroke="var(--color-amber)" strokeWidth="8" />
+      <path d={arcPath(100, 100, 74, asiAngle(ASI.green[0]), asiAngle(ASI.green[1]))} fill="none" stroke="var(--dg-good)" strokeWidth="8" />
+      <path d={arcPath(100, 100, 74, asiAngle(ASI.yellow[0]), asiAngle(ASI.yellow[1]))} fill="none" stroke="var(--dg-main)" strokeWidth="8" />
       {(() => {
         const [x1, y1] = polar(100, 100, 66, asiAngle(ASI.red));
         const [x2, y2] = polar(100, 100, 84, asiAngle(ASI.red));
-        return <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--color-alert)" strokeWidth="4" />;
+        return <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--dg-bad)" strokeWidth="4" />;
       })()}
       {tickLines(range({ from: 40, to: 200, every: 10 }), asiAngle, 80, 88, 1.4)}
       {tickLines(nums, asiAngle, 76, 88, 2.4)}
@@ -111,17 +111,17 @@ export function AttitudeFace({ pitch = 0, bank = 0 }) {
       </defs>
       <g clipPath="url(#ai-clip)">
         <g transform={`rotate(${r2(-b)} 100 100) translate(0 ${r2(p * PX)})`}>
-          <rect x="-60" y="-160" width="320" height="260" fill="var(--color-sky)" />
-          <rect x="-60" y="100" width="320" height="260" fill="var(--color-amber-ink)" />
-          <line x1="-60" y1="100" x2="260" y2="100" stroke="white" strokeWidth="2.5" />
+          <rect x="-60" y="-160" width="320" height="260" fill="var(--dg-sky)" />
+          <rect x="-60" y="100" width="320" height="260" fill="var(--dg-earth)" />
+          <line x1="-60" y1="100" x2="260" y2="100" stroke={C.ink} strokeWidth="2.5" />
           {[-20, -15, -10, -5, 5, 10, 15, 20].map((d) => {
             const y = 100 - d * PX;
             const half = d % 10 === 0 ? 22 : 11;
             return (
               <g key={d}>
-                <line x1={100 - half} y1={y} x2={100 + half} y2={y} stroke="white" strokeWidth="1.8" />
+                <line x1={100 - half} y1={y} x2={100 + half} y2={y} stroke={C.ink} strokeWidth="1.8" />
                 {d % 10 === 0 && (
-                  <text x={100 + half + 4} y={y + 3.5} fontSize="9" fontWeight="700" fill="white" className="font-mono">
+                  <text x={100 + half + 4} y={y + 3.5} fontSize="9" fontWeight="700" fill={C.ink} className="font-mono">
                     {Math.abs(d)}
                   </text>
                 )}
@@ -129,7 +129,7 @@ export function AttitudeFace({ pitch = 0, bank = 0 }) {
             );
           })}
           {/* bank pointer on the rotating card */}
-          <path d="M100 26 L94 38 L106 38 Z" fill="white" />
+          <path d="M100 26 L94 38 L106 38 Z" fill={C.ink} />
         </g>
       </g>
       {/* fixed bank scale on the case */}
@@ -145,8 +145,8 @@ export function AttitudeFace({ pitch = 0, bank = 0 }) {
         return <line key={d} x1={x1} y1={y1} x2={x2} y2={y2} stroke={MARK} strokeWidth="2.6" />;
       })}
       {/* fixed miniature airplane */}
-      <path d="M56 100 L84 100 L92 108 L100 100 L108 108 L116 100 L144 100" fill="none" stroke="var(--color-amber)" strokeWidth="4.5" strokeLinejoin="round" strokeLinecap="round" />
-      <circle cx="100" cy="100" r="3.5" fill="var(--color-amber)" />
+      <path d="M56 100 L84 100 L92 108 L100 100 L108 108 L116 100 L144 100" fill="none" stroke="var(--dg-main)" strokeWidth="4.5" strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx="100" cy="100" r="3.5" fill="var(--dg-main)" />
     </Case>
   );
 }
@@ -169,7 +169,7 @@ export function AltimeterFace({ feet = 3000, setting = 29.92 }) {
           </text>
         );
       })}
-      <rect x="120" y="92" width="38" height="16" rx="3" fill="var(--color-navy-800)" stroke={MARK} strokeWidth="1" />
+      <rect x="120" y="92" width="38" height="16" rx="3" fill={C.faint} stroke={MARK} strokeWidth="1" />
       <text x="139" y="104" textAnchor="middle" fontSize="9.5" fontWeight="700" fill={MARK} className="font-mono">
         {Number(setting).toFixed(2)}
       </text>
@@ -181,7 +181,7 @@ export function AltimeterFace({ feet = 3000, setting = 29.92 }) {
       </Caption>
       {ft < 10000 && (
         <g>
-          <rect x="84" y="138" width="32" height="10" rx="1.5" fill="white" />
+          <rect x="84" y="138" width="32" height="10" rx="1.5" fill={C.ink} />
           {[0, 1, 2, 3, 4, 5].map((i) => (
             <path key={i} d={`M${86 + i * 5.5} 148 l5 -10`} stroke={FACE} strokeWidth="2" />
           ))}
@@ -236,7 +236,7 @@ export function TurnCoordinatorFace({ turnRate = 0, ball = 0 }) {
         2 MIN
       </Caption>
       {/* inclinometer */}
-      <path d={`M56 ${tubeY(56)} Q100 149 144 ${tubeY(144)}`} fill="none" stroke="rgb(244 247 250 / 0.85)" strokeWidth="14" strokeLinecap="round" />
+      <path d={`M56 ${tubeY(56)} Q100 149 144 ${tubeY(144)}`} fill="none" stroke={C.bright} strokeWidth="14" strokeLinecap="round" />
       <line x1="92" y1="126" x2="92" y2="148" stroke={FACE} strokeWidth="1.5" />
       <line x1="108" y1="126" x2="108" y2="148" stroke={FACE} strokeWidth="1.5" />
       <circle cx={r2(bx)} cy={r2(tubeY(bx))} r="6" fill={FACE} />
@@ -272,7 +272,7 @@ export function HeadingFace({ heading = 360 }) {
               textAnchor="middle"
               fontSize={t.length === 1 && /[NESW]/.test(t) ? 16 : 13}
               fontWeight="700"
-              fill={/[NESW]/.test(t) ? "var(--color-amber)" : MARK}
+              fill={/[NESW]/.test(t) ? "var(--dg-second)" : MARK}
               className="font-mono"
             >
               {t}
@@ -284,10 +284,10 @@ export function HeadingFace({ heading = 360 }) {
         const [x, y] = polar(100, 100, 91, d);
         return <circle key={d} cx={x} cy={y} r="2.2" fill={MARK} />;
       })}
-      <path d="M100 14 L94 4 L106 4 Z" fill="var(--color-amber)" />
-      <line x1="100" y1="12" x2="100" y2="26" stroke="var(--color-amber)" strokeWidth="3" />
+      <path d="M100 14 L94 4 L106 4 Z" fill="var(--dg-second)" />
+      <line x1="100" y1="12" x2="100" y2="26" stroke="var(--dg-second)" strokeWidth="3" />
       {/* fixed aircraft symbol */}
-      <path d="M100 66 L104 90 L132 104 L132 110 L104 104 L103 124 L112 131 L112 135 L100 132 L88 135 L88 131 L97 124 L96 104 L68 110 L68 104 L96 90 Z" fill="var(--color-amber)" />
+      <path d="M100 66 L104 90 L132 104 L132 110 L104 104 L103 124 L112 131 L112 135 L100 132 L88 135 L88 131 L97 124 L96 104 L68 110 L68 104 L96 90 Z" fill="var(--dg-second)" />
     </Case>
   );
 }
@@ -416,13 +416,13 @@ export function InstrumentPanel({ knots = 100, pitch = 0, bank = 0, feet = 3000,
   const labelled = showLabels && !hotspot;
   return (
     <DiagramFrame viewBox={`0 0 660 ${labelled ? 500 : 470}`} alt={alt} hotspot={hotspot}>
-      <rect x="0" y="0" width="660" height={labelled ? 500 : 470} rx="24" fill="var(--color-navy)" />
+      <rect x="0" y="0" width="660" height={labelled ? 500 : 470} rx="24" fill="var(--dg-ink)" />
       {SLOTS.map(([id, x, y, name]) => (
         <g key={id}>
-          {active === id && <rect x={x - 6} y={y - 6} width="212" height="212" rx="30" fill="none" stroke="var(--color-sky)" strokeWidth="4" />}
+          {active === id && <rect x={x - 6} y={y - 6} width="212" height="212" rx="30" fill="none" stroke="var(--dg-main)" strokeWidth="4" />}
           <g transform={`translate(${x} ${y})`}>{faces[id]}</g>
           {labelled && (
-            <Label x={x + 100} y={y + 222} size={14} color={C.cloud} halo={null}>
+            <Label x={x + 100} y={y + 222} size={14} color={C.paper} halo={null}>
               {name}
             </Label>
           )}
