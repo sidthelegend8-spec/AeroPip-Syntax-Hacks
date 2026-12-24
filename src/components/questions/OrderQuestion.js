@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo } from "react";
 import { Reorder, useReducedMotion } from "framer-motion";
-import { ChevronDown, ChevronUp, GripVertical } from "lucide-react";
+import { ChevronDown, ChevronUp, GripVertical } from "@/components/icons";
 import { hashSeed, seededShuffle } from "@/lib/practice";
 
 /** Arrange steps in order by dragging or with the move buttons. Response is the array of item ids. */
@@ -40,15 +40,15 @@ export function OrderQuestion({ question, response, onChange, result, seedKey })
             value={id}
             dragListener={!locked}
             transition={reduceMotion ? { duration: 0 } : undefined}
-            className={`flex min-h-14 touch-pan-y select-none items-center gap-3 rounded-control bg-white px-3 py-2 ring-1 ring-inset ${
-              locked ? (verdict ? "ring-2 ring-success bg-success-soft" : "ring-2 ring-alert bg-alert-soft") : "ring-line-strong active:shadow-lift"
+            className={`flex min-h-14 touch-pan-y select-none items-center gap-3 rounded-control bg-card px-3 py-2 ring-1 ring-inset ${
+              locked ? (verdict ? "ring-2 ring-good bg-good-bg" : "ring-2 ring-bad bg-bad-bg") : "ring-rim active:shadow-lift"
             }`}
           >
-            <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-mist font-mono text-sm font-bold text-ink-soft">
+            <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-key font-mono text-sm font-bold text-soft">
               {index + 1}
             </span>
-            {!locked && <GripVertical aria-hidden="true" className="h-5 w-5 shrink-0 cursor-grab text-ink-muted" />}
-            <span className="flex-1 leading-snug text-navy">
+            {!locked && <GripVertical aria-hidden="true" className="h-5 w-5 shrink-0 cursor-grab text-muted" />}
+            <span className="flex-1 leading-snug text-ink">
               {byId[id].text}
               {locked && <span className="sr-only">{verdict ? " (correct position)" : " (wrong position)"}</span>}
             </span>
@@ -59,7 +59,7 @@ export function OrderQuestion({ question, response, onChange, result, seedKey })
                   onClick={() => move(index, -1)}
                   disabled={index === 0}
                   aria-label={`Move "${byId[id].text}" up`}
-                  className="grid h-7 w-9 place-items-center rounded-md text-ink-soft hover:bg-mist disabled:opacity-30"
+                  className="grid h-7 w-9 place-items-center rounded-md text-soft hover:bg-key disabled:opacity-30"
                 >
                   <ChevronUp aria-hidden="true" className="h-4 w-4" />
                 </button>
@@ -68,7 +68,7 @@ export function OrderQuestion({ question, response, onChange, result, seedKey })
                   onClick={() => move(index, 1)}
                   disabled={index === order.length - 1}
                   aria-label={`Move "${byId[id].text}" down`}
-                  className="grid h-7 w-9 place-items-center rounded-md text-ink-soft hover:bg-mist disabled:opacity-30"
+                  className="grid h-7 w-9 place-items-center rounded-md text-soft hover:bg-key disabled:opacity-30"
                 >
                   <ChevronDown aria-hidden="true" className="h-4 w-4" />
                 </button>

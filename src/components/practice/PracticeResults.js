@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Check, CircleMinus, Info, RotateCcw, X, Zap } from "lucide-react";
+import { Check, CircleMinus, Info, RotateCcw, X } from "@/components/icons";
 import { AchievementBadge } from "@/components/progress/AchievementBadge";
 import { correctAnswerText } from "@/components/questions/answer-text";
 import { FeedbackCard } from "@/components/reports/ReportButtons";
@@ -33,48 +33,48 @@ export function PracticeResults({ mode, items, summary, catalog, onRestart, scop
     .sort((a, b) => a.pct - b.pct);
 
   return (
-    <main className="min-h-dvh bg-cloud pb-16">
-      <section className="bg-navy bg-graticule text-cloud">
+    <main className="min-h-dvh bg-ground pb-16">
+      <section className="border-b border-hair bg-rail text-ink">
         <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
-          <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-sky">{PRACTICE_MODE_INFO[mode].title} results</p>
+          <p className="font-display text-sm font-medium text-link">{PRACTICE_MODE_INFO[mode].title} results</p>
           <div className="mt-4 flex flex-wrap items-center gap-6">
-            <ProgressRing value={correct} max={total} size={128} stroke={10} tone={accuracy >= 80 ? "success" : "sky"} dark label={`Score ${correct} of ${total}`}>
+            <ProgressRing value={correct} max={total} size={128} stroke={10} tone={accuracy >= 80 ? "success" : "sky"} label={`Score ${correct} of ${total}`}>
               <span>
-                <span className="block font-mono text-3xl font-bold tabular">{accuracy}%</span>
-                <span className="block text-xs text-cloud/70">accuracy</span>
+                <span className="block tabular text-3xl font-bold">{accuracy}%</span>
+                <span className="block text-xs text-muted">accuracy</span>
               </span>
             </ProgressRing>
             <dl className="grid flex-1 grid-cols-3 gap-3">
               <div>
-                <dt className="text-xs text-cloud/70">Score</dt>
-                <dd className="font-mono text-2xl font-bold tabular">
+                <dt className="text-xs text-muted">Score</dt>
+                <dd className="tabular text-2xl font-bold">
                   {correct}/{total}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-cloud/70">Time</dt>
-                <dd className="font-mono text-2xl font-bold tabular">
+                <dt className="text-xs text-muted">Time</dt>
+                <dd className="tabular text-2xl font-bold">
                   {minutes}:{String(seconds).padStart(2, "0")}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-cloud/70">XP earned</dt>
-                <dd className="inline-flex items-center gap-1 font-mono text-2xl font-bold text-amber tabular">
-                  <Zap aria-hidden="true" className="h-5 w-5" />+{event.xp}
+                <dt className="text-xs text-muted">XP earned</dt>
+                <dd className="inline-flex items-center gap-1 tabular text-2xl font-bold text-warn">
+                  +{event.xp}
                 </dd>
               </div>
             </dl>
           </div>
-          <p className="mt-4 text-sm text-cloud/70">{xpNote(mode, total, event.xp, correct)}</p>
-          {mode === "review" && correct > 0 && <p className="mt-1 text-sm text-cloud">Cleared {correct} question{correct === 1 ? "" : "s"} from your review list.</p>}
-          {timedOut && <p className="mt-2 rounded-control bg-alert/20 px-3 py-2 text-sm text-cloud">Time ran out. Questions you didn&apos;t reach count as incorrect.</p>}
+          <p className="mt-4 text-sm text-muted">{xpNote(mode, total, event.xp, correct)}</p>
+          {mode === "review" && correct > 0 && <p className="mt-1 text-sm text-ink">Cleared {correct} question{correct === 1 ? "" : "s"} from your review list.</p>}
+          {timedOut && <p className="mt-2 rounded-control bg-bad/20 px-3 py-2 text-sm text-ink">Time ran out. Questions you didn&apos;t reach count as incorrect.</p>}
         </div>
       </section>
 
       <div className="mx-auto grid max-w-4xl gap-6 px-4 pt-8 sm:px-6">
         {newAchievements.length > 0 && (
-          <section className="rounded-card border border-amber/50 bg-amber-soft p-5" aria-labelledby="practice-badges">
-            <h2 id="practice-badges" className="font-display text-sm font-semibold uppercase tracking-[0.16em] text-amber-ink">
+          <section className="rounded-card border border-warn/50 bg-warn-bg p-5" aria-labelledby="practice-badges">
+            <h2 id="practice-badges" className="font-display text-sm font-medium text-warn">
               Achievement unlocked
             </h2>
             <ul className="mt-3 grid gap-3">
@@ -82,8 +82,8 @@ export function PracticeResults({ mode, items, summary, catalog, onRestart, scop
                 <li key={a.id} className="flex items-center gap-3">
                   <AchievementBadge achievement={a} size="sm" />
                   <span>
-                    <span className="block font-display font-semibold text-navy">{a.title}</span>
-                    <span className="block text-sm text-ink-soft">{a.description}</span>
+                    <span className="block font-display font-semibold text-ink">{a.title}</span>
+                    <span className="block text-sm text-soft">{a.description}</span>
                   </span>
                 </li>
               ))}
@@ -92,16 +92,16 @@ export function PracticeResults({ mode, items, summary, catalog, onRestart, scop
         )}
 
         <div className="grid gap-6 md:grid-cols-2">
-          <section className="rounded-card border border-line bg-white p-5 shadow-card" aria-labelledby="by-lesson">
-            <h2 id="by-lesson" className="text-lg font-semibold text-navy">
+          <section className="rounded-card bg-card p-5 shadow-card" aria-labelledby="by-lesson">
+            <h2 id="by-lesson" className="text-lg font-semibold text-ink">
               By topic
             </h2>
             <ul className="mt-4 grid gap-4">
               {Object.entries(byLesson).map(([id, r]) => (
                 <li key={id}>
                   <div className="flex items-baseline justify-between gap-3 text-sm">
-                    <span className="font-medium text-navy">{lessonInfo[id]?.title ?? id}</span>
-                    <span className="font-mono font-bold text-navy tabular">
+                    <span className="font-medium text-ink">{lessonInfo[id]?.title ?? id}</span>
+                    <span className="tabular font-bold text-ink">
                       {r.correct}/{r.total}
                     </span>
                   </div>
@@ -111,27 +111,27 @@ export function PracticeResults({ mode, items, summary, catalog, onRestart, scop
             </ul>
           </section>
 
-          <section className="rounded-card border border-line bg-white p-5 shadow-card" aria-labelledby="recs">
-            <h2 id="recs" className="text-lg font-semibold text-navy">
+          <section className="rounded-card bg-card p-5 shadow-card" aria-labelledby="recs">
+            <h2 id="recs" className="text-lg font-semibold text-ink">
               What to review next
             </h2>
             {recs.length === 0 ? (
-              <p className="mt-2 text-sm text-ink-soft">No concept in this set fell below 70%. Keep the streak going with a lesson or a timed set.</p>
+              <p className="mt-2 text-sm text-soft">No concept in this set fell below 70%. Keep the streak going with a lesson or a timed set.</p>
             ) : (
               <ul className="mt-3 grid gap-2">
                 {recs.map((r) => {
                   const l = lessonInfo[r.lessonId];
                   return (
-                    <li key={r.conceptId} className="rounded-control bg-mist p-3">
-                      <p className="font-medium text-navy">{catalog.concepts[r.conceptId]?.label}</p>
-                      <p className="text-xs text-ink-soft">
+                    <li key={r.conceptId} className="rounded-control bg-key p-3">
+                      <p className="font-medium text-ink">{catalog.concepts[r.conceptId]?.label}</p>
+                      <p className="text-xs text-soft">
                         {Math.round(r.accuracy * 100)}% in this set · taught in {l?.title}
                       </p>
                       <div className="mt-1.5 flex gap-3 text-sm font-semibold">
-                        <Link href={`/learn/${l.subjectId}/${l.id}`} className="text-sky-ink hover:underline">
+                        <Link href={`/learn/${l.subjectId}/${l.id}`} className="text-link hover:underline">
                           Revisit lesson
                         </Link>
-                        <Link href={sessionHref("lesson", { subject: l.subjectId, lesson: l.id })} className="text-ink-soft hover:underline">
+                        <Link href={sessionHref("lesson", { subject: l.subjectId, lesson: l.id })} className="text-soft hover:underline">
                           Practice it
                         </Link>
                       </div>
@@ -142,12 +142,12 @@ export function PracticeResults({ mode, items, summary, catalog, onRestart, scop
             )}
             {conceptRows.length > 0 && (
               <details className="mt-4">
-                <summary className="cursor-pointer text-sm font-semibold text-navy">All concepts in this set</summary>
+                <summary className="cursor-pointer text-sm font-semibold text-ink">All concepts in this set</summary>
                 <ul className="mt-2 grid gap-1.5 text-sm">
                   {conceptRows.map((c) => (
                     <li key={c.id} className="flex justify-between gap-3">
-                      <span className="text-ink-soft">{c.label}</span>
-                      <span className="font-mono font-bold text-navy tabular">
+                      <span className="text-soft">{c.label}</span>
+                      <span className="tabular font-bold text-ink">
                         {c.correct}/{c.total}
                       </span>
                     </li>
@@ -158,8 +158,8 @@ export function PracticeResults({ mode, items, summary, catalog, onRestart, scop
           </section>
         </div>
 
-        <section className="rounded-card border border-line bg-white p-5 shadow-card" aria-labelledby="answers">
-          <h2 id="answers" className="text-lg font-semibold text-navy">
+        <section className="rounded-card bg-card p-5 shadow-card" aria-labelledby="answers">
+          <h2 id="answers" className="text-lg font-semibold text-ink">
             Question by question
           </h2>
           <ol className="mt-4 grid gap-3">
@@ -168,29 +168,29 @@ export function PracticeResults({ mode, items, summary, catalog, onRestart, scop
               const state = !a ? "skipped" : a.correct ? "correct" : "wrong";
               const Icon = state === "correct" ? Check : state === "wrong" ? X : CircleMinus;
               return (
-                <li key={it.question.id} className="rounded-control ring-1 ring-inset ring-line">
+                <li key={it.question.id} className="rounded-control ring-1 ring-inset ring-hair">
                   <details className="group">
                     <summary className="flex cursor-pointer list-none items-start gap-3 p-4">
                       <span
-                        className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full ${
-                          state === "correct" ? "bg-success text-white" : state === "wrong" ? "bg-alert text-white" : "bg-mist text-ink-muted"
+                        className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-chip ${
+                          state === "correct" ? "bg-good text-on-good" : state === "wrong" ? "bg-bad text-on-bad" : "bg-key text-muted"
                         }`}
                       >
                         <Icon aria-hidden="true" className="h-4 w-4" />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="sr-only">{state === "correct" ? "Correct. " : state === "wrong" ? "Incorrect. " : "Not answered. "}</span>
-                        <span className="block font-medium leading-snug text-navy">{it.question.prompt}</span>
-                        <span className="mt-0.5 block text-xs text-ink-muted">{lessonInfo[it.lessonId]?.title}</span>
+                        <span className="block font-medium leading-snug text-ink">{it.question.prompt}</span>
+                        <span className="mt-0.5 block text-xs text-muted">{lessonInfo[it.lessonId]?.title}</span>
                       </span>
-                      <span className="text-xs font-semibold text-sky-ink group-open:hidden">Show</span>
+                      <span className="text-xs font-semibold text-link group-open:hidden">Show</span>
                     </summary>
-                    <div className="border-t border-line px-4 py-3 text-sm">
-                      <p className="text-navy">
+                    <div className="border-t border-hair px-4 py-3 text-sm">
+                      <p className="text-ink">
                         <span className="font-semibold">Correct answer: </span>
                         {correctAnswerText(it.question)}
                       </p>
-                      <p className="mt-1 leading-relaxed text-ink-soft">{it.question.explanation}</p>
+                      <p className="mt-1 leading-relaxed text-soft">{it.question.explanation}</p>
                     </div>
                   </details>
                 </li>
@@ -199,8 +199,8 @@ export function PracticeResults({ mode, items, summary, catalog, onRestart, scop
           </ol>
         </section>
 
-        <p className="flex items-start gap-2 text-sm text-ink-soft">
-          <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-sky-ink" />
+        <p className="flex items-start gap-2 text-sm text-soft">
+          <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-link" />
           Practice performance only. {PRACTICE_DISCLAIMER}
         </p>
 

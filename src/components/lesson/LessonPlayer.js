@@ -3,15 +3,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Lock, RotateCcw, X } from "lucide-react";
+import { Lock, RotateCcw, X } from "@/components/icons";
 import { InteractiveWidget } from "@/components/lab/InteractiveWidget";
 import { useProgress } from "@/components/providers/ProgressProvider";
 import { FeedbackPanel } from "@/components/questions/FeedbackPanel";
 import { QuestionView } from "@/components/questions/QuestionView";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
-import { ProgressBar } from "@/components/ui/Progress";
 import { RichText } from "@/components/ui/RichText";
+import { TaxiBar } from "@/components/ui/TaxiBar";
 import { newId } from "@/lib/progress/events";
 import { isLessonUnlocked } from "@/lib/progress/path";
 import { checkAnswer, isResponseComplete } from "@/lib/scoring";
@@ -43,7 +43,7 @@ function LessonGate({ lesson, subject, nextLesson }) {
     const previous = catalog.subjects.find((s) => s.id === subject.id)?.lessons[lessonIds.indexOf(lesson.id) - 1];
     return (
       <CenteredMessage
-        icon={<Lock aria-hidden="true" className="mx-auto h-10 w-10 text-ink-muted" />}
+        icon={<Lock aria-hidden="true" className="mx-auto h-10 w-10 text-muted" />}
         title="This lesson is still locked"
         body={previous ? `Finish "${previous.title}" first. Lessons build on each other, so each one opens when the one before it is done.` : "Finish the earlier lessons first."}
       >
@@ -68,7 +68,7 @@ function LessonGate({ lesson, subject, nextLesson }) {
   if (draft && !start) {
     return (
       <CenteredMessage
-        icon={<RotateCcw aria-hidden="true" className="mx-auto h-10 w-10 text-sky-ink" />}
+        icon={<RotateCcw aria-hidden="true" className="mx-auto h-10 w-10 text-link" />}
         title="Pick up where you left off?"
         body={`You were partway through "${lesson.title}". Your answers so far are saved.`}
       >
@@ -86,7 +86,8 @@ function LessonGate({ lesson, subject, nextLesson }) {
 function LessonRun({ lesson, subject, draft, onFinish }) {
   const router = useRouter();
   const reduce = useReducedMotion();
-  const { actions } = useProgress();
+  const { actions, progress } = useProgress();
+  const [stage] = useState(progress?.tally?.stage); // Pip keeps its shape until the lesson ends
   const [session] = useState(() => ({
     sessionId: draft?.sessionId ?? newId(),
     startedAt: draft?.startedAt ?? new Date().toISOString(),
@@ -212,8 +213,8 @@ function LessonRun({ lesson, subject, draft, onFinish }) {
     // Every step was answered before a refresh; only the completion is left to record.
     return (
       <CenteredMessage title="You've finished every step" body={`Record your result for "${lesson.title}" to see how you did.`}>
-        <Button onClick={finish} disabled={finishing}>
-          {finishing ? "Saving..." : "Finish lesson"}
+        <Button onClick={finish} status={finishing ? "working" : undefined} labels={["Saving", "Saved"]}>
+          Finish lesson
         </Button>
       </CenteredMessage>
     );
@@ -224,19 +225,19 @@ function LessonRun({ lesson, subject, draft, onFinish }) {
   const headingId = `step-${step.key}`;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-cloud">
-      <header className="sticky top-0 z-20 border-b border-line bg-cloud/90 backdrop-blur">
+    <div className="flex min-h-dvh flex-col bg-ground">
+      <header className="sticky top-(--strip) z-20 border-b border-hair bg-ground">
         <div className="mx-auto flex h-16 max-w-3xl items-center gap-4 px-4 sm:px-6">
           <button
             type="button"
             onClick={() => setConfirmExit(true)}
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-mist hover:text-navy"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-button text-soft hover:bg-key hover:text-ink"
             aria-label="Exit lesson"
           >
             <X aria-hidden="true" className="h-6 w-6" />
           </button>
-          <ProgressBar value={done} max={sequence.length} label="Lesson progress" size="lg" tone={result?.correct === false ? "amber" : "sky"} />
-          <span className="shrink-0 font-mono text-sm font-bold text-ink-soft tabular" aria-hidden="true">
+          <TaxiBar value={done} max={sequence.length} label="Lesson progress" stage={stage} />
+          <span className="shrink-0 tabular text-sm font-bold text-soft" aria-hidden="true">
             {Math.min(position + 1, sequence.length)}/{sequence.length}
           </span>
         </div>
@@ -245,16 +246,16 @@ function LessonRun({ lesson, subject, draft, onFinish }) {
       <main className="flex-1">
         <div className="mx-auto max-w-3xl px-4 pb-10 pt-6 sm:px-6 sm:pt-10">
           {position === 0 && !result && (
-            <div className="mb-8 rounded-card bg-navy bg-graticule px-5 py-4 text-cloud">
-              <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-sky">
+            <div className="mb-8 rounded-card bg-card px-5 py-4 text-ink">
+              <p className="font-display text-sm font-medium text-link">
                 {subject.shortTitle} · Lesson {lesson.order}
               </p>
               <p className="mt-1 font-display text-lg font-semibold">{lesson.title}</p>
-              <RichText text={`**Objective:** ${lesson.objective}`} className="mt-1.5 text-sm leading-relaxed text-cloud/80 [&_strong]:text-cloud" />
+              <RichText text={`**Objective:** ${lesson.objective}`} className="mt-1.5 text-sm leading-relaxed text-soft [&_strong]:text-ink" />
             </div>
           )}
           {step.retry && !result && (
-            <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-amber-soft px-3 py-1.5 font-display text-sm font-semibold text-amber-ink">
+            <p className="mb-4 inline-flex items-center gap-2 rounded-chip bg-warn-bg px-3 py-1.5 font-display text-sm font-semibold text-warn">
               <RotateCcw aria-hidden="true" className="h-4 w-4" /> Let&apos;s try this one again
             </p>
           )}
@@ -269,10 +270,10 @@ function LessonRun({ lesson, subject, draft, onFinish }) {
               {step.type === "concept" && <ConceptStep step={step} headingId={headingId} />}
               {step.type === "interactive" && (
                 <section aria-labelledby={headingId} className="grid gap-5">
-                  <h1 id={headingId} className="text-[1.75rem] font-semibold leading-tight text-navy sm:text-[2.1rem]">
+                  <h1 id={headingId} className="text-[1.75rem] font-semibold leading-tight text-ink sm:text-[2.1rem]">
                     {step.title}
                   </h1>
-                  <div className="grid gap-3 text-[1.05rem] leading-relaxed text-ink-soft">
+                  <div className="grid gap-3 text-[1.05rem] leading-relaxed text-soft">
                     {step.body.map((p, i) => (
                       <RichText key={i} text={p} />
                     ))}
@@ -291,7 +292,7 @@ function LessonRun({ lesson, subject, draft, onFinish }) {
                     onSubmit={check}
                   />
                   {inputError && (
-                    <p role="alert" className="mt-3 text-sm font-medium text-alert">
+                    <p role="alert" className="mt-3 text-sm font-medium text-bad">
                       {inputError}
                     </p>
                   )}
@@ -310,13 +311,14 @@ function LessonRun({ lesson, subject, draft, onFinish }) {
             canCheck={canCheck}
             onCheck={check}
             onContinue={advance}
-            continueLabel={lastStep ? (finishing ? "Saving..." : "Finish lesson") : "Continue"}
+            continueLabel={lastStep ? "Finish lesson" : "Continue"}
+            continueStatus={finishing ? "working" : undefined}
             missNote={step.retry ? null : "You'll see this question again at the end of the lesson."}
           />
         ) : (
-          <div className="border-t border-line bg-white">
+          <div className="border-t border-hair bg-rail">
             <div className="mx-auto flex max-w-3xl justify-end px-4 py-4 sm:px-6 sm:py-5">
-              <Button size="lg" className="w-full sm:w-auto sm:min-w-48" onClick={advance} disabled={finishing}>
+              <Button size="lg" className="w-full sm:w-auto sm:min-w-48" onClick={advance} status={finishing ? "working" : undefined} labels={["Saving", "Saved"]}>
                 {lastStep ? "Finish lesson" : "Continue"}
               </Button>
             </div>
@@ -346,11 +348,11 @@ function LessonRun({ lesson, subject, draft, onFinish }) {
 
 function CenteredMessage({ icon, title, body, children }) {
   return (
-    <main className="grid min-h-dvh place-items-center bg-cloud px-4">
-      <div className="w-full max-w-md rounded-card border border-line bg-white p-8 text-center shadow-card">
+    <main className="grid min-h-dvh place-items-center bg-ground px-4">
+      <div className="w-full max-w-md rounded-card bg-card p-8 text-center shadow-card">
         {icon}
-        <h1 className="mt-4 text-2xl font-semibold text-navy">{title}</h1>
-        {body && <p className="mt-2 text-ink-soft">{body}</p>}
+        <h1 className="mt-4 text-2xl font-semibold text-ink">{title}</h1>
+        {body && <p className="mt-2 text-soft">{body}</p>}
         <div className="mt-6 flex flex-col gap-3">{children}</div>
       </div>
     </main>
@@ -359,15 +361,15 @@ function CenteredMessage({ icon, title, body, children }) {
 
 function LessonSkeleton() {
   return (
-    <div className="min-h-dvh animate-pulse bg-cloud" aria-busy="true" aria-label="Loading lesson">
+    <div className="min-h-dvh animate-breathe bg-ground" aria-busy="true" aria-label="Loading lesson">
       <div className="mx-auto flex h-16 max-w-3xl items-center gap-4 px-6">
-        <div className="h-8 w-8 rounded-full bg-line" />
-        <div className="h-3 flex-1 rounded-full bg-line" />
+        <div className="h-8 w-8 rounded-chip bg-shape" />
+        <div className="h-3 flex-1 rounded-chip bg-well" />
       </div>
       <div className="mx-auto mt-10 max-w-3xl px-6">
-        <div className="h-24 rounded-card bg-line/70" />
-        <div className="mt-8 h-9 w-3/4 rounded-lg bg-line" />
-        <div className="mt-6 h-64 rounded-card bg-white ring-1 ring-line" />
+        <div className="h-24 rounded-card bg-shape/70" />
+        <div className="mt-8 h-9 w-3/4 rounded-lg bg-shape" />
+        <div className="mt-6 h-64 rounded-card bg-card ring-1 ring-hair" />
       </div>
     </div>
   );

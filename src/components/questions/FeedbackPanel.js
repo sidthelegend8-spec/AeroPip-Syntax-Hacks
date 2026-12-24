@@ -2,9 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { CircleCheck, Lightbulb } from "lucide-react";
 import { QuestionReportButton } from "@/components/reports/ReportButtons";
 import { Button } from "@/components/ui/Button";
+import { DrawnMark } from "@/components/ui/Marks";
 import { correctAnswerText } from "./answer-text";
 
 const ENCOURAGEMENT = ["Nicely done.", "Correct.", "That's right.", "Spot on.", "Good reasoning."];
@@ -13,7 +13,7 @@ const ENCOURAGEMENT = ["Nicely done.", "Correct.", "That's right.", "Spot on.", 
  * The bottom action bar. Before checking it holds the Check button; after checking it slides up
  * with the verdict (icon and words, never color alone), the explanation and Continue.
  */
-export function FeedbackPanel({ question, result, canCheck, onCheck, onContinue, continueLabel = "Continue", missNote }) {
+export function FeedbackPanel({ question, result, canCheck, onCheck, onContinue, continueLabel = "Continue", continueStatus, missNote }) {
   const reduce = useReducedMotion();
   const continueRef = useRef(null);
 
@@ -21,7 +21,7 @@ export function FeedbackPanel({ question, result, canCheck, onCheck, onContinue,
     if (result) continueRef.current?.focus({ preventScroll: true });
   }, [result]);
 
-  const tone = !result ? "bg-white border-line" : result.correct ? "bg-success-soft border-success/40" : "bg-alert-soft border-alert/40";
+  const tone = !result ? "bg-rail border-hair" : result.correct ? "bg-good-bg border-good/40" : "bg-bad-bg border-bad/40";
   const praise = ENCOURAGEMENT[question.id.length % ENCOURAGEMENT.length];
 
   return (
@@ -40,23 +40,23 @@ export function FeedbackPanel({ question, result, canCheck, onCheck, onContinue,
               className="flex items-start gap-3"
             >
               <span
-                className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${result.correct ? "bg-success text-white" : "bg-white text-alert ring-1 ring-alert/40"}`}
+                className={`grid h-10 w-10 shrink-0 place-items-center rounded-button ${result.correct ? "bg-good text-on-good" : "bg-bad text-on-bad"}`}
                 aria-hidden="true"
               >
-                {result.correct ? <CircleCheck className="h-6 w-6" /> : <Lightbulb className="h-5 w-5" />}
+                <DrawnMark right={result.correct} className="h-6 w-6" />
               </span>
               <div className="min-w-0 flex-1">
-                <p className={`font-display text-xl font-bold ${result.correct ? "text-success" : "text-alert"}`}>
+                <p className={`font-display text-xl font-bold ${result.correct ? "text-good" : "text-bad"}`}>
                   {result.correct ? praise : "Not quite. Here's the idea."}
                 </p>
                 {!result.correct && (
-                  <p className="mt-1 text-navy">
+                  <p className="mt-1 text-ink">
                     <span className="font-semibold">Correct answer: </span>
                     {correctAnswerText(question)}
                   </p>
                 )}
-                <p className="mt-1.5 leading-relaxed text-ink-soft">{question.explanation}</p>
-                {!result.correct && missNote && <p className="mt-1.5 text-sm text-ink-soft">{missNote}</p>}
+                <p className="mt-1.5 leading-relaxed text-soft">{question.explanation}</p>
+                {!result.correct && missNote && <p className="mt-1.5 text-sm text-soft">{missNote}</p>}
               </div>
             </motion.div>
           )}
@@ -70,6 +70,8 @@ export function FeedbackPanel({ question, result, canCheck, onCheck, onContinue,
               size="lg"
               className="w-full sm:w-auto sm:min-w-48"
               onClick={onContinue}
+              status={continueStatus}
+              labels={["Saving", "Saved"]}
             >
               {continueLabel}
             </Button>

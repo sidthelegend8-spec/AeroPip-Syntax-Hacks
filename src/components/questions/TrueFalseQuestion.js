@@ -28,7 +28,7 @@ export function TrueFalseQuestion({ question, response, onChange, result }) {
         const selected = response === c.value;
         const isAnswer = question.answer === c.value;
         let state = selected ? "selected" : "idle";
-        if (locked) state = isAnswer ? "correct" : selected ? "wrong" : "muted";
+        if (locked) state = isAnswer ? (selected ? "correct" : "missed") : selected ? "wrong" : "muted";
         return (
           <OptionButton key={c.label} index={i} state={state} selected={selected} disabled={locked} onClick={() => onChange(c.value)}>
             <span className="font-display text-lg font-semibold">{c.label}</span>

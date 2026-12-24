@@ -2,14 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Timer, X } from "lucide-react";
+import { Timer, X } from "@/components/icons";
 import { useProgress } from "@/components/providers/ProgressProvider";
 import { FeedbackPanel } from "@/components/questions/FeedbackPanel";
 import { QuestionView } from "@/components/questions/QuestionView";
 import { QuestionReportButton } from "@/components/reports/ReportButtons";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
-import { ProgressBar } from "@/components/ui/Progress";
+import { TaxiBar } from "@/components/ui/TaxiBar";
 import { newId } from "@/lib/progress/events";
 import { PRACTICE_SIZES, TIMED_SECONDS, buildPracticeSet, hashSeed } from "@/lib/practice";
 import { PRACTICE_MODE_INFO } from "@/lib/practice-modes";
@@ -50,6 +50,7 @@ export function PracticeSession({ pool }) {
 function SessionRun({ pool, mode, subjectId, lessonId, onRestart }) {
   const router = useRouter();
   const { progress, catalog, actions } = useProgress();
+  const [stage] = useState(progress.tally?.stage);
   const timed = mode === "timed";
   const [session] = useState(() => ({ id: newId(), startedAt: Date.now() }));
   const [items] = useState(() =>
@@ -206,24 +207,24 @@ function SessionRun({ pool, mode, subjectId, lessonId, onRestart }) {
       : null;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-cloud">
-      <header className="sticky top-0 z-20 border-b border-line bg-cloud/90 backdrop-blur">
+    <div className="flex min-h-dvh flex-col bg-ground">
+      <header className="sticky top-(--strip) z-20 border-b border-hair bg-ground">
         <div className="mx-auto flex h-16 max-w-3xl items-center gap-4 px-4 sm:px-6">
-          <button type="button" onClick={() => setConfirmExit(true)} className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink-soft hover:bg-mist hover:text-navy" aria-label="Exit practice">
+          <button type="button" onClick={() => setConfirmExit(true)} className="grid h-11 w-11 shrink-0 place-items-center rounded-button text-soft hover:bg-key hover:text-ink" aria-label="Exit practice">
             <X aria-hidden="true" className="h-6 w-6" />
           </button>
-          <ProgressBar value={index + (result ? 1 : 0)} max={items.length} label="Practice progress" size="lg" />
+          <TaxiBar value={index + (result ? 1 : 0)} max={items.length} label="Practice progress" stage={stage} />
           {timed ? (
             <span
               role="timer"
               aria-label={`${mm} minutes ${ss} seconds remaining`}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-sm font-bold tabular ${remaining <= 60 ? "bg-alert text-white" : "bg-navy text-cloud"}`}
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-chip px-3 py-1.5 tabular text-sm font-bold ${remaining <= 60 ? "bg-bad text-on-bad" : "bg-card text-ink"}`}
             >
               <Timer aria-hidden="true" className="h-4 w-4" />
               {mm}:{ss}
             </span>
           ) : (
-            <span className="shrink-0 font-mono text-sm font-bold text-ink-soft tabular">
+            <span className="shrink-0 tabular text-sm font-bold text-soft">
               {index + 1}/{items.length}
             </span>
           )}
@@ -232,13 +233,13 @@ function SessionRun({ pool, mode, subjectId, lessonId, onRestart }) {
 
       <main className="flex-1">
         <div className="mx-auto max-w-3xl px-4 pb-10 pt-6 sm:px-6 sm:pt-10">
-          <p className="mb-5 font-display text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">
+          <p className="mb-5 font-display text-sm font-medium text-muted">
             {PRACTICE_MODE_INFO[mode].title}
             {scopeTitle ? ` · ${scopeTitle}` : ""} · Question {index + 1} of {items.length}
           </p>
           <QuestionView key={item.question.id} question={item.question} response={response} onChange={setResponse} result={result} seedKey={session.id} onSubmit={check} />
           {inputError && (
-            <p role="alert" className="mt-3 text-sm font-medium text-alert">
+            <p role="alert" className="mt-3 text-sm font-medium text-bad">
               {inputError}
             </p>
           )}
@@ -247,10 +248,10 @@ function SessionRun({ pool, mode, subjectId, lessonId, onRestart }) {
 
       <div className="sticky bottom-0 z-20 pb-safe">
         {timed ? (
-          <div className="border-t border-line bg-white">
+          <div className="border-t border-hair bg-rail">
             <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-4 sm:px-6 sm:py-5">
               <QuestionReportButton key={item.question.id} questionId={item.question.id} />
-              <p className="hidden text-sm text-ink-soft sm:block">Answers are revealed on the results screen.</p>
+              <p className="hidden text-sm text-soft sm:block">Answers are revealed on the results screen.</p>
               <Button size="lg" className="w-full sm:w-auto sm:min-w-48" disabled={!canCheck} onClick={check}>
                 {index + 1 >= items.length ? "Submit and finish" : "Submit answer"}
               </Button>
@@ -291,10 +292,10 @@ function SessionRun({ pool, mode, subjectId, lessonId, onRestart }) {
 
 function Centered({ title, body, children }) {
   return (
-    <main className="grid min-h-dvh place-items-center bg-cloud px-4">
-      <div className="w-full max-w-md rounded-card border border-line bg-white p-8 text-center shadow-card">
-        <h1 className="text-2xl font-semibold text-navy">{title}</h1>
-        {body && <p className="mt-2 text-ink-soft">{body}</p>}
+    <main className="grid min-h-dvh place-items-center bg-ground px-4">
+      <div className="w-full max-w-md rounded-card bg-card p-8 text-center shadow-card">
+        <h1 className="text-2xl font-semibold text-ink">{title}</h1>
+        {body && <p className="mt-2 text-soft">{body}</p>}
         <div className="mt-6 flex flex-col gap-3">{children}</div>
       </div>
     </main>
@@ -303,16 +304,16 @@ function Centered({ title, body, children }) {
 
 export function SessionSkeleton() {
   return (
-    <div className="min-h-dvh animate-pulse bg-cloud" aria-busy="true" aria-label="Loading practice">
+    <div className="min-h-dvh animate-breathe bg-ground" aria-busy="true" aria-label="Loading practice">
       <div className="mx-auto flex h-16 max-w-3xl items-center gap-4 px-6">
-        <div className="h-8 w-8 rounded-full bg-line" />
-        <div className="h-3 flex-1 rounded-full bg-line" />
+        <div className="h-8 w-8 rounded-chip bg-shape" />
+        <div className="h-3 flex-1 rounded-chip bg-well" />
       </div>
       <div className="mx-auto mt-10 max-w-3xl px-6">
-        <div className="h-9 w-3/4 rounded-lg bg-line" />
+        <div className="h-9 w-3/4 rounded-lg bg-shape" />
         <div className="mt-6 grid gap-3">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="h-14 rounded-control bg-white ring-1 ring-line" />
+            <div key={i} className="h-14 rounded-control bg-card ring-1 ring-hair" />
           ))}
         </div>
       </div>

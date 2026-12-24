@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, BookOpen, Crosshair, Info, RotateCcw, Shuffle, Timer } from "lucide-react";
+import { ArrowRight, BookOpen, Crosshair, Info, RotateCcw, Shuffle, Timer } from "@/components/icons";
 import { subjectIconFor } from "@/components/brand/SubjectIcon";
 import { MasteryChip } from "@/components/progress/MasteryChip";
 import { useProgress } from "@/components/providers/ProgressProvider";
@@ -26,36 +26,36 @@ export function PracticeCenter() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-10">
       <header>
-        <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-ink-muted">Practice</p>
-        <h1 className="mt-1 text-3xl font-semibold text-navy sm:text-[2.1rem]">Practice and exam center</h1>
-        <p className="mt-2 flex max-w-3xl items-start gap-2 text-sm text-ink-soft">
-          <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-sky-ink" />
+        <p className="font-display text-sm font-medium text-muted">Practice</p>
+        <h1 className="mt-1 text-3xl font-semibold text-ink sm:text-[2.1rem]">Practice and exam center</h1>
+        <p className="mt-2 flex max-w-3xl items-start gap-2 text-sm text-soft">
+          <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-link" />
           {PRACTICE_DISCLAIMER}
         </p>
       </header>
 
       <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="grid min-w-0 content-start gap-6">
-          <section aria-labelledby="timed-title" className="relative overflow-hidden rounded-card bg-navy bg-graticule p-6 text-cloud shadow-lift sm:p-8">
-            <Timer aria-hidden="true" className="absolute -right-4 -top-4 h-40 w-40 text-white/5" />
-            <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-amber">Exam-style</p>
+          <section aria-labelledby="timed-title" className="relative overflow-hidden rounded-card bg-card p-6 text-ink shadow-lift sm:p-8">
+            <Timer aria-hidden="true" className="absolute -right-4 -top-4 h-40 w-40 text-on-good/5" />
+            <p className="font-display text-sm font-medium text-warn">Exam-style</p>
             <h2 id="timed-title" className="mt-2 text-2xl font-semibold sm:text-3xl">
               Timed practice
             </h2>
-            <p className="mt-2 max-w-lg text-cloud/75">{PRACTICE_MODE_INFO.timed.description} Feedback comes on the results screen.</p>
+            <p className="mt-2 max-w-lg text-soft">{PRACTICE_MODE_INFO.timed.description} Feedback comes on the results screen.</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Button href={sessionHref("timed")} size="lg">
                 Start timed set <ArrowRight aria-hidden="true" className="h-5 w-5" />
               </Button>
               {catalog.subjects.map((s) => (
-                <Button key={s.id} href={sessionHref("timed", { subject: s.id })} variant="ghost-light" size="lg">
+                <Button key={s.id} href={sessionHref("timed", { subject: s.id })} variant="secondary" size="lg">
                   {s.shortTitle} only
                 </Button>
               ))}
             </div>
           </section>
 
-          <Card as="section" aria-labelledby="modes-title" className="divide-y divide-line">
+          <Card as="section" aria-labelledby="modes-title" className="divide-y divide-hair">
             <h2 id="modes-title" className="sr-only">
               Practice modes
             </h2>
@@ -85,18 +85,18 @@ export function PracticeCenter() {
               />
             ))}
             <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-end sm:p-6">
-              <span className="hidden h-11 w-11 shrink-0 place-items-center rounded-control bg-mist text-navy sm:grid">
+              <span className="hidden h-11 w-11 shrink-0 place-items-center rounded-control bg-key text-ink sm:grid">
                 <BookOpen aria-hidden="true" className="h-5 w-5" />
               </span>
               <div className="min-w-0 flex-1">
-                <label htmlFor="lesson-pick" className="font-display text-lg font-semibold text-navy">
+                <label htmlFor="lesson-pick" className="font-display text-lg font-semibold text-ink">
                   Practice one lesson
                 </label>
                 <select
                   id="lesson-pick"
                   value={lessonChoice}
                   onChange={(e) => setLessonChoice(e.target.value)}
-                  className="mt-2 h-12 w-full rounded-control bg-white px-3 text-navy ring-1 ring-inset ring-line-strong focus:outline-3 focus:outline-sky"
+                  className="mt-2 h-12 w-full rounded-control bg-card px-3 text-ink ring-1 ring-inset ring-rim focus:outline-3 focus:outline-sign"
                 >
                   {catalog.subjects.map((s) => (
                     <optgroup key={s.id} label={s.title}>
@@ -120,9 +120,9 @@ export function PracticeCenter() {
 
         <aside className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-6" aria-label="Recommendations and history">
           <Card className="p-5">
-            <p className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">Recommended next</p>
+            <p className="font-display text-sm font-medium text-muted">Recommended next</p>
             {recs.length === 0 ? (
-              <p className="mt-2 text-sm text-ink-soft">
+              <p className="mt-2 text-sm text-soft">
                 {progress.answered === 0
                   ? "Complete a lesson or a practice set and we'll suggest what to review based on your answers."
                   : "Every concept you've answered is at the Mastered level. Try a timed set to check it holds up."}
@@ -130,19 +130,19 @@ export function PracticeCenter() {
             ) : (
               <ul className="mt-3 grid gap-3">
                 {recs.map((r) => (
-                  <li key={r.id} className="rounded-control bg-mist p-3">
+                  <li key={r.id} className="rounded-control bg-key p-3">
                     <div className="flex items-start justify-between gap-2">
-                      <p className="font-medium text-navy">{r.label}</p>
+                      <p className="font-medium text-ink">{r.label}</p>
                       <MasteryChip level={r.stats.level} refreshDue={r.stats.refreshDue} />
                     </div>
-                    <p className="mt-1 text-xs text-ink-soft">
+                    <p className="mt-1 text-xs text-soft">
                       Taught in {lessonTitle(r.lessonId)}. Recent score {Math.round(r.stats.score * 100)}%.
                     </p>
                     <div className="mt-2 flex gap-3 text-sm font-semibold">
-                      <a className="text-sky-ink hover:underline" href={sessionHref("lesson", { subject: r.subjectId, lesson: r.lessonId })}>
+                      <a className="text-link hover:underline" href={sessionHref("lesson", { subject: r.subjectId, lesson: r.lessonId })}>
                         Practice it
                       </a>
-                      <a className="text-ink-soft hover:underline" href={`/learn/${r.subjectId}/${r.lessonId}`}>
+                      <a className="text-soft hover:underline" href={`/learn/${r.subjectId}/${r.lessonId}`}>
                         Revisit lesson
                       </a>
                     </div>
@@ -153,31 +153,31 @@ export function PracticeCenter() {
           </Card>
 
           <Card as="section" aria-labelledby="history-title" className="p-5">
-            <h2 id="history-title" className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">
+            <h2 id="history-title" className="font-display text-sm font-medium text-muted">
               Previous attempts
             </h2>
             {progress.practiceHistory.length === 0 ? (
-              <p className="mt-2 text-sm text-ink-soft">Your practice results will be listed here.</p>
+              <p className="mt-2 text-sm text-soft">Your practice results will be listed here.</p>
             ) : (
               <ol className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2">
                 {progress.practiceHistory.slice(0, 12).map((e) => {
                   const pct = e.total ? Math.round((e.correct / e.total) * 100) : 0;
                   return (
-                    <li key={e.id} className="flex items-center justify-between gap-3 rounded-control bg-mist px-3 py-2.5">
+                    <li key={e.id} className="flex items-center justify-between gap-3 rounded-control bg-key px-3 py-2.5">
                       <div className="min-w-0">
-                        <p className="truncate font-medium text-navy">
+                        <p className="truncate font-medium text-ink">
                           {PRACTICE_MODE_INFO[e.mode].short}
                           {e.scope.lessonId ? `: ${lessonTitle(e.scope.lessonId)}` : e.scope.subjectId ? `: ${catalog.subjects.find((s) => s.id === e.scope.subjectId)?.shortTitle}` : ""}
                         </p>
-                        <p className="text-xs text-ink-soft">
+                        <p className="text-xs text-soft">
                           <time dateTime={e.at}>{new Date(e.at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</time> · {formatDuration(e.durationSec)} · +{e.xp} XP
                         </p>
                       </div>
                       <p className="shrink-0 text-right">
-                        <span className="block font-mono font-bold text-navy tabular">
+                        <span className="block tabular font-bold text-ink">
                           {e.correct}/{e.total}
                         </span>
-                        <span className="block text-xs text-ink-soft">{pct}%</span>
+                        <span className="block text-xs text-soft">{pct}%</span>
                       </p>
                     </li>
                   );
@@ -194,12 +194,12 @@ export function PracticeCenter() {
 function ModeRow({ icon: Icon, title, description, href, cta }) {
   return (
     <div className="flex items-center gap-4 p-5 sm:p-6">
-      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-control bg-mist text-navy">
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-control bg-key text-ink">
         <Icon aria-hidden="true" className="h-5 w-5" />
       </span>
       <div className="min-w-0 flex-1">
-        <h3 className="font-display text-lg font-semibold text-navy">{title}</h3>
-        <p className="text-sm text-ink-soft">{description}</p>
+        <h3 className="font-display text-lg font-semibold text-ink">{title}</h3>
+        <p className="text-sm text-soft">{description}</p>
       </div>
       {href ? (
         <Button href={href} variant="secondary" size="sm">

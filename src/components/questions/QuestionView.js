@@ -28,22 +28,22 @@ export function QuestionView({ question, response, onChange, result, seedKey, on
   return (
     <section aria-labelledby={`${question.id}-prompt`} className="grid gap-5">
       <div>
-        <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-sky-ink">
+        <p className="font-display text-sm font-medium text-link">
           {eyebrow ?? FORMAT_LABELS[question.format]}
         </p>
         {question.format === "scenario" && (
-          <div className="mt-3 rounded-card border-l-4 border-amber bg-amber-soft/70 px-5 py-4">
-            <p className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-amber-ink">Scenario</p>
-            <RichText text={question.scenario} className="mt-1.5 leading-relaxed text-navy" />
+          <div className="mt-3 rounded-card border-l-4 border-warn bg-warn-bg/70 px-5 py-4">
+            <p className="font-display text-sm font-medium text-warn">Scenario</p>
+            <RichText text={question.scenario} className="mt-1.5 leading-relaxed text-ink" />
           </div>
         )}
-        <h2 id={`${question.id}-prompt`} className="mt-3 text-[1.45rem] font-semibold leading-tight text-navy sm:text-[1.65rem]">
+        <h2 id={`${question.id}-prompt`} className="mt-3 text-[1.45rem] font-semibold leading-tight text-ink sm:text-[1.65rem]">
           {question.prompt}
         </h2>
       </div>
 
       {showVisual && (
-        <figure className="mx-auto w-full max-w-md rounded-card bg-white p-3 ring-1 ring-line sm:p-5">
+        <figure className="mx-auto w-full max-w-md rounded-card bg-card p-3 ring-1 ring-hair sm:p-5">
           <Diagram name={question.visual.name} props={question.visual.props} alt={question.visual.alt} />
         </figure>
       )}

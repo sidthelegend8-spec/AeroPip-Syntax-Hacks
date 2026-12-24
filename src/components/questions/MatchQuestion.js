@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, X } from "lucide-react";
+import { Check, X } from "@/components/icons";
 import { hashSeed, seededShuffle } from "@/lib/practice";
 
 /**
@@ -38,7 +38,7 @@ export function MatchQuestion({ question, response, onChange, result, seedKey })
   return (
     <div className="grid gap-5">
       <div>
-        <p id={`${question.id}-terms`} className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">
+        <p id={`${question.id}-terms`} className="font-display text-sm font-medium text-muted">
           1. Pick a term
         </p>
         <div role="group" aria-labelledby={`${question.id}-terms`} className="mt-2 flex flex-wrap gap-2">
@@ -53,23 +53,23 @@ export function MatchQuestion({ question, response, onChange, result, seedKey })
                 aria-pressed={active}
                 disabled={locked}
                 onClick={() => setActiveTerm(p.id)}
-                className={`inline-flex min-h-11 items-center gap-2 rounded-full px-4 py-2 font-medium ring-1 ring-inset transition-colors ${
+                className={`inline-flex min-h-11 items-center gap-2 rounded-chip px-4 py-2 font-medium ring-1 ring-inset transition-colors ${
                   locked
                     ? verdict
-                      ? "bg-success-soft ring-success text-navy"
-                      : "bg-alert-soft ring-alert text-navy"
+                      ? "bg-good-bg ring-good text-ink"
+                      : "bg-bad-bg ring-bad text-ink"
                     : active
-                      ? "bg-sky ring-sky text-navy"
+                      ? "bg-sign ring-sign text-on-sign"
                       : assigned
-                        ? "bg-navy text-cloud ring-navy"
-                        : "bg-white text-navy ring-line-strong hover:ring-sky"
+                        ? "bg-card text-ink ring-ink"
+                        : "bg-card text-ink ring-rim hover:ring-sign"
                 }`}
               >
                 <span aria-hidden="true" className="font-mono text-xs font-bold opacity-80">
                   {termNumber[p.id]}
                 </span>
                 {p.term}
-                {locked && (verdict ? <Check aria-label="matched correctly" className="h-4 w-4 text-success" /> : <X aria-label="matched incorrectly" className="h-4 w-4 text-alert" />)}
+                {locked && (verdict ? <Check aria-label="matched correctly" className="h-4 w-4 text-good" /> : <X aria-label="matched incorrectly" className="h-4 w-4 text-bad" />)}
               </button>
             );
           })}
@@ -77,7 +77,7 @@ export function MatchQuestion({ question, response, onChange, result, seedKey })
       </div>
 
       <div>
-        <p id={`${question.id}-defs`} className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-ink-muted">
+        <p id={`${question.id}-defs`} className="font-display text-sm font-medium text-muted">
           2. {activeTerm ? `Choose the description for "${question.pairs.find((p) => p.id === activeTerm)?.term}"` : "Then choose its description"}
         </p>
         <ul aria-labelledby={`${question.id}-defs`} className="mt-2 grid gap-2">
@@ -92,18 +92,18 @@ export function MatchQuestion({ question, response, onChange, result, seedKey })
                   onClick={() => chooseDefinition(d.id)}
                   aria-label={`${d.definition}${termText ? `. Matched with ${termText}` : ". Not matched yet"}`}
                   className={`flex min-h-14 w-full items-center gap-3 rounded-control px-4 py-3 text-left ring-1 ring-inset transition-colors disabled:cursor-default ${
-                    term ? "bg-white ring-navy" : activeTerm ? "bg-white ring-sky hover:bg-sky-soft/50" : "bg-white ring-line-strong"
+                    term ? "bg-card ring-ink" : activeTerm ? "bg-card ring-sign hover:bg-key/50" : "bg-card ring-rim"
                   }`}
                 >
                   <span
                     aria-hidden="true"
                     className={`grid h-8 min-w-8 shrink-0 place-items-center rounded-lg px-2 font-mono text-xs font-bold ${
-                      term ? "bg-navy text-cloud" : "bg-mist text-ink-muted"
+                      term ? "bg-card text-ink" : "bg-key text-muted"
                     }`}
                   >
                     {term ? termNumber[term] : "?"}
                   </span>
-                  <span className="flex-1 leading-snug text-navy">{d.definition}</span>
+                  <span className="flex-1 leading-snug text-ink">{d.definition}</span>
                 </button>
               </li>
             );

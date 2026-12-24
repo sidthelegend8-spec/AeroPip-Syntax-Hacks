@@ -9,7 +9,7 @@ export function IdentifyQuestion({ question, response, onChange, result }) {
   const number = (id) => String(targets.indexOf(id) + 1);
   return (
     <div className="grid gap-3">
-      <div className="mx-auto w-full max-w-xl rounded-card bg-white p-3 ring-1 ring-line sm:p-5">
+      <div className="mx-auto w-full max-w-xl rounded-card bg-card p-3 ring-1 ring-hair sm:p-5">
         <Diagram
           name={question.visual.name}
           props={question.visual.props}
@@ -22,10 +22,10 @@ export function IdentifyQuestion({ question, response, onChange, result }) {
           }}
         />
       </div>
-      <p className="text-center text-sm text-ink-soft" aria-live="polite">
+      <p className="text-center text-sm text-soft" aria-live="polite">
         {response ? (
           <>
-            You selected <span className="font-semibold text-navy">marker {number(response)}</span>.
+            You selected <span className="font-semibold text-ink">marker {number(response)}</span>.
           </>
         ) : (
           "Tap a numbered marker, or use Tab and the arrow keys, then press Enter."
