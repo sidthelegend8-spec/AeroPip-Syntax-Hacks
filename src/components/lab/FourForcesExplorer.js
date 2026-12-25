@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Trainer } from "@/components/diagrams/airplane";
 import { MoveDown, MoveRight, MoveUp, RotateCcw, TriangleAlert } from "@/components/icons";
 import { CRITICAL_AOA, FORCES_REFERENCE, describeForces, forcesFor } from "@/lib/forces-model";
 
@@ -87,30 +88,9 @@ function ForceArrow({ id, value, dim, active }) {
 function Airplane() {
   return (
     <g>
-      {/* fuselage */}
-      <path
-        d="M196 172 C 205 160, 232 154, 262 152 L 360 150 C 384 150, 402 158, 410 170 C 404 182, 388 188, 362 190 L 262 192 C 236 192, 210 186, 196 180 Z"
-        fill="var(--dg-land)"
-        stroke="var(--dg-ink)"
-        strokeWidth="2.5"
-        strokeLinejoin="round"
-      />
-      {/* tail */}
-      <path d="M200 174 L 176 122 L 194 120 L 230 160" fill="var(--dg-land)" stroke="var(--dg-ink)" strokeWidth="2.5" strokeLinejoin="round" />
-      <path d="M186 176 L 238 172" stroke="var(--dg-ink)" strokeWidth="5" strokeLinecap="round" />
-      {/* wing (high wing, edge-on) and strut */}
-      <path d="M262 146 L 352 144 C 358 144, 360 150, 352 151 L 262 152 Z" fill="var(--dg-ink)" />
-      <path d="M318 151 L 300 182" stroke="var(--dg-ink)" strokeWidth="2" />
-      {/* windows */}
-      <path d="M318 156 L 352 156 C 364 158, 372 163, 376 168 L 318 168 Z" fill="var(--dg-main-fill)" stroke="var(--dg-ink)" strokeWidth="1.5" />
-      {/* cowling and propeller */}
-      <path d="M404 162 L 414 164 L 414 176 L 404 178" fill="var(--dg-shade)" stroke="var(--dg-ink)" strokeWidth="2" />
-      <ellipse cx="418" cy="170" rx="3.5" ry="24" fill="var(--dg-muted)" opacity="0.55" />
-      {/* landing gear */}
-      <path d="M300 190 L 292 214 M300 190 L 310 214" stroke="var(--dg-ink)" strokeWidth="2.5" strokeLinecap="round" />
-      <circle cx="292" cy="217" r="7" fill="var(--dg-ink)" />
-      <circle cx="388" cy="214" r="6" fill="var(--dg-ink)" />
-      <path d="M388 189 L 388 208" stroke="var(--dg-ink)" strokeWidth="2.5" />
+      <g transform={`translate(${CG.x} ${CG.y}) scale(0.54)`}>
+        <Trainer line={3} />
+      </g>
       {/* center of gravity */}
       <circle cx={CG.x} cy={CG.y} r="7" fill="var(--dg-halo)" stroke="var(--dg-ink)" strokeWidth="2" />
       <path d={`M${CG.x - 7} ${CG.y} A7 7 0 0 1 ${CG.x} ${CG.y - 7} L${CG.x} ${CG.y} Z M${CG.x + 7} ${CG.y} A7 7 0 0 1 ${CG.x} ${CG.y + 7} L${CG.x} ${CG.y} Z`} fill="var(--dg-ink)" />

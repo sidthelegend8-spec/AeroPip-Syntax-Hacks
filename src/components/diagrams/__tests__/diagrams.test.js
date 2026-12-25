@@ -35,6 +35,24 @@ describe("diagram library", () => {
     });
   }
 
+  for (const name of VISUAL_NAMES.filter((n) => VISUALS[n].targets.length > 0)) {
+    it(`never cuts off a marker on ${name}, and its number stays readable when tapped`, () => {
+      const html = renderToStaticMarkup(
+        <Diagram name={name} alt="x" hotspot={{ selected: VISUALS[name].targets[0], onSelect: () => {}, reveal: null }} />,
+      );
+      const [left, top, width, height] = html.match(/viewBox="([^"]+)"/)[1].split(" ").map(Number);
+      const markers = html.split("data-target=").slice(1);
+      for (const marker of markers) {
+        const circles = [...marker.split("</g>")[0].matchAll(/<circle [^>]*>/g)].map(([tag]) => tag).filter((tag) => !tag.includes("transparent"));
+        const at = (tag, key) => Number(tag.match(new RegExp(` ${key}="([^"]+)"`))?.[1] ?? 0);
+        const edge = Math.max(...circles.map((tag) => at(tag, "r") + at(tag, "stroke-width") / 2));
+        const [x, y] = [at(circles.at(-1), "cx"), at(circles.at(-1), "cy")];
+        expect(Math.min(x - left, y - top, left + width - x, top + height - y), marker.split(" ")[0]).toBeGreaterThanOrEqual(edge);
+      }
+      expect(markers[0]).toMatch(/<text[^>]*fill="var\(--dg-paper\)"/);
+    });
+  }
+
   it("renders interesting prop variants without NaN", () => {
     const variants = [
       ["airfoil", { angleOfAttack: 12, showFlow: true, showLabels: true }],

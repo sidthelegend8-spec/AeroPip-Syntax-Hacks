@@ -1,4 +1,5 @@
 import { PipOn } from "@/components/brand/Tally";
+import { STALLED_PIP } from "./stalled-pip";
 
 // Small pictures for the moments when something is missing, broken or slow. They bleed off both sides of the
 // screen, so the taxiway never looks cut, and Pip is always whole. Motion is CSS only.
@@ -24,12 +25,12 @@ function Taxiway({ end = 640 + FAR, moving = false }) {
   );
 }
 
-function ParkedPip({ x, className = "", turning }) {
+function ParkedPip({ x, className = "", turning, picture }) {
   const y = GROUND - 17;
   return (
     <g className={className} style={{ transformOrigin: `${x}px ${y}px` }}>
       <ellipse cx={x} cy={y + 3} rx="50" ry="4" fill="#000" opacity="0.5" />
-      <PipOn x={x} y={y} scale={0.76} turning={turning} />
+      <PipOn x={x} y={y} scale={0.76} turning={turning} picture={picture} />
     </g>
   );
 }
@@ -66,7 +67,7 @@ export function StalledScene() {
   return (
     <Scene>
       <Taxiway />
-      <ParkedPip x={316} className="animate-cough" turning="animate-prop-cough" />
+      <ParkedPip x={316} className="animate-cough" turning="animate-prop-cough" picture={STALLED_PIP} />
       {[0, 1, 2].map((i) => (
         <circle key={i} cx={368 + i * 7} cy={128 - i * 4} r={10 + i * 3} fill="var(--color-edge)" className="origin-center animate-puff [transform-box:fill-box]" style={{ animationDelay: `${480 + i * 80}ms` }} />
       ))}

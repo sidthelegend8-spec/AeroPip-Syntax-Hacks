@@ -141,8 +141,8 @@
     }
   }
   @keyframes prop {
-    50% {
-      transform: scaleY(0.15);
+    to {
+      transform: rotate(1turn);
     }
   }
   @keyframes roll-in {

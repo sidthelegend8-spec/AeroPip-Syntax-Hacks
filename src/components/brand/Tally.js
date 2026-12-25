@@ -1,4 +1,5 @@
-import { TALLY_ART, TALLY_STYLE } from "@/lib/tally/art";
+import Image from "next/image";
+import { PICTURES, TAXI } from "@/lib/tally/pictures";
 import { TALLY_STAGES } from "@/lib/tally/stage";
 
 /** "a trainer", "an airliner" */
@@ -7,46 +8,60 @@ export function withArticle(name) {
   return `${/^[aeiou]/.test(lower) ? "an" : "a"} ${lower}`;
 }
 
-// Locked stages draw as a flat silhouette in the current text color.
-function silhouetteStyle(style) {
-  const filled = style.fill && style.fill !== "none";
-  return filled
-    ? { fill: "currentColor", stroke: "currentColor", strokeWidth: 2.5, strokeLinejoin: "round" }
-    : { fill: "none", stroke: "currentColor", strokeWidth: style.strokeWidth ?? 2.5, strokeLinecap: "round" };
-}
+const idOf = (stage) => (TALLY_STAGES[stage] ?? TALLY_STAGES[0]).id;
 
 /**
- * Pip, PilotPip's mascot (called Tally in the code), at a given stage (0–7). Every stage shares a 240 x 120 box, so Tally
- * visibly grows from stage to stage. Pass `title` when the drawing carries meaning; otherwise it is
- * decorative and hidden from assistive technology.
+ * Pip, PilotPip's mascot (called Tally in the code), at a given stage (0–7). Every picture is twice as wide as it is
+ * tall, and Pip fills more of it from stage to stage. Pass `title` when the picture carries meaning; otherwise it is
+ * decorative and hidden from assistive technology. A locked stage is a flat silhouette in the current text color.
  */
-export function Tally({ stage = 0, title, className = "h-auto w-40", silhouette = false, ground = true }) {
-  const { id } = TALLY_STAGES[stage] ?? TALLY_STAGES[0];
-  const art = TALLY_ART[id];
-  return (
-    <svg viewBox="0 0 240 120" className={className} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
-      {art.shapes
-        .filter((s) => !s.trail && (ground || !s.ground) && !(silhouette && (s.ground || s.cls === "w")))
-        .map(({ el: El, cls, trail, ground: isGround, ...attrs }, i) => (
-          <El key={i} {...(silhouette ? silhouetteStyle(TALLY_STYLE[cls]) : TALLY_STYLE[cls])} {...attrs} />
-        ))}
-    </svg>
-  );
+export function Tally({ stage = 0, title, className = "h-auto w-40", silhouette = false }) {
+  const src = `${PICTURES}/${idOf(stage)}.webp`;
+  if (silhouette) {
+    const mask = `url(${src})`;
+    return (
+      <span
+        role={title ? "img" : undefined}
+        aria-label={title}
+        aria-hidden={title ? undefined : true}
+        className={`block aspect-[2/1] bg-current mask-contain mask-center mask-no-repeat ${className}`}
+        style={{ maskImage: mask, WebkitMaskImage: mask }}
+      />
+    );
+  }
+  // The files are already small and in one size, so they skip the image optimizer.
+  return <Image unoptimized src={src} alt={title ?? ""} width={800} height={400} draggable={false} className={className} />;
 }
 
-// The lowest point of each stage in its own box: wheels, floats or belly.
-const LOWEST = { paper: 92, trainer: 108, sport: 105, twin: 93, turboprop: 90, regional: 91, airliner: 100, super: 108 };
+// One blade of a propeller with a radius of 1, pointing up.
+const BLADE = "M-.06 -.2C-.15 -.45 -.12 -.88 -.03 -.99Q0 -1.01 .03 -.99C.09 -.8 .1 -.45 .06 -.2Z";
 
-/** Pip inside another drawing, standing on (x, y). `turning` spins the propeller; stages without one just stay still. */
-export function PipOn({ stage = 2, x = 0, y = 0, scale = 1, turning = "" }) {
-  const { id } = TALLY_STAGES[stage] ?? TALLY_STAGES[0];
+const turn = ([, command, numbers], angle) => {
+  const n = numbers.match(/-?[\d.]+/g).map(Number);
+  const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+  let points = "";
+  for (let i = 0; i < n.length; i += 2) points += ` ${(n[i] * cos - n[i + 1] * sin).toFixed(3)} ${(n[i] * sin + n[i + 1] * cos).toFixed(3)}`;
+  return command + points;
+};
+const propeller = (blades) =>
+  Array.from({ length: blades }, (_, i) => `${[...BLADE.matchAll(/([MCQ])([^A-Z]+)/g)].map((step) => turn(step, 0.5 + (i * 2 * Math.PI) / blades)).join("")}Z`).join("");
+const PROPELLERS = Object.fromEntries([2, 3, 6].map((blades) => [blades, propeller(blades)]));
+
+/**
+ * Pip inside another drawing, standing on (x, y). `turning` is the class that spins the propellers; the jets have none.
+ * `picture` replaces the picture's address, for a copy that is built in.
+ */
+export function PipOn({ stage = 2, x = 0, y = 0, scale = 1, turning, picture }) {
+  const id = idOf(stage);
+  const { ground, propellers } = TAXI[id];
   return (
-    <g transform={`translate(${x} ${y}) scale(${scale}) translate(-120 -${LOWEST[id]})`}>
-      {TALLY_ART[id].shapes
-        .filter((s) => !s.trail && !s.ground)
-        .map(({ el: El, cls, ...attrs }, i) => (
-          <El key={i} {...TALLY_STYLE[cls]} {...attrs} className={cls === "p" ? `origin-center [transform-box:fill-box] ${turning}` : undefined} />
-        ))}
+    <g transform={`translate(${x} ${y}) scale(${scale}) translate(-120 -${ground})`}>
+      <image href={picture ?? `${PICTURES}/${id}-taxi.webp`} width="240" height="120" />
+      {propellers.map(({ matrix, blades }) => (
+        <g key={matrix} transform={`matrix(${matrix})`}>
+          <path d={PROPELLERS[blades]} fill="#8d8c87" className={turning} style={{ transformOrigin: "0 0" }} />
+        </g>
+      ))}
     </g>
   );
 }

@@ -1,8 +1,8 @@
+import { MAP_PLANE } from "@/components/diagrams/trainer";
 import { BCH, CDV, SCENES, offset } from "@/lib/radio/scenes";
 
 // A small north-up sketch of where the airplane is. Not to scale, and not a real airport diagram.
 
-const PLANE = "M0 -11 L2.4 -3 L12 2 L12 4.5 L2.2 2 L2 8 L5.5 10.5 L5.5 12.5 L0 11.5 L-5.5 12.5 L-5.5 10.5 L-2 8 L-2.2 2 L-12 4.5 L-12 2 L-2.4 -3 Z";
 const cdv = (along, right) => offset(CDV.center, CDV.heading, along, right);
 const line = (from, to) => ({ x1: from[0], y1: from[1], x2: to[0], y2: to[1] });
 
@@ -71,7 +71,7 @@ export function RadioScene({ scene }) {
         {airport === "cdv" ? "Cedar Valley" : "Birch Point"}
       </text>
       <g key={airport} style={{ transform: `translate(${at[0]}px, ${at[1]}px) rotate(${heading}deg)` }} className="transition-transform duration-700 ease-out motion-reduce:transition-none">
-        <path d={PLANE} fill="var(--dg-main)" stroke="var(--dg-halo)" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d={MAP_PLANE} fill="var(--dg-main)" stroke="var(--dg-halo)" strokeWidth="1.6" strokeLinejoin="round" />
       </g>
     </svg>
   );

@@ -1,83 +1,97 @@
 import { VISUALS } from "@/content/visuals";
 import { clamp, num, polar, r2, rad } from "./geometry";
-import { Arrow, C, Callout, DiagramFrame, FORCE_COLORS, HotspotLayer, Label, partStyle, targetList } from "./primitives";
+import { Arrow, C, Callout, DiagramFrame, FORCE_COLORS, HotspotLayer, Label, targetList } from "./primitives";
+import { QUARTER, TRAINER } from "./trainer";
 
 /* ------------------------------------------------------------------ */
-/* Side view of a generic high-wing, single-engine trainer (nose right) */
+/* The lesson airplane: a high-wing, single-engine trainer, traced from */
+/* the same 3D model as Pip's second stage. Every view shares it.       */
 /* ------------------------------------------------------------------ */
 
-const EMPENNAGE = ["vertical-stabilizer", "rudder", "horizontal-stabilizer", "elevator"];
+/** Which outlines belong to each part a lesson can name. */
+export const PARTS = {
+  powerplant: ["cowl", "inlet", "spinner", "blade"],
+  fuselage: ["fuselage"],
+  wing: ["wing", "strut"],
+  "landing-gear": ["pant", "leg", "tire", "hub"],
+  "vertical-stabilizer": ["fin"],
+  rudder: ["rudder"],
+  "horizontal-stabilizer": ["stab"],
+  elevator: ["elevator"],
+  empennage: ["fin", "rudder", "stab", "elevator"],
+  ailerons: ["aileron-left", "aileron-right"],
+  flaps: ["flap"],
+  "trim-tab": ["trim"],
+};
 
-export function SideSilhouette({ highlight }) {
-  const hl = (id) => highlight === id || (highlight === "empennage" && EMPENNAGE.includes(id));
+const SOLID = ["strut", "leg", "tire", "spinner"];
+const FINE = [...SOLID, "blade", "hub", "inlet", "trim"];
+const FILL = {
+  glass: C.mainFill,
+  blade: C.muted,
+  inlet: C.halo,
+  trim: C.grid,
+  ...Object.fromEntries(SOLID.map((part) => [part, C.ink])),
+  ...Object.fromEntries(["rudder", "elevator", "flap", "aileron-left", "aileron-right"].map((part) => [part, C.shade])),
+};
+
+/** The trainer around its center of gravity, which sits at (0, 0). `line` is the outline's width, `tint` recolors parts. */
+export function Trainer({ view = "side", highlight, line = 2, tint = {} }) {
+  const lit = PARTS[highlight] ?? [];
+  const isLit = ([part]) => lit.includes(part);
+  const shapes = TRAINER[view];
   return (
     <g strokeLinejoin="round" strokeLinecap="round">
-      {/* vertical stabilizer (fixed) and rudder (hinged) */}
-      <path d="M178 122 L122 54 L110 54 L106 132 Z" {...partStyle(hl("vertical-stabilizer"))} />
-      <path d="M110 54 L95 56 L88 138 L106 132 Z" {...partStyle(hl("rudder"), C.shade)} />
-      {/* fuselage */}
-      <path
-        d="M470 126 L438 106 L318 104 C282 106 204 118 116 130 L104 146 C200 160 300 184 382 188 L470 180 Z"
-        {...partStyle(hl("fuselage"))}
-      />
-      <path d="M426 110 L456 128 L344 128 L344 108 Z" fill={C.mainFill} stroke={C.ink} strokeWidth={1.6} />
-      <line x1="392" y1="108" x2="392" y2="128" stroke={C.ink} strokeWidth={1.4} />
-      <path d="M392 132 L392 176" stroke={C.grid} strokeWidth={1.4} />
-      {/* horizontal stabilizer and elevator, seen edge-on */}
-      <path d="M176 138 C166 132 140 132 124 135 L124 142 C140 143 166 142 176 140 Z" {...partStyle(hl("horizontal-stabilizer"))} />
-      <path d="M124 135 L92 139 L124 142 Z" {...partStyle(hl("elevator"), C.shade)} />
-      {/* wing seen edge-on (an airfoil) and strut */}
-      <path d="M300 104 L446 104 C454 104 454 93 440 91 C402 87 340 94 300 104 Z" {...partStyle(hl("wing"), C.ink)} fill={hl("wing") ? C.mainFill : C.ink} />
-      <line x1="396" y1="174" x2="352" y2="104" stroke={hl("wing") ? C.main : C.ink} strokeWidth={3} />
-      {/* landing gear */}
-      <g {...(hl("landing-gear") ? { stroke: C.main } : { stroke: C.ink })}>
-        <path d="M384 186 L372 222" strokeWidth={5} fill="none" />
-        <path d="M498 178 L502 222" strokeWidth={4} fill="none" />
-      </g>
-      <circle cx="370" cy="232" r="14" fill={hl("landing-gear") ? C.main : C.ink} />
-      <circle cx="370" cy="232" r="5" fill={C.paper} />
-      <circle cx="503" cy="232" r="11" fill={hl("landing-gear") ? C.main : C.ink} />
-      <circle cx="503" cy="232" r="4" fill={C.paper} />
-      {/* powerplant: cowling, spinner, propeller disc */}
-      <path d="M470 126 L520 131 C538 135 542 145 542 153 C542 162 538 170 520 174 L470 180 Z" {...partStyle(hl("powerplant"))} />
-      <path d="M486 140 L520 142 M486 166 L520 164" stroke={C.grid} strokeWidth={1.4} />
-      <path d="M542 142 C556 146 558 160 542 164 Z" fill={hl("powerplant") ? C.main : C.ink} />
-      <ellipse cx="552" cy="153" rx="4" ry="58" fill={hl("powerplant") ? C.main : C.muted} opacity={0.45} />
+      {[...shapes.filter((s) => !isLit(s)), ...shapes.filter(isLit)].map(([part, d], i) => {
+        const on = lit.includes(part);
+        const fine = FINE.includes(part);
+        const fill = on ? (fine ? C.main : C.mainFill) : (tint[part] ?? FILL[part] ?? C.paper);
+        return <path key={i} d={d} fill={fill} stroke={on ? C.main : C.ink} strokeWidth={r2(line * (fine ? 0.5 : on ? 1.5 : 1))} data-part={part} />;
+      })}
     </g>
   );
 }
 
-const SIDE_ANCHORS = {
-  powerplant: { point: [530, 152], marker: [596, 92] },
-  fuselage: { point: [270, 150], marker: [250, 228] },
-  wing: { point: [392, 95], marker: [420, 40] },
-  "landing-gear": { point: [372, 224], marker: [440, 270] },
-  "vertical-stabilizer": { point: [142, 96], marker: [196, 44] },
-  rudder: { point: [100, 96], marker: [44, 60] },
-  "horizontal-stabilizer": { point: [150, 138], marker: [176, 210] },
-  elevator: { point: [106, 139], marker: [60, 196] },
-};
+/* ------------------------------------------------------------------ */
+/* Side view, nose right                                                */
+/* ------------------------------------------------------------------ */
 
-const SIDE_LABELS = {
-  powerplant: { point: [530, 152], label: [590, 80], text: "Powerplant" },
-  fuselage: { point: [270, 150], label: [262, 236], text: "Fuselage" },
-  wing: { point: [392, 95], label: [420, 44], text: "Wing" },
-  "landing-gear": { point: [372, 224], label: [446, 282], text: "Landing gear" },
-  empennage: { point: [128, 112], label: [120, 30], text: "Empennage (tail)" },
+export const SIDE = {
+  size: [640, 300],
+  center: [395, 151],
+  anchors: {
+    powerplant: { point: [500, 160], marker: [596, 92] },
+    fuselage: { point: [262, 160], marker: [250, 228] },
+    wing: { point: [372, 101], marker: [420, 40] },
+    "landing-gear": { point: [352, 228], marker: [440, 270] },
+    "vertical-stabilizer": { point: [130, 108], marker: [196, 44] },
+    rudder: { point: [102, 100], marker: [44, 60] },
+    "horizontal-stabilizer": { point: [140, 148], marker: [176, 210] },
+    elevator: { point: [108, 148], marker: [60, 196] },
+  },
+  labels: {
+    powerplant: { point: [500, 160], label: [588, 80], text: "Powerplant" },
+    fuselage: { point: [262, 160], label: [250, 232], text: "Fuselage" },
+    wing: { point: [372, 101], label: [420, 44], text: "Wing" },
+    "landing-gear": { point: [352, 228], label: [446, 276], text: "Landing gear" },
+    empennage: { point: [130, 104], label: [120, 30], text: "Empennage (tail)" },
+  },
 };
 
 export function AircraftSide({ highlight, showLabels = false, alt, hotspot }) {
   const active = hotspot?.selected ?? highlight;
   return (
-    <DiagramFrame viewBox="0 0 640 300" alt={alt} hotspot={hotspot}>
-      <line x1="40" y1="250" x2="600" y2="250" stroke={C.faint} strokeWidth={2} strokeDasharray="2 8" />
-      <SideSilhouette highlight={active} />
+    <DiagramFrame viewBox={`0 0 ${SIDE.size.join(" ")}`} alt={alt} hotspot={hotspot}>
+      <line x1="40" y1="251" x2="600" y2="251" stroke={C.faint} strokeWidth={2} strokeDasharray="2 8" />
+      <g transform={`translate(${SIDE.center.join(" ")})`}>
+        <Trainer highlight={active} />
+      </g>
       {showLabels &&
         !hotspot &&
-        Object.entries(SIDE_LABELS).map(([id, l]) => (
-          <Callout key={id} at={l} label={l.text} emphasis={highlight === id || (highlight && EMPENNAGE.includes(highlight) && id === "empennage")} />
+        Object.entries(SIDE.labels).map(([id, l]) => (
+          <Callout key={id} at={l} label={l.text} emphasis={highlight === id || (id === "empennage" && PARTS.empennage.includes(PARTS[highlight]?.[0]))} />
         ))}
-      {hotspot && <HotspotLayer targets={targetList(VISUALS["aircraft-side"].targets, SIDE_ANCHORS)} hotspot={hotspot} r={15} hit={28} />}
+      {hotspot && <HotspotLayer targets={targetList(VISUALS["aircraft-side"].targets, SIDE.anchors)} hotspot={hotspot} r={15} hit={28} />}
     </DiagramFrame>
   );
 }
@@ -86,33 +100,36 @@ export function AircraftSide({ highlight, showLabels = false, alt, hotspot }) {
 /* Top (plan) view, nose up the page. Pilot's left is the viewer's left */
 /* ------------------------------------------------------------------ */
 
-const TOP_ANCHORS = {
-  wing: { point: [500, 128], marker: [520, 62] },
-  fuselage: { point: [320, 220], marker: [400, 200] },
-  ailerons: { point: [118, 153], marker: [96, 214] },
-  flaps: { point: [238, 153], marker: [222, 222] },
-  "horizontal-stabilizer": { point: [376, 284], marker: [470, 270] },
-  elevator: { point: [356, 301], marker: [462, 330] },
-  "trim-tab": { point: [276, 304], marker: [188, 330] },
-};
-
-const TOP_LABELS = {
-  wing: { point: [500, 128], label: [520, 70], text: "Wing" },
-  fuselage: { point: [320, 220], label: [410, 210], text: "Fuselage" },
-  ailerons: { point: [118, 153], label: [100, 210], text: "Aileron" },
-  flaps: { point: [238, 153], label: [232, 214], text: "Flap" },
-  "horizontal-stabilizer": { point: [376, 284], label: [500, 262], text: "Horizontal stabilizer" },
-  elevator: { point: [356, 301], label: [470, 334], text: "Elevator" },
-  "trim-tab": { point: [276, 304], label: [190, 338], text: "Trim tab" },
+export const TOP = {
+  size: [640, 430],
+  center: [320, 152],
+  anchors: {
+    wing: { point: [430, 150], marker: [572, 66] },
+    fuselage: { point: [320, 280], marker: [410, 262] },
+    ailerons: { point: [166, 197], marker: [96, 262] },
+    flaps: { point: [251, 199], marker: [214, 274] },
+    "horizontal-stabilizer": { point: [366, 370], marker: [470, 326] },
+    elevator: { point: [276, 392], marker: [176, 388] },
+    "trim-tab": { point: [354, 400], marker: [470, 398] },
+  },
+  labels: {
+    wing: { point: [430, 150], label: [540, 76], text: "Wing" },
+    fuselage: { point: [320, 280], label: [424, 270], text: "Fuselage" },
+    ailerons: { point: [166, 197], label: [104, 252], text: "Aileron" },
+    flaps: { point: [251, 199], label: [222, 264], text: "Flap" },
+    "horizontal-stabilizer": { point: [366, 370], label: [510, 338], text: "Horizontal stabilizer" },
+    elevator: { point: [276, 392], label: [160, 376], text: "Elevator" },
+    "trim-tab": { point: [354, 400], label: [480, 396], text: "Trim tab" },
+  },
 };
 
 function DeflectTag({ x, y, dir }) {
   const up = dir === "up";
   return (
     <g>
-      <rect x={x - 26} y={y - 12} width="52" height="24" rx="12" fill={up ? C.ink : C.second} />
-      <path d={up ? `M${x - 15} ${y + 4} l5 -8 l5 8` : `M${x - 15} ${y - 4} l5 8 l5 -8`} fill="none" stroke={up ? C.paper : C.ink} strokeWidth={2.2} strokeLinejoin="round" />
-      <text x={x + 6} y={y + 4.5} fontSize="12" fontWeight="700" textAnchor="middle" fill={up ? C.paper : C.ink} className="font-display">
+      <rect x={x - 33} y={y - 12} width="66" height="24" rx="6" fill={up ? C.ink : C.second} />
+      <path d={up ? `M${x - 25} ${y + 4} l5 -8 l5 8` : `M${x - 25} ${y - 4} l5 8 l5 -8`} fill="none" stroke={C.paper} strokeWidth={2.2} strokeLinejoin="round" />
+      <text x={x + 8} y={y + 4.5} fontSize="12" fontWeight="700" textAnchor="middle" fill={C.paper} className="font-display">
         {up ? "UP" : "DOWN"}
       </text>
     </g>
@@ -121,46 +138,22 @@ function DeflectTag({ x, y, dir }) {
 
 export function AircraftTop({ highlight, showLabels = false, deflect, alt, hotspot }) {
   const active = hotspot?.selected ?? highlight;
-  const hl = (id) => active === id;
+  const color = (dir) => (dir === "up" ? C.ink : C.second);
   const ail = { "roll-left": ["up", "down"], "roll-right": ["down", "up"] }[deflect];
   const elev = { "pitch-up": "up", "pitch-down": "down" }[deflect];
+  const tint = { ...(ail && { "aileron-left": color(ail[0]), "aileron-right": color(ail[1]) }), ...(elev && { elevator: color(elev) }) };
   return (
-    <DiagramFrame viewBox="0 0 640 360" alt={alt} hotspot={hotspot}>
-      <g strokeLinejoin="round">
-        {/* wings */}
-        <path d="M298 108 L56 112 Q40 113 40 126 L40 150 Q40 158 54 158 L298 161 Z" {...partStyle(hl("wing"))} />
-        <path d="M342 108 L584 112 Q600 113 600 126 L600 150 Q600 158 586 158 L342 161 Z" {...partStyle(hl("wing"))} />
-        {/* ailerons outboard, flaps inboard */}
-        {[
-          [60, 172],
-          [468, 580],
-        ].map(([a, b], i) => (
-          <rect key={`ail${i}`} x={a} y="146" width={b - a} height="12" rx="2" {...partStyle(hl("ailerons"), ail ? (ail[i] === "up" ? C.ink : C.second) : C.shade)} />
-        ))}
-        {[
-          [182, 294],
-          [346, 458],
-        ].map(([a, b], i) => (
-          <rect key={`flap${i}`} x={a} y="147" width={b - a} height="13" rx="2" {...partStyle(hl("flaps"), C.shade)} />
-        ))}
-        {/* fuselage */}
-        <path d="M320 36 C336 36 342 52 342 70 L344 150 C344 200 332 260 328 314 L312 314 C308 260 296 200 296 150 L298 70 C298 52 304 36 320 36 Z" {...partStyle(hl("fuselage"))} />
-        <path d="M306 74 Q320 66 334 74 L334 100 L306 100 Z" fill={C.mainFill} stroke={C.ink} strokeWidth={1.5} />
-        <ellipse cx="320" cy="32" rx="46" ry="3.5" fill={C.muted} opacity={0.5} />
-        <path d="M312 32 Q320 22 328 32 Z" fill={C.ink} />
-        {/* horizontal stabilizer, elevator and trim tab */}
-        <path d="M318 278 L236 282 Q228 283 228 290 L228 292 L412 292 L412 290 Q412 283 404 282 L322 278 Z" {...partStyle(hl("horizontal-stabilizer"))} />
-        <path d="M230 292 L410 292 L406 306 Q404 308 398 308 L242 308 Q236 308 234 306 Z" {...partStyle(hl("elevator"), elev === "up" ? C.ink : elev === "down" ? C.second : C.shade)} />
-        <rect x="262" y="302" width="28" height="7" rx="1.5" {...partStyle(hl("trim-tab"), C.paper)} />
-        <rect x="316" y="270" width="8" height="46" rx="3" fill={C.ink} />
+    <DiagramFrame viewBox={`0 0 ${TOP.size.join(" ")}`} alt={alt} hotspot={hotspot}>
+      <g transform={`translate(${TOP.center.join(" ")})`}>
+        <Trainer view="top" highlight={active} tint={tint} />
       </g>
       {ail && (
         <>
-          <DeflectTag x={116} y={186} dir={ail[0]} />
-          <DeflectTag x={524} y={186} dir={ail[1]} />
+          <DeflectTag x={182} y={228} dir={ail[0]} />
+          <DeflectTag x={458} y={228} dir={ail[1]} />
         </>
       )}
-      {elev && <DeflectTag x={320} y={334} dir={elev} />}
+      {elev && <DeflectTag x={446} y={392} dir={elev} />}
       {(ail || elev) && (
         <>
           <Label x={40} y={24} anchor="start" size={13} color={C.soft}>
@@ -171,8 +164,8 @@ export function AircraftTop({ highlight, showLabels = false, deflect, alt, hotsp
           </Label>
         </>
       )}
-      {showLabels && !hotspot && Object.entries(TOP_LABELS).map(([id, l]) => <Callout key={id} at={l} label={l.text} emphasis={highlight === id} />)}
-      {hotspot && <HotspotLayer targets={targetList(VISUALS["aircraft-top"].targets, TOP_ANCHORS)} hotspot={hotspot} r={15} hit={28} />}
+      {showLabels && !hotspot && Object.entries(TOP.labels).map(([id, l]) => <Callout key={id} at={l} label={l.text} emphasis={highlight === id} />)}
+      {hotspot && <HotspotLayer targets={targetList(VISUALS["aircraft-top"].targets, TOP.anchors)} hotspot={hotspot} r={15} hit={28} />}
     </DiagramFrame>
   );
 }
@@ -203,12 +196,12 @@ export function FourForces({ highlight, state = "level", showLabels = true, alt,
   };
   const labelOffset = { lift: [16, 0], weight: [16, -4], thrust: [0, -16], drag: [0, -16] };
   const anchors = Object.fromEntries(
-    Object.entries(tips).map(([id, p]) => [id, { point: p, marker: [p[0] + (id === "drag" ? -26 : 26), p[1] + (id === "lift" ? -10 : id === "weight" ? 12 : -26)] }]),
+    Object.entries(tips).map(([id, p]) => [id, { point: p, marker: [p[0] + (id === "drag" ? -26 : 26), p[1] + (id === "lift" ? -10 : id === "weight" ? -8 : -26)] }]),
   );
   return (
     <DiagramFrame viewBox="0 0 640 300" alt={alt} hotspot={hotspot}>
-      <g transform={`rotate(${s.pitch} ${cg[0]} ${cg[1]}) translate(${cg[0]} ${cg[1]}) scale(0.62) translate(-372 -150)`}>
-        <SideSilhouette />
+      <g transform={`translate(${cg.join(" ")}) rotate(${s.pitch}) scale(0.64)`}>
+        <Trainer line={2.4} />
       </g>
       {Object.entries(tips).map(([id, p]) => (
         <Arrow key={id} from={cg} to={p} color={FORCE_COLORS[id]} width={active === id ? 7 : 5} head={16} opacity={active && active !== id ? 0.35 : 1} />
@@ -241,13 +234,13 @@ const AXIS_COLORS = { longitudinal: C.main, lateral: C.second, vertical: C.good 
 
 export function Axes({ highlight, showLabels = true, alt, hotspot }) {
   const active = hotspot?.selected ?? highlight;
-  // Simple oblique projection: x (nose) toward lower right, y (right wing) toward upper right, z up.
-  const P = (x, y, z) => [r2(320 + x * 30 + y * 26), r2(178 + x * 13 - y * 15 - z * 30)];
-  const poly = (pts) => pts.map((p) => P(...p).join(",")).join(" ");
+  // Meters along the nose, the left wing and up, in the same view the airplane is drawn in.
+  const P = (nose, wing, up) =>
+    [0, 1].map((i) => r2([320, 178][i] + QUARTER.scale * (nose * QUARTER.nose[i] + wing * QUARTER.leftWing[i] + up * QUARTER.up[i])));
   const ends = {
-    longitudinal: [P(-6.6, 0, 0), P(6.4, 0, 0)],
-    lateral: [P(0, -8.4, 0), P(0, 8.4, 0)],
-    vertical: [P(0, 0, -3.6), P(0, 0, 3.8)],
+    longitudinal: [P(-6.3, 0, 0), P(4.7, 0, 0)],
+    lateral: [P(0, -5.9, 0), P(0, 5.9, 0)],
+    vertical: [P(0, 0, -3.4), P(0, 0, 3.5)],
   };
   const names = { longitudinal: ["Longitudinal axis", "Roll"], lateral: ["Lateral axis", "Pitch"], vertical: ["Vertical axis", "Yaw"] };
   const anchors = {
@@ -261,12 +254,8 @@ export function Axes({ highlight, showLabels = true, alt, hotspot }) {
       {Object.entries(ends).map(([id, [a]]) => (
         <line key={`back-${id}`} x1={a[0]} y1={a[1]} x2={320} y2={178} stroke={AXIS_COLORS[id]} strokeWidth={active === id ? 4 : 3} strokeDasharray="7 6" opacity={dim(id)} />
       ))}
-      <g strokeLinejoin="round">
-        <polygon points={poly([[-4.6, -2.3, 0.15], [-3.8, -2.3, 0.15], [-3.6, 2.3, 0.15], [-4.6, 2.3, 0.15]])} fill={C.paper} stroke={C.ink} strokeWidth={2} />
-        <polygon points={poly([[-5, -0.45, 0], [3.8, -0.55, 0.1], [4.3, 0, 0.2], [3.8, 0.55, 0.1], [-5, 0.45, 0]])} fill={C.paper} stroke={C.ink} strokeWidth={2} />
-        <polygon points={poly([[1.3, -6.2, 0.55], [-0.1, -6.2, 0.55], [-0.1, 6.2, 0.55], [1.3, 6.2, 0.55]])} fill={C.paper} stroke={C.ink} strokeWidth={2} />
-        <polygon points={poly([[-4.9, 0, 0.1], [-3.7, 0, 0.1], [-4.6, 0, 1.9], [-5.1, 0, 1.9]])} fill={C.shade} stroke={C.ink} strokeWidth={2} />
-        <polygon points={poly([[2.4, -0.4, 0.45], [3.3, -0.45, 0.25], [3.3, 0.45, 0.25], [2.4, 0.4, 0.45]])} fill={C.mainFill} stroke={C.ink} strokeWidth={1.4} />
+      <g transform="translate(320 178)">
+        <Trainer view="quarter" />
       </g>
       {Object.entries(ends).map(([id, [, b]]) => (
         <Arrow key={id} from={[320, 178]} to={b} color={AXIS_COLORS[id]} width={active === id ? 4.5 : 3.5} head={13} opacity={dim(id)} />
@@ -301,22 +290,19 @@ export function Axes({ highlight, showLabels = true, alt, hotspot }) {
 
 export function BankDiagram({ bank = 30, showComponents = true, alt }) {
   const b = clamp(num(bank, 30), 0, 70);
-  const cx = 200;
-  const cy = 170;
-  const W = 92;
+  const cx = 190;
+  const cy = 156;
+  const W = 80;
   const n = 1 / Math.cos(rad(b));
   const L = Math.min(W * n, 210);
   const liftTip = polar(cx, cy, L, b);
   const vertTip = [cx, cy - W];
   const horizTip = [r2(cx + W * Math.tan(rad(b))), cy];
   return (
-    <DiagramFrame viewBox="0 0 420 330" alt={alt}>
-      <line x1="30" y1={cy} x2="390" y2={cy} stroke={C.faint} strokeWidth={2} strokeDasharray="3 7" />
-      <g transform={`rotate(${b} ${cx} ${cy})`} strokeLinejoin="round">
-        <path d={`M${cx - 165} ${cy + 2} L${cx + 165} ${cy + 2} L${cx + 165} ${cy - 4} L${cx - 165} ${cy - 4} Z`} fill={C.ink} />
-        <path d={`M${cx - 54} ${cy + 26} L${cx + 54} ${cy + 26}`} stroke={C.ink} strokeWidth={4} strokeLinecap="round" />
-        <path d={`M${cx} ${cy + 26} L${cx} ${cy - 30}`} stroke={C.ink} strokeWidth={4} strokeLinecap="round" />
-        <circle cx={cx} cy={cy} r="20" fill={C.paper} stroke={C.ink} strokeWidth={2.5} />
+    <DiagramFrame viewBox="0 0 480 330" alt={alt}>
+      <line x1="30" y1={cy} x2="450" y2={cy} stroke={C.faint} strokeWidth={2} strokeDasharray="3 7" />
+      <g transform={`translate(${cx} ${cy}) rotate(${b}) scale(0.5)`}>
+        <Trainer view="behind" line={3} />
       </g>
       {showComponents && (
         <>
@@ -339,21 +325,26 @@ export function BankDiagram({ bank = 30, showComponents = true, alt }) {
       </Label>
       {showComponents && (
         <>
-          <Label x={cx - 8} y={cy - W - 8} anchor="end" size={12} color={C.soft}>
+          <Label x={cx - 8} y={cy - W - 14} anchor="end" size={12} color={C.soft}>
             Vertical component
           </Label>
           {b > 2 && (
-            <Label x={horizTip[0] + 4} y={cy + 20} anchor="start" size={12} color={C.secondText}>
-              Horizontal component (turns the airplane)
-            </Label>
+            <>
+              <Label x={Math.min(horizTip[0] + 8, 344)} y={cy - 24} anchor="start" size={12} color={C.secondText}>
+                Horizontal component
+              </Label>
+              <Label x={Math.min(horizTip[0] + 8, 344)} y={cy - 9} anchor="start" size={12} color={C.secondText}>
+                (turns the airplane)
+              </Label>
+            </>
           )}
         </>
       )}
       <Label x={cx + 10} y={cy + W + 6} anchor="start" size={14} weight={700}>
         Weight
       </Label>
-      <rect x="20" y="286" width="380" height="32" rx="10" fill={C.shade} />
-      <Label x={210} y={307} size={14} halo={null} mono>
+      <rect x="20" y="286" width="440" height="32" rx="10" fill={C.shade} />
+      <Label x={240} y={307} size={14} halo={null} mono>
         {`Bank ${Math.round(b)}°  ·  Load factor ${n.toFixed(2)} G`}
       </Label>
     </DiagramFrame>

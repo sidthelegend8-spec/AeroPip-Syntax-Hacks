@@ -13,7 +13,7 @@ describe("the lesson progress bar", () => {
   });
 
   it("draws every stage of Pip", () => {
-    for (let stage = 0; stage < 8; stage += 1) expect(html(<TaxiBar value={1} max={2} label="x" stage={stage} />)).toMatch(/<(path|circle|ellipse|rect)/);
+    for (let stage = 0; stage < 8; stage += 1) expect(html(<TaxiBar value={1} max={2} label="x" stage={stage} />)).toContain("<image");
   });
 });
 

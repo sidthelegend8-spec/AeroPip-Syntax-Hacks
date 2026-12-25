@@ -1,5 +1,6 @@
 import { C, Arrow, DiagramFrame, HotspotLayer, Label, targetList } from "./primitives";
 import { num, pathFrom, r2 } from "./geometry";
+import { MAP_PLANE } from "./trainer";
 import { VISUALS } from "@/content/visuals";
 import { EXAMPLE_AIRPLANE, EXAMPLE_NOTICE, TAKEOFF_TABLE, forwardLimitAt, windComponents } from "@/lib/performance/example-airplane";
 
@@ -200,7 +201,7 @@ export function WindComponents({ runwayHeadingDeg = 360, windDirDeg = 30, windKt
       )}
 
       {/* airplane at the corner where the wind arrives */}
-      <path d={`M${O[0]} ${O[1] - 16} L${O[0] + 4} ${O[1] - 4} L${O[0] + 16} ${O[1] + 2} L${O[0] + 4} ${O[1] + 4} L${O[0] + 3} ${O[1] + 12} L${O[0] + 7} ${O[1] + 16} L${O[0] - 7} ${O[1] + 16} L${O[0] - 3} ${O[1] + 12} L${O[0] - 4} ${O[1] + 4} L${O[0] - 16} ${O[1] + 2} L${O[0] - 4} ${O[1] - 4} Z`} fill={C.soft} />
+      <path d={MAP_PLANE} transform={`translate(${O[0]} ${O[1]}) scale(1.35)`} fill={C.soft} />
 
       {/* components and the wind */}
       {hasCross && hasAlong && (

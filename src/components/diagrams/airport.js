@@ -1,6 +1,7 @@
 import { VISUALS } from "@/content/visuals";
 import { polar, r2 } from "./geometry";
 import { Arrow, C, Callout, DiagramFrame, HotspotLayer, Label, targetList } from "./primitives";
+import { MAP_PLANE } from "./trainer";
 
 /* ------------------------------------------------------------------ */
 /* Stylized, fictional sectional excerpt with airspace boundaries       */
@@ -87,8 +88,8 @@ const AIRSPACE_ANCHORS = {
   "class-b": { point: polar(LKZ.x, LKZ.y, 140, 235), marker: [30, 372] },
   "class-c": { point: polar(GRC.x, GRC.y, 84, 320), marker: [372, 34] },
   "class-d": { point: polar(ALD.x, ALD.y, 34, 250), marker: [356, 352] },
-  "class-e-surface": { point: polar(FHV.x, FHV.y, 28, 50), marker: [622, 204] },
-  "class-e-700": { point: polar(BCH.x, BCH.y, 49, 260), marker: [482, 420] },
+  "class-e-surface": { point: polar(FHV.x, FHV.y, 28, 50), marker: [616, 204] },
+  "class-e-700": { point: polar(BCH.x, BCH.y, 49, 260), marker: [482, 418] },
   "restricted-area": { point: [548, 100], marker: [516, 34] },
   moa: { point: [60, 96], marker: [26, 130] },
 };
@@ -669,7 +670,7 @@ export function TrafficPattern({ highlight, showLabels = true, direction = "left
 
       {/* airplane on final, nose toward the runway */}
       <g transform={`translate(206 ${Y(0)}) rotate(90) scale(1.15)`}>
-        <path d="M0 -11 L2.4 -3 L12 2 L12 4.5 L2.2 2 L2 8 L5.5 10.5 L5.5 12.5 L0 11.5 L-5.5 12.5 L-5.5 10.5 L-2 8 L-2.2 2 L-12 4.5 L-12 2 L-2.4 -3 Z" fill={C.ink} stroke={C.paper} strokeWidth={1.2} />
+        <path d={MAP_PLANE} fill={C.ink} stroke={C.paper} strokeWidth={1.2} />
       </g>
 
       <Windsock x={xMid + 54} y={right ? RY - 74 : RY + 28} />

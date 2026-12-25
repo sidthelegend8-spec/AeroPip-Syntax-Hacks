@@ -2,6 +2,7 @@ import { VISUALS } from "@/content/visuals";
 import { AIRFIELDS, TRAINING_AREA, getAirfield } from "@/lib/training-area";
 import { bearingVector, clamp, fmtHeading, norm360, num, pathFrom, polar, r2, rad } from "./geometry";
 import { Arrow, C, DiagramFrame, HotspotLayer, Label, targetList } from "./primitives";
+import { MAP_PLANE } from "./trainer";
 
 const ROSE_LABELS = { 0: "N", 30: "3", 60: "6", 90: "E", 120: "12", 150: "15", 180: "S", 210: "21", 240: "24", 270: "W", 300: "30", 330: "33" };
 
@@ -431,7 +432,7 @@ export function RouteMap({ from, to, selectable = false, selected, onAirfieldSel
       <g>
         <line x1={mx(a.x)} y1={my(a.y)} x2={mx(b.x)} y2={my(b.y)} stroke={C.main} strokeWidth={4.5} strokeLinecap="round" />
         <g transform={`translate(${r2(m[0])} ${r2(m[1])}) rotate(${r2(tc)})`}>
-          <path d="M0 -11 L2.4 -3 L12 2 L12 4.5 L2.2 2 L2 8 L5.5 10.5 L5.5 12.5 L0 11.5 L-5.5 12.5 L-5.5 10.5 L-2 8 L-2.2 2 L-12 4.5 L-12 2 L-2.4 -3 Z" fill={C.ink} stroke={C.paper} strokeWidth={1.2} />
+          <path d={MAP_PLANE} fill={C.ink} stroke={C.paper} strokeWidth={1.2} />
         </g>
         <g transform={`translate(${r2(clamp(lbl[0], 70, 330))} ${r2(clamp(lbl[1], 30, 360))})`}>
           <rect x="-56" y="-15" width="112" height="30" rx="6" fill={C.halo} />

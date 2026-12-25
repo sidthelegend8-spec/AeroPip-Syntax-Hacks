@@ -27,13 +27,6 @@ export const C = {
 
 export const FORCE_COLORS = { lift: C.main, weight: C.ink, thrust: C.second, drag: C.bad };
 
-/** Fill and stroke for a part, tinted when it is highlighted. */
-export function partStyle(highlighted, base = C.paper) {
-  return highlighted
-    ? { fill: C.mainFill, stroke: C.main, strokeWidth: 3 }
-    : { fill: base, stroke: C.ink, strokeWidth: 2 };
-}
-
 export function DiagramFrame({ viewBox, alt, hotspot, className = "", children }) {
   const interactive = Boolean(hotspot);
   return (
@@ -138,20 +131,17 @@ export function HotspotLayer({ targets, hotspot, r = 14, hit = 26 }) {
         const [px, py] = t.point;
         const isSelected = selected === t.id;
         let fill = C.ink;
-        let text = C.paper;
+        const text = C.paper;
         let ring = null;
         if (isSelected) {
           fill = C.main;
-          text = C.ink;
         }
         if (reveal) {
           if (t.id === reveal.correct) {
             fill = C.good;
-            text = C.paper;
             ring = C.good;
           } else if (t.id === reveal.chosen) {
             fill = C.bad;
-            text = C.paper;
             ring = C.bad;
           } else {
             fill = C.muted;
