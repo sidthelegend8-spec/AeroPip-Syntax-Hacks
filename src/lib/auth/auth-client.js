@@ -1,3 +1,4 @@
+import { clearOtherCopies } from "@/lib/progress/stores/copies";
 import { NEXT_KEY, safeNextPath } from "./redirect";
 
 // Google sign-in state for one browser tab, shared by every component through useSyncExternalStore.
@@ -58,6 +59,7 @@ export function createAuthClient({ enabled, api, storage, session, openPage }) {
   }
 
   const show = (account, ended = false) => set({ status: account ? "signed-in" : "signed-out", user: account, ended });
+  /** Our server said who is signed in. Nobody else's progress stays on this device: it may be a shared computer. */
   function remember(account, ended) {
     try {
       if (account) storage?.setItem(ACCOUNT_KEY, JSON.stringify(account));
@@ -65,6 +67,11 @@ export function createAuthClient({ enabled, api, storage, session, openPage }) {
       noted = Boolean(storage);
     } catch {
       noted = false; // Storage is full. The learner is signed in until this tab closes.
+    }
+    try {
+      if (storage) clearOtherCopies(storage, account?.id ?? null);
+    } catch {
+      // Storage is blocked. Whose progress is on this device can't be read either.
     }
     show(account, ended);
   }

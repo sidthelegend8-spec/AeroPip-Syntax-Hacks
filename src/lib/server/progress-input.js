@@ -1,5 +1,5 @@
 import "server-only";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { draftSchema, eventSchema, profileSchema } from "@/lib/progress/events";
 import { MAX_EVENT_XP } from "@/lib/progress/xp";
 import { LIMITS } from "./progress-db";

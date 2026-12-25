@@ -266,6 +266,18 @@ describe("leaving", () => {
     expect((await inCloud()).total).toBe(1);
   });
 
+  it("keeps it when the note of what was sent is damaged, because something may be unsent", async () => {
+    const phone = device();
+    await phone.store.load();
+    phone.net.online = false;
+    await phone.store.appendEvents([answer()]);
+    const note = [...phone.storage.map.keys()].find((key) => key.startsWith("contrail.sync"));
+    for (const damaged of ['{"last":0,"eve', '{"events":null}', "null"]) {
+      phone.storage.setItem(note, damaged);
+      expect(phone.store.leave()).toBe("kept");
+    }
+  });
+
   it("removes everything, sent or not, when the account is deleted", async () => {
     const phone = device();
     await phone.store.load();

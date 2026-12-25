@@ -1,21 +1,18 @@
 import { draftSchema, eventSchema, profileSchema } from "../events";
-import { createLocalStore, freshProfile, storageKeyFor } from "./local-store";
+import { NEVER_SYNCED, clearCopy, isWaiting, readSync as readSyncFrom, syncKeyFor } from "./copies";
+import { createLocalStore, freshProfile } from "./local-store";
 import { StoreError } from "./store-error";
 
 // Progress of a signed-in learner. The account in the cloud holds the real copy. This browser keeps a second copy, so
 // lessons work at once and offline, and a list of what the account doesn't have yet. Sending the same thing twice is
 // safe: events count once by ID, and for settings and half-finished lessons the newest change wins.
 
-const SYNC_KEY = "contrail.sync.v1";
 const BATCH = 100; // events a request: small enough for the browser to finish sending while the page closes
 const SOON = 2_000;
 const LATER = 30_000;
 const LONGEST_WAIT = 300_000;
 const NEWS_AFTER = 60_000;
 
-// `last` and `count` are how far this browser has read the account's events (null: never). The rest is unsent.
-const NEVER_SYNCED = { last: null, count: 0, events: [], profileAt: null, drafts: {} };
-const isWaiting = (sync) => sync.events.length > 0 || sync.profileAt !== null || Object.keys(sync.drafts).length > 0;
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const valid = (schema, value) => schema.safeParse(value).data ?? null;
 
@@ -43,7 +40,6 @@ export function createCloudStore({ storage, timeZone, namespace, api, onSignedOu
   const local = createLocalStore({ storage, timeZone, namespace });
   const account = namespace.replace("user:", "");
   const ask = (method, path, body) => api(method, path, body, account);
-  const syncKey = `${SYNC_KEY}:${namespace}`;
   const listeners = new Set();
   let stopped = false;
   let running = null;
@@ -55,14 +51,8 @@ export function createCloudStore({ storage, timeZone, namespace, api, onSignedOu
   const stamp = () => now().toISOString();
 
   // Read from storage every time, because another tab may have changed it.
-  function readSync() {
-    try {
-      return { ...NEVER_SYNCED, ...JSON.parse(storage.getItem(syncKey)) };
-    } catch {
-      return NEVER_SYNCED;
-    }
-  }
-  const writeSync = (sync) => storage.setItem(syncKey, JSON.stringify(sync));
+  const readSync = () => readSyncFrom(storage, namespace);
+  const writeSync = (sync) => storage.setItem(syncKeyFor(namespace), JSON.stringify(sync));
 
   function schedule(delay) {
     const at = now().getTime() + delay;
@@ -257,17 +247,10 @@ export function createCloudStore({ storage, timeZone, namespace, api, onSignedOu
     discard() {
       writeSync(NEVER_SYNCED);
     },
-    /**
-     * For when the learner signs out. Removes the copy on this device ("cleared"), unless something in it hasn't
-     * reached the account yet ("kept": it is sent at the next sign-in here).
-     */
+    /** For when the learner signs out. Answers "cleared", or "kept" if something here hasn't reached the account. */
     leave() {
       stop();
-      if (isWaiting(readSync())) return "kept";
-      const copy = storageKeyFor(namespace);
-      const keys = Array.from({ length: storage.length }, (_, i) => storage.key(i));
-      for (const key of keys) if (key === copy || key === syncKey || key?.startsWith(`${copy}.backup-`)) storage.removeItem(key);
-      return "cleared";
+      return clearCopy(storage, namespace);
     },
   };
 }

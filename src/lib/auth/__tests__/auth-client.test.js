@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { ACCOUNT_KEY, AUTH_INITIAL, accountFromUser, createAuthClient } from "../auth-client";
 import { NEXT_KEY, safeNextPath } from "../redirect";
+import { memoryStorage as browserStorage } from "@/lib/progress/stores/local-store";
 
 const user = { id: "u-1", name: "Ava Lin", email: "ava@example.com", image: "https://example.com/a.png" };
 
@@ -88,6 +89,74 @@ describe("opening the site", () => {
     const { client } = make({}, { storage: memoryStorage({ [ACCOUNT_KEY]: "{oops" }) });
     await client.start();
     expect(client.getState().status).toBe("signed-out");
+  });
+});
+
+// Public pages show who is signed in without opening anyone's progress, so nothing else there removes a saved copy.
+describe("someone's progress on a shared computer", () => {
+  const COPY = "contrail.progress.v1:user:u-1", SYNC = "contrail.sync.v1:user:u-1", GUEST = "contrail.progress.v1";
+  const shared = (sync = {}) => {
+    const storage = browserStorage();
+    storage.setItem(ACCOUNT_KEY, JSON.stringify(accountFromUser(user)));
+    storage.setItem(COPY, "Ava's answers");
+    storage.setItem(`${COPY}.backup-1`, "Ava's answers");
+    storage.setItem(SYNC, JSON.stringify({ last: 4, count: 4, events: [], profileAt: null, drafts: {}, ...sync }));
+    storage.setItem(GUEST, "a guest's answers");
+    return storage;
+  };
+  const left = (storage) => [COPY, `${COPY}.backup-1`, SYNC, GUEST].filter((key) => storage.getItem(key) !== null);
+  const ended = { "GET /api/auth/session": { status: 200, body: { user: null } } };
+
+  it("is removed when their sign-in turns out to have ended", async () => {
+    const storage = shared();
+    storage.removeItem(`${COPY}.backup-1`);
+    await make(ended, { storage }).client.start();
+    expect(left(storage)).toEqual([GUEST]);
+  });
+
+  it("is removed when someone else signs in", async () => {
+    const storage = shared();
+    storage.removeItem(`${COPY}.backup-1`);
+    const { client } = make({ "GET /api/auth/session": { status: 200, body: { user: { ...user, id: "u-2" } } } }, { storage });
+    await client.completeSignIn("https://pilotpip.test/auth/callback");
+    expect(left(storage)).toEqual([GUEST]);
+  });
+
+  it.each([
+    ["their sign-in still works", { "GET /api/auth/session": { status: 200, body: { user } } }, {}],
+    ["nobody could check", {}, {}],
+    ["an answer hasn't reached their account", ended, { events: ["e-1"] }],
+    ["a setting hasn't reached their account", ended, { profileAt: "2026-12-24T12:00:00.000Z" }],
+    ["a half-finished lesson hasn't reached their account", ended, { drafts: { lift: "2026-12-24T12:00:00.000Z" } }],
+  ])("stays while %s", async (_, answers, sync) => {
+    const storage = shared(sync);
+    storage.removeItem(`${COPY}.backup-1`);
+    await make(answers, { storage }).client.start();
+    expect(left(storage)).toEqual([COPY, SYNC, GUEST]);
+  });
+
+  // What a browser that damaged its own data leaves behind. Something in it may never have reached the account.
+  it.each([
+    ["cut short", '{"last":4,"count":4,"eve'],
+    ["the wrong shape", '{"events":null}'],
+    ["not an object", "null"],
+    ["missing", null],
+  ])("stays when the note of what was sent is %s, and the last person is still forgotten", async (_, note) => {
+    const storage = shared();
+    if (note) storage.setItem(SYNC, note);
+    else storage.removeItem(SYNC);
+    storage.removeItem(`${COPY}.backup-1`);
+    const { client } = make(ended, { storage });
+    await client.start();
+    expect(storage.getItem(COPY)).toBe("Ava's answers");
+    expect(client.getState().status).toBe("signed-out");
+    expect(storage.getItem(ACCOUNT_KEY)).toBeNull();
+  });
+
+  it("stays when there is a backup of a damaged copy, which the page promised to keep", async () => {
+    const storage = shared();
+    await make(ended, { storage }).client.start();
+    expect(left(storage)).toHaveLength(4);
   });
 });
 

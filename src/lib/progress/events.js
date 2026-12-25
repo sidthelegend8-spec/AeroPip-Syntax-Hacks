@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { dayKey } from "./dates";
 
 // Immutable activity events. Everything shown to the learner is derived from these.

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildAnswerEvent } from "../../record";
-import { STORAGE_KEY, createLocalStore, createMemoryStore, storageKeyFor } from "../local-store";
+import { STORAGE_KEY, storageKeyFor } from "../copies";
+import { createLocalStore, createMemoryStore } from "../local-store";
 
 function fakeStorage(initial = {}) {
   const map = new Map(Object.entries(initial));

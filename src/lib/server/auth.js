@@ -5,7 +5,8 @@ import { reply } from "./http";
 
 // Google sign-in, run by our own server with Better Auth. The browser can reach only the functions below, and nothing
 // it adds to its request is passed on. The sign-in stays in an HttpOnly cookie that page scripts can't read, and it is
-// checked in our database every time, so signing out or deleting an account counts everywhere at once.
+// checked in our database every time, so signing out or deleting an account counts everywhere at once. If the database
+// can't be reached, signing out still removes the cookie from this browser, and the sign-in runs out a week after its last use.
 
 const RETURN = "/api/auth/callback/google"; // Google knows this address. Change it there first.
 const LANDING = "/auth/callback"; // the page that finishes sign-in on the learner's side
@@ -155,12 +156,16 @@ export async function whenOn(work) {
   }
 }
 
-/** Runs `work(userId)` for whoever is signed in, or answers 401. The account always comes from the checked cookie. */
+/**
+ * Runs `work(userId)` for whoever is signed in, or answers 401. The account always comes from the checked cookie.
+ * `work` resolves to what to send back, or to a status if it refuses the request.
+ */
 export function forLearner(request, work) {
   return whenOn(async () => {
     const { user, cookies } = await readShownSession(request);
     if (!user) return reply(401);
-    const body = await work(user.id);
-    return reply(body ? 200 : 204, body ?? null, cookies);
+    const answer = await work(user.id);
+    if (typeof answer === "number") return reply(answer, null, cookies);
+    return reply(answer ? 200 : 204, answer ?? null, cookies);
   });
 }

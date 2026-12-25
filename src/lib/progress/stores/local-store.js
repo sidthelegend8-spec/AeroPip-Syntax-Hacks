@@ -1,11 +1,10 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { draftSchema, eventSchema, newProfile, profileSchema } from "../events";
+import { storageKeyFor } from "./copies";
 import { StoreError } from "./store-error";
 
 // Browser persistence. Progress lives in this browser's localStorage on this device only,
 // and the UI says so.
-
-export const STORAGE_KEY = "contrail.progress.v1";
 
 const docSchema = z.object({
   version: z.literal(1),
@@ -21,11 +20,6 @@ export function freshProfile(timeZone, learnerId) {
 
 function freshDoc(timeZone, learnerId) {
   return { version: 1, profile: freshProfile(timeZone, learnerId), events: [], drafts: {} };
-}
-
-/** Storage key for a learner. Guests use the original key, so existing guest progress keeps working. */
-export function storageKeyFor(namespace) {
-  return namespace ? `${STORAGE_KEY}:${namespace}` : STORAGE_KEY;
 }
 
 function parseDoc(raw) {

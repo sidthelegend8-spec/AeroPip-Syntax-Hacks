@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { getLesson, getQuestionPool, getSubject } from "@/content";
 import { LABS } from "@/components/lab/labs";
 import { ERROR_CODE } from "@/lib/problems";

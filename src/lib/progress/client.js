@@ -49,9 +49,9 @@ export function createProgressClient({ open, now = () => new Date() }) {
   async function adoptGuestProgress(accountStore, timeZone) {
     if (typeof accountStore.replaceAll !== "function") return false;
     const guestStore = await open({ timeZone, namespace: null });
-    const guest = await guestStore.load();
-    if (!hasProgress(guest)) return false;
+    if (!hasProgress(await guestStore.load())) return false;
     const account = await accountStore.load();
+    const guest = await guestStore.load(); // again: another tab may have saved something while the account loaded
     await accountStore.replaceAll(mergeGuestIntoAccount(account, guest));
     await guestStore.reset();
     return true;

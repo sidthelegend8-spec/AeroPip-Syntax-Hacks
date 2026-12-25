@@ -16,12 +16,12 @@ export async function GET(request) {
 /** Saves what one device has to send, then answers like GET, so one request brings both sides up to date. */
 export async function POST(request) {
   if (!isOurPage(request)) return reply(403);
-  const { body, refused } = await readJson(request, MAX_BODY);
-  if (refused) return reply(refused);
-  const changes = readChanges(body);
-  if (!changes) return reply(400);
-  const { since, rejected, ...saved } = changes;
   return forLearner(request, async (userId) => {
+    const { body, refused } = await readJson(request, MAX_BODY);
+    if (refused) return refused;
+    const changes = readChanges(body);
+    if (!changes) return 400;
+    const { since, rejected, ...saved } = changes;
     const { full } = await writeProgress(run, userId, saved);
     return { ...(await readProgress(run, userId, since)), full, rejected };
   });

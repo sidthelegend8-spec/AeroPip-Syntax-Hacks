@@ -345,6 +345,14 @@ describe("who may do what", () => {
     expect(await db.count("progress_events")).toBe(0);
   });
 
+  it("doesn't read what a stranger sends until it knows who they are", async () => {
+    for (const headers of [{}, { cookie: `${SIGNED_IN}=made-up` }, { cookie: ava.cookie, "x-account": ben.id }]) {
+      const request = ask("POST", "/api/progress", { body: { since: 0, padding: "a".repeat(900_000) }, ...headers });
+      expect((await progress.POST(request)).status).toBe(401);
+      expect(request.bodyUsed).toBe(false);
+    }
+  });
+
   it("refuses a made-up cookie, even one built from a real row in the database", async () => {
     const { rows } = await db.pg.query("select token from sign_ins where user_id = $1", [ben.id]);
     const signature = ava.cookie.split(encodeURIComponent("."))[1] ?? ava.cookie.split(".").at(-1);
@@ -520,19 +528,43 @@ describe("reports", () => {
     expect(await failed.text()).toBe("");
   });
 
+  const weekly = (path = "/api/clean-up", headers) => cleanUp.GET(ask("GET", path, headers));
+
+  it("does its weekly cleaning at most once a day, however often strangers open it", async () => {
+    // Vercel's network keeps a 200 answer that says so, and answers from there without waking the database.
+    const res = await weekly();
+    expect([res.status, res.headers.get("cache-control"), res.headers.getSetCookie()]).toEqual([200, "public, max-age=0, s-maxage=86400", []]);
+    database.run = vi.fn();
+    // These would get past that kept answer.
+    for (const request of [weekly("/api/clean-up?1"), weekly(undefined, { authorization: "x" }), weekly(undefined, { range: "bytes=0-1" })]) {
+      expect((await request).status).toBe(400);
+    }
+    expect(database.run).not.toHaveBeenCalled();
+  });
+
+  it("still runs on its timer if the owner ever gives Vercel a CRON_SECRET, which it then sends along", async () => {
+    vi.stubEnv("CRON_SECRET", "timer-secret");
+    expect((await weekly(undefined, { authorization: "Bearer timer-secret" })).status).toBe(200);
+    expect((await weekly(undefined, { authorization: "Bearer guess" })).status).toBe(400);
+    vi.stubEnv("CRON_SECRET", "");
+    expect((await weekly(undefined, { authorization: "Bearer " })).status).toBe(400);
+    expect((await weekly(undefined, { authorization: "Bearer undefined" })).status).toBe(400);
+  });
+
   it("also clears sign-ins that ran out, on the same timer", async () => {
     await db.pg.query("update sign_ins set expires_at = now() - interval '1 day' where user_id = $1", [ava.id]);
-    expect((await cleanUp.GET()).status).toBe(204);
+    expect((await weekly()).status).toBe(200);
     expect((await db.pg.query("select user_id from sign_ins")).rows).toEqual([{ user_id: ben.id }]);
     expect(await db.count("learners")).toBe(2);
   });
 
   it("clears reports older than 12 months on a weekly timer, as the Privacy Policy promises", async () => {
     await db.pg.query("insert into reports (kind, reason, about, page, sent_at) values ('bug', 'old', 'x', '/', now() - interval '400 days'), ('bug', 'new', 'x', '/', now())");
-    expect((await cleanUp.GET()).status).toBe(204);
+    expect((await weekly()).status).toBe(200);
     expect((await db.pg.query("select reason from reports")).rows).toEqual([{ reason: "new" }]);
     database.run = async () => { throw new Error("offline"); };
-    expect((await cleanUp.GET()).status).toBe(503); // fails loudly, so a problem shows up in Vercel
+    const failed = await weekly();
+    expect([failed.status, failed.headers.get("cache-control")]).toEqual([503, "no-store"]); // fails loudly, so a problem shows up in Vercel
     const { crons } = JSON.parse(readFileSync("vercel.json", "utf8"));
     expect(crons).toEqual([{ path: "/api/clean-up", schedule: expect.stringMatching(/^\d{1,2} \d{1,2} \* \* [0-6]$/) }]);
   });

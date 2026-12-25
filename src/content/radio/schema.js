@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { SCENES } from "@/lib/radio/scenes";
 
 const text = z.string().trim().min(1);

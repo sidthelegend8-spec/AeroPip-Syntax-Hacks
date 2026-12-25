@@ -90,6 +90,27 @@ describe("progress client", () => {
     expect(client.getState().notice).toBeNull();
   });
 
+  it("also moves what a guest did in another tab while the account was loading", async () => {
+    const storage = sharedStorage();
+    const otherTab = createLocalStore({ storage, timeZone: "UTC", namespace: null });
+    const late = answer();
+    let sent = false;
+    const open = async ({ timeZone, namespace }) => {
+      const store = createLocalStore({ storage, timeZone, namespace });
+      const load = async () => {
+        if (!sent) await otherTab.appendEvents([late]);
+        sent = true;
+        return store.load();
+      };
+      return namespace ? { ...store, load } : store;
+    };
+    await otherTab.appendEvents([answer()]);
+    const client = createProgressClient({ open, now });
+    client.setLearner(ACCOUNT);
+    await vi.waitFor(() => expect(client.getState().status).toBe("ready"));
+    expect(client.getState().data.events.map((e) => e.id)).toContain(late.id);
+  });
+
   it("uses the Google first name only when the account has no name yet", async () => {
     const { client, ready } = setup();
     client.setLearner(ACCOUNT);
