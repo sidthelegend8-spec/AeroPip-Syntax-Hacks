@@ -1,10 +1,4 @@
-// Learning reminders. Only the in-app channel exists in this version: nothing is emailed or pushed.
-// A future email channel would add a consented, unsubscribable preference here and a server-side
-// sender; the reminder logic below stays the same.
-
-export const CHANNELS = {
-  inApp: { available: true, label: "In-app reminders on your dashboard" },
-};
+// Learning reminders shown inside the app. Pip's calls, which arrive while PilotPip is closed, are in src/lib/calls.
 
 /** The single in-app prompt to show today, or null. Once a lesson is finished, Pip's card asks for today's study instead. */
 export function reminderFor(progress, profile) {

@@ -1,15 +1,21 @@
 "use client";
 
 import { useEffect } from "react";
+import { calls } from "@/components/calls/useCalls";
 import { useProgress } from "@/components/providers/ProgressProvider";
 import { downloadProgress } from "@/lib/progress/download";
 import { SAVE_PROBLEMS } from "@/lib/problems";
 import { toasts } from "@/lib/toasts";
 import { watchVersion } from "@/lib/version";
 
-/** Turns a failed save, and a newer PilotPip, into pop-up messages. Draws nothing itself. */
+/** Turns a failed save, and a newer PilotPip, into pop-up messages, and lets Pip know about each day of study. Draws nothing itself. */
 export function AppMessages() {
-  const { saveError, actions } = useProgress();
+  const { saveError, actions, progress, today, timeZone } = useProgress();
+
+  const lastDay = progress?.activityDays.reduce((last, day) => (day <= today && day > last ? day : last), "");
+  useEffect(() => {
+    if (lastDay) calls.studied(lastDay, timeZone);
+  }, [lastDay, timeZone]);
 
   useEffect(() => {
     if (!saveError) return undefined;

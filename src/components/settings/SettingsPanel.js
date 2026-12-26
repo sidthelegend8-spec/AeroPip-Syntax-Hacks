@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check, Download, Trash2 } from "@/components/icons";
 import { AccountCard } from "@/components/auth/AccountControls";
+import { CallsSettings } from "@/components/calls/CallsSettings";
 import { useProgress } from "@/components/providers/ProgressProvider";
 import { FeedbackCard } from "@/components/reports/ReportButtons";
 import { Button } from "@/components/ui/Button";
@@ -130,7 +131,7 @@ export function SettingsPanel() {
           <h2 id="reminders-title" className="text-lg font-semibold text-ink">
             Reminders
           </h2>
-          <p className="mt-1 text-sm text-soft">Reminders appear on your dashboard while you use PilotPip. We don&apos;t send emails or push notifications.</p>
+          <p className="mt-1 text-sm text-soft">Reminders appear on your dashboard while you use PilotPip. We don&apos;t send emails.</p>
           <div className="mt-2 divide-y divide-hair">
             <Switch
               id="remind-goal"
@@ -148,6 +149,8 @@ export function SettingsPanel() {
             />
           </div>
         </Card>
+
+        <CallsSettings />
 
         <Card as="section" aria-labelledby="data-title" className="p-5 sm:p-6">
           <h2 id="data-title" className="text-lg font-semibold text-ink">

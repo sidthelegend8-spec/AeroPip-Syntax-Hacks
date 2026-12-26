@@ -310,7 +310,7 @@ describe("signing in", () => {
     const routes = globSync("src/app/api/**/route.js").map((p) => p.replaceAll("\\", "/").replace("src/app/api/", "")).sort();
     expect(routes).toEqual([
       "account/route.js", "auth/callback/google/route.js", "auth/google/route.js", "auth/session/route.js", "auth/sign-out/route.js",
-      "clean-up/route.js", "progress/route.js", "report/route.js", "version/route.js",
+      "calls/route.js", "calls/send/route.js", "clean-up/route.js", "progress/route.js", "report/route.js", "version/route.js",
     ]);
     expect(Object.keys(callback)).toEqual(["GET"]);
     expect(Object.keys(session)).toEqual(["GET"]);
@@ -566,6 +566,7 @@ describe("reports", () => {
     const failed = await weekly();
     expect([failed.status, failed.headers.get("cache-control")]).toEqual([503, "no-store"]); // fails loudly, so a problem shows up in Vercel
     const { crons } = JSON.parse(readFileSync("vercel.json", "utf8"));
-    expect(crons).toEqual([{ path: "/api/clean-up", schedule: expect.stringMatching(/^\d{1,2} \d{1,2} \* \* [0-6]$/) }]);
+    const cleanUps = crons.filter((c) => c.path === "/api/clean-up");
+    expect(cleanUps).toEqual([{ path: "/api/clean-up", schedule: expect.stringMatching(/^\d{1,2} \d{1,2} \* \* [0-6]$/) }]);
   });
 });

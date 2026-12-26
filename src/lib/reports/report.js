@@ -29,6 +29,7 @@ const PAGE_NAMES = {
   "/practice": "Practice",
   "/practice/session": "Practice",
   "/preflight": "Daily Preflight",
+  "/calls": "Pip calls",
   "/progress": "Progress",
   "/settings": "Settings",
 };

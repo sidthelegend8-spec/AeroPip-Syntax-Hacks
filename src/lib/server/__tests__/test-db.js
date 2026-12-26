@@ -39,10 +39,11 @@ export async function createTestDb(beforeMove) {
   await pg.exec(migration("0001_pilotpip"));
   await beforeMove?.(pg);
   await pg.exec(migration("0002_own_accounts"));
+  await pg.exec(migration("0003_pip_calls"));
   return {
     pg,
     pool: poolFor(pg),
-    clear: () => pg.exec("truncate public.learners, public.reports cascade"),
+    clear: () => pg.exec("truncate public.learners, public.reports, public.pip_calls cascade"),
     /** Same contract as src/lib/server/db.js: all of the statements happen, or none do. */
     run: (statements) =>
       pg.transaction(async (tx) => {

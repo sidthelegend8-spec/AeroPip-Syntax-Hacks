@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { calls } from "@/components/calls/useCalls";
 import { CloudCheck, CloudUpload, LayoutDashboard, LogOut, Settings } from "@/components/icons";
 import { useProgress } from "@/components/providers/ProgressProvider";
 import { Button } from "@/components/ui/Button";
@@ -284,6 +285,10 @@ function DeleteAccount() {
   const auth = useAuth();
   const { actions } = useProgress();
   const [open, setOpen] = useState(false);
+  const clearDevice = () => {
+    actions.accountDeleted();
+    calls.turnOff();
+  };
   return (
     <>
       <button
@@ -306,7 +311,7 @@ function DeleteAccount() {
             <Button variant="secondary" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button variant="danger" status={auth.busy ? "working" : undefined} labels={["Deleting"]} onClick={() => auth.deleteAccount(actions.accountDeleted)}>
+            <Button variant="danger" status={auth.busy ? "working" : undefined} labels={["Deleting"]} onClick={() => auth.deleteAccount(clearDevice)}>
               Delete account
             </Button>
           </>

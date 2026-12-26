@@ -16,7 +16,11 @@ const SECTIONS = [
     title: "Short version",
     body: (
       <ul>
-        <li>You do not need an account. Without one, your progress is saved only in your browser and we never receive it.</li>
+        <li>You do not need an account. Without one, your progress is saved only in your browser and is not sent to us.</li>
+        <li>
+          If you turn on Pip calls (notifications), we store an address for your browser, the time you picked, your time zone and the last day you studied. No name or account is
+          attached.
+        </li>
         <li>If you choose to sign in with Google, we store your name, email address, profile picture and progress, so you can use them on any device.</li>
         <li>We do not sell your data, run ads or follow you to other sites.</li>
         <li>We count page views with a tool from our hosting provider that does not use cookies, so we know which pages people use.</li>
@@ -60,6 +64,7 @@ const SECTIONS = [
           <li>It can be lost if you clear your browser data, use private browsing, or change devices.</li>
           <li>We cannot recover it.</li>
         </ul>
+        <p>If you turn on Pip calls, we receive one thing from it: the last day you studied. Section 3.9 says how that works.</p>
         <p>
           You can download a copy at any time from the <Link href="/settings">Settings</Link> page.
         </p>
@@ -152,6 +157,26 @@ const SECTIONS = [
           it, and the microphone is off again as soon as the recording ends. The recording stays in the open page on your device. It is never sent to us or anyone else, and it is
           never saved: it is gone when you record again, go to another call or leave the page. Everything else in the lab works without a microphone.
         </p>
+
+        <h3>3.9 Pip calls</h3>
+        <p>
+          Pip calls are notifications on days you have not studied yet. They are optional, they work without an account, and they are off until you turn them on and your browser
+          asks you too. If you do, we store:
+        </p>
+        <ul>
+          <li>The address that your browser&apos;s notification service made for this browser, and two keys that lock each message so that only this browser can read it.</li>
+          <li>The time you picked and your time zone.</li>
+          <li>The last day you studied, or the day you turned calls on if that is later.</li>
+          <li>The day of the last call, so that Pip never calls twice in a day, and when you turned calls on.</li>
+        </ul>
+        <p>
+          We do not store your name, your account or what you studied with this, even if you are signed in. We use it only to decide when to call and to send the call. It is stored
+          for us in the United States by Neon, our database provider.
+        </p>
+        <p>
+          Each call goes through the notification service of your browser&apos;s maker: Google, Apple, Mozilla or Microsoft. That service learns that PilotPip sent this browser a
+          message, and when, but it cannot read the message.
+        </p>
       </>
     ),
   },
@@ -164,6 +189,7 @@ const SECTIONS = [
         <ul>
           <li>Provide the lessons and show your progress.</li>
           <li>If you sign in, know it is you and keep your progress the same on all your devices.</li>
+          <li>Send Pip calls, if you turn them on.</li>
           <li>Keep the Service secure, prevent abuse and fix errors.</li>
           <li>See which pages people use, so we know what to improve.</li>
           <li>Fix the problems people report and improve the Service with their ideas.</li>
@@ -182,10 +208,14 @@ const SECTIONS = [
         <p>We share information only in these cases:</p>
         <ul>
           <li>
-            With service providers that run the Service for us, such as our hosting and page view provider (Vercel), the provider that stores accounts, progress, reports and
-            feedback (Neon) and our email provider. They may use it only to provide those services.
+            With service providers that run the Service for us, such as our hosting and page view provider (Vercel), the provider that stores accounts, progress, reports,
+            feedback and Pip calls (Neon) and our email provider. They may use it only to provide those services.
           </li>
           <li>With Google, only if you sign in: Google learns that you signed in to PilotPip. We do not send Google your progress.</li>
+          <li>
+            With the notification service of your browser&apos;s maker (Google, Apple, Mozilla or Microsoft), only if you turn on Pip calls. It delivers our messages and cannot read
+            them.
+          </li>
           <li>When the law requires it, or when we need to protect the rights, safety or security of users or the public.</li>
           <li>
             If the project is transferred to a new owner, information may be transferred as part of that change. We will post a notice before a transfer that changes this
@@ -218,6 +248,10 @@ const SECTIONS = [
           <strong>Reports and feedback</strong> are deleted after 12 months, or sooner.
         </li>
         <li>
+          <strong>Pip calls:</strong> what we store for them is deleted when you turn them off, or after the last call, about a week after you last studied. If you come back and
+          study with calls still on, your browser sends it again. Anything left over is deleted within about three weeks.
+        </li>
+        <li>
           <strong>Emails</strong> are kept only as long as we need them to reply and follow up. We delete them sooner if you ask.
         </li>
       </ul>
@@ -242,6 +276,10 @@ const SECTIONS = [
           <li>
             <strong>Reports and feedback:</strong> they have no name on them, so we cannot tell which ones are yours. To have one deleted, send another one that says what you
             wrote and roughly when, or email <ContactEmail />.
+          </li>
+          <li>
+            <strong>Pip calls:</strong> turn them off on the <Link href="/settings">Settings</Link> page, in the same browser. Blocking notifications in your browser&apos;s own
+            settings stops them too, and we then delete what we stored the next time Pip tries to call.
           </li>
           <li>
             <strong>Emails you sent us:</strong> email <ContactEmail /> with the subject &quot;Delete my data&quot;.
@@ -320,11 +358,15 @@ const SECTIONS = [
     body: (
       <>
         <p>
-          <strong>On {LEGAL.updated}</strong> we started running Google sign-in ourselves. Before that, Neon ran it for us. We now store less about each sign-in: no IP address and
+          <strong>On {LEGAL.updated}</strong> we added Pip calls, which are optional notifications. Section 3.9 says what we store for them. If you do not turn them on, nothing
+          changes.
+        </p>
+        <p>
+          <strong>On December 24, 2026</strong> we started running Google sign-in ourselves. Before that, Neon ran it for us. We now store less about each sign-in: no IP address and
           no type of browser. Section 3.2 says what we do store.
         </p>
         <p>
-          <strong>On December 24, 2026</strong> we made it clearer that PilotPip is not connected to the FAA or any flight school.
+          <strong>Also on December 24, 2026</strong> we made it clearer that PilotPip is not connected to the FAA or any flight school.
         </p>
         <p>
           <strong>On December 23, 2026</strong> we added optional sign-in with Google, and buttons for sending reports and feedback. Section 3.7 says what we receive. If you do not

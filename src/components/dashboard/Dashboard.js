@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronRight, Crosshair, RotateCcw, X } from "@/components/icons";
 import { LABS } from "@/components/lab/labs";
+import { CallsCard } from "@/components/calls/CallsCard";
 import { subjectIconFor } from "@/components/brand/SubjectIcon";
 import { AchievementBadge } from "@/components/progress/AchievementBadge";
 import { useProgress } from "@/components/providers/ProgressProvider";
@@ -110,6 +111,7 @@ export function Dashboard() {
 
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="grid min-w-0 content-start gap-6">
+          <CallsCard />
           {pip && !asleep && <PipCard mood={pip} streak={profile.reminders.streak && progress.streak.atRisk ? progress.streak.current : 0} />}
           {!asleep && <ContinueCard subject={currentSubject} lesson={nextLesson} hasDraft={nextLesson && Boolean(drafts[nextLesson.id])} allDone={allDone} />}
 

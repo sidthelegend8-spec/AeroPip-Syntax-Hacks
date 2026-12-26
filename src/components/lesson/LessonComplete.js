@@ -5,6 +5,7 @@ import { animate, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Stripes } from "@/components/icons";
 import { Tally, withArticle } from "@/components/brand/Tally";
 import { AchievementBadge } from "@/components/progress/AchievementBadge";
+import { useCalls } from "@/components/calls/useCalls";
 import { MasteryChip } from "@/components/progress/MasteryChip";
 import { useProgress } from "@/components/providers/ProgressProvider";
 import { FeedbackCard } from "@/components/reports/ReportButtons";
@@ -27,6 +28,8 @@ function useCountUp(target, enabled) {
 export function LessonComplete({ lesson, subject, nextLesson, summary }) {
   const reduce = useReducedMotion();
   const { catalog } = useProgress();
+  const askFirst = useCalls()?.shouldAsk;
+  const onTo = (href) => (askFirst ? `/calls?next=${encodeURIComponent(href)}` : href); // once: "Should Pip call you?"
   const { event, progressAfter, newAchievements, correctFirstTry, total, missedConcepts, durationSec } = summary;
   const xp = useCountUp(event.xp, !reduce);
   const accuracy = total ? Math.round((correctFirstTry / total) * 100) : 100;
@@ -150,15 +153,15 @@ export function LessonComplete({ lesson, subject, nextLesson, summary }) {
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
           {nextLesson ? (
-            <Button size="lg" href={`/learn/${subject.id}/${nextLesson.id}`}>
+            <Button size="lg" href={onTo(`/learn/${subject.id}/${nextLesson.id}`)}>
               Next: {nextLesson.title} <ArrowRight aria-hidden="true" className="h-5 w-5" />
             </Button>
           ) : (
-            <Button size="lg" href="/practice">
+            <Button size="lg" href={onTo("/practice")}>
               Go to practice <ArrowRight aria-hidden="true" className="h-5 w-5" />
             </Button>
           )}
-          <Button size="lg" variant="secondary" href="/learn">
+          <Button size="lg" variant="secondary" href={onTo("/learn")}>
             Back to dashboard
           </Button>
         </div>

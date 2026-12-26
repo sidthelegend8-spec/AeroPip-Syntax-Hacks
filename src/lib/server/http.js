@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash, timingSafeEqual } from "node:crypto";
 
 // Shared by every route in src/app/api.
 
@@ -20,6 +21,13 @@ export function redirect(url, cookies = []) {
 export function isOurPage(request) {
   const origin = request.headers.get("origin");
   return URL.canParse(origin) && new URL(origin).host === request.headers.get("host");
+}
+
+/** Vercel's timer proves who it is with CRON_SECRET. Without one set, nobody is the timer. */
+export function isTimer(request) {
+  if (!process.env.CRON_SECRET) return false;
+  const hash = (text) => createHash("sha256").update(text).digest(); // same length, so the comparison takes the same time
+  return timingSafeEqual(hash(request.headers.get("authorization") ?? ""), hash(`Bearer ${process.env.CRON_SECRET}`));
 }
 
 // Postgres can't store these two in JSON, so one stray character would block everything sent with it.

@@ -1,14 +1,14 @@
 import { globSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-// The database address holds a password, the sign-in secret can forge sign-ins, and Google's secret lets anyone pose as
-// PilotPip. None of them may reach a browser.
+// The database address holds a password, the sign-in secret can forge sign-ins, Google's secret lets anyone pose as
+// PilotPip, the calls secret lets anyone call as Pip, and the timer secret starts the calls. None of them may reach a browser.
 
 const files = globSync("src/**/*.js")
   .map((path) => path.replaceAll("\\", "/"))
   .filter((path) => !path.includes("__tests__") && !path.startsWith("src/test/"))
   .map((path) => ({ path, code: readFileSync(path, "utf8") }));
-const SECRETS = /DATABASE_URL|SIGN_IN_SECRET|GOOGLE_CLIENT_SECRET/;
+const SECRETS = /DATABASE_URL|SIGN_IN_SECRET|GOOGLE_CLIENT_SECRET|CALLS_SECRET|CRON_SECRET/;
 
 describe("server secrets", () => {
   it("are used only in the server folder", () => {
@@ -33,6 +33,8 @@ describe("server secrets", () => {
     expect(example).toMatch(/^DATABASE_URL=$/m);
     expect(example).toMatch(/^SIGN_IN_SECRET=$/m);
     expect(example).toMatch(/^GOOGLE_CLIENT_SECRET=$/m);
+    expect(example).toMatch(/^CALLS_SECRET=$/m);
+    expect(example).toMatch(/^CRON_SECRET=$/m);
     for (const { path, code } of files) expect(code, path).not.toMatch(/NEXT_PUBLIC_\w*(SECRET|DATABASE|PASSWORD|KEY)/);
   });
 });
