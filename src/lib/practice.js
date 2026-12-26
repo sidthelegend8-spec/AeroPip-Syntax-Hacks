@@ -71,6 +71,23 @@ export function buildPracticeSet({ mode, subjectId, lessonId, count, pool, revie
   }
 }
 
+/** How a set went, overall and by concept and lesson. `answers[i]` belongs to `items[i]`; a missing one counts as wrong. */
+export function scoreSet(items, answers) {
+  const byConcept = {};
+  const byLesson = {};
+  const add = (tally, id, correct) => {
+    tally[id] ??= { correct: 0, total: 0 };
+    tally[id].correct += correct;
+    tally[id].total += 1;
+  };
+  items.forEach((item, i) => {
+    const correct = answers[i]?.correct ? 1 : 0;
+    for (const conceptId of item.question.conceptIds) add(byConcept, conceptId, correct);
+    add(byLesson, item.lessonId, correct);
+  });
+  return { correct: answers.filter((a) => a?.correct).length, byConcept, byLesson };
+}
+
 /** Concepts scored below 70% in a session, weakest first, mapped to the lesson that teaches them. */
 export function recommendFromResults(byConcept, lessonForConcept, limit = 3) {
   return Object.entries(byConcept)

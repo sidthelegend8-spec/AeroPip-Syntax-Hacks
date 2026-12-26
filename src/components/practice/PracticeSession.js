@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { TaxiBar } from "@/components/ui/TaxiBar";
 import { newId } from "@/lib/progress/events";
-import { PRACTICE_SIZES, TIMED_SECONDS, buildPracticeSet, hashSeed } from "@/lib/practice";
+import { PRACTICE_SIZES, TIMED_SECONDS, buildPracticeSet, hashSeed, scoreSet } from "@/lib/practice";
 import { PRACTICE_MODE_INFO } from "@/lib/practice-modes";
 import { checkAnswer, isResponseComplete } from "@/lib/scoring";
 import { PracticeResults } from "./PracticeResults";
@@ -87,20 +87,7 @@ function SessionRun({ pool, mode, subjectId, lessonId, onRestart }) {
     async (finalAnswers, timedOut = false) => {
       if (finishing.current) return;
       finishing.current = true;
-      const byConcept = {};
-      const byLesson = {};
-      items.forEach((it, i) => {
-        const correct = finalAnswers[i]?.correct ? 1 : 0;
-        for (const c of it.question.conceptIds) {
-          byConcept[c] ??= { correct: 0, total: 0 };
-          byConcept[c].correct += correct;
-          byConcept[c].total += 1;
-        }
-        byLesson[it.lessonId] ??= { correct: 0, total: 0 };
-        byLesson[it.lessonId].correct += correct;
-        byLesson[it.lessonId].total += 1;
-      });
-      const correct = finalAnswers.filter((a) => a?.correct).length;
+      const { correct, byConcept, byLesson } = scoreSet(items, finalAnswers);
       const outcome = await actions.completePractice({
         sessionId: session.id,
         mode,
@@ -290,7 +277,7 @@ function SessionRun({ pool, mode, subjectId, lessonId, onRestart }) {
   );
 }
 
-function Centered({ title, body, children }) {
+export function Centered({ title, body, children }) {
   return (
     <main className="grid min-h-dvh place-items-center bg-ground px-4">
       <div className="w-full max-w-md rounded-card bg-card p-8 text-center shadow-card">

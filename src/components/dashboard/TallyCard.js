@@ -12,7 +12,7 @@ export function TallyCard({ tally }) {
     <Card as="section" aria-labelledby="tally-title" className="overflow-hidden">
       <div className="px-5 pt-4">
         <div className="flex items-center justify-between">
-          <p className="font-display text-sm font-medium text-link">Pip</p>
+          <p className="font-display text-sm font-medium text-link">Pip&apos;s stage</p>
           <p className="tabular text-xs font-bold text-muted">
             Stage {stage + 1} of {TALLY_STAGES.length}
           </p>

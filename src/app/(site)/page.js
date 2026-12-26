@@ -214,7 +214,7 @@ export default function HomePage() {
               <ListChecks aria-hidden="true" className="h-7 w-7 text-ink" />
               <h3 className="mt-4 text-xl font-semibold text-ink">Streaks and daily goals</h3>
               <p className="mt-2 text-sm leading-relaxed text-soft">
-                Choose a goal from 10 to 50 XP a day. Replays earn less, so XP reflects real learning rather than repeat clicks.
+                Choose a goal from 10 to 50 XP a day, and keep a streak that forgives one missed day a week. Replays earn less, so XP reflects real learning rather than repeat clicks.
               </p>
             </div>
           </div>

@@ -84,7 +84,7 @@ export function LessonComplete({ lesson, subject, nextLesson, summary }) {
             </span>
             <div>
               <p className="font-display text-lg font-semibold">
-                {progressAfter.streak.current} day{progressAfter.streak.current === 1 ? "" : "s"} in a row
+                {progressAfter.streak.current} day streak
               </p>
               <p className="text-sm text-muted">
                 Longest streak: {progressAfter.streak.longest} day{progressAfter.streak.longest === 1 ? "" : "s"}.

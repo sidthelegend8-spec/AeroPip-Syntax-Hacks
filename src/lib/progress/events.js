@@ -10,7 +10,8 @@ const base = {
   day: dayKeySchema,
 };
 
-export const PRACTICE_MODES = ["subject", "lesson", "mixed", "review", "weak", "timed"];
+// "preflight" is the daily question.
+export const PRACTICE_MODES = ["subject", "lesson", "mixed", "review", "weak", "timed", "preflight"];
 
 export const answerEventSchema = z.object({
   ...base,

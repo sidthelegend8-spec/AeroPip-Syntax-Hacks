@@ -28,6 +28,7 @@ const PAGE_NAMES = {
   "/tools": "Labs list",
   "/practice": "Practice",
   "/practice/session": "Practice",
+  "/preflight": "Daily Preflight",
   "/progress": "Progress",
   "/settings": "Settings",
 };

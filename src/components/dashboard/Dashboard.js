@@ -17,7 +17,9 @@ import { PERSISTENCE_COPY } from "@/lib/progress/stores";
 import { DailyGoalCard } from "./DailyGoalCard";
 import { GatePath } from "./GatePath";
 import { OnboardingCard } from "./OnboardingCard";
+import { PipCard } from "./PipCard";
 import { TallyCard } from "./TallyCard";
+import { WelcomeBack } from "./WelcomeBack";
 
 const DISMISS_KEY = "contrail.reminder.dismissed";
 
@@ -48,6 +50,9 @@ export function Dashboard() {
   const name = greetingName(learner);
   const isNew = progress.lessonsCompleted === 0 && progress.answered === 0;
 
+  const pip = progress.lessonsCompleted > 0 ? progress.mood : null; // Pip only asks for more once a lesson is finished
+  const asleep = pip?.mood === "asleep";
+
   const reminder = dismissedDay !== today ? reminderFor(progress, profile) : null;
 
   const dismissReminder = () => {
@@ -66,8 +71,17 @@ export function Dashboard() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-10">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
+      {asleep ? (
+        <WelcomeBack
+          mood={pip}
+          name={name}
+          stage={progress.tally.name}
+          lessons={progress.lessonsCompleted}
+          longest={progress.streak.longest}
+          next={nextLesson ? { href: `/learn/${currentSubjectId}/${nextLesson.id}`, label: "Go straight to my lesson" } : { href: "/practice", label: "Go straight to practice" }}
+        />
+      ) : (
+        <header>
           <p className="font-display text-sm font-medium text-muted">Learn</p>
           <h1 className="mt-1 text-3xl font-semibold text-ink sm:text-[2.1rem]">
             {isNew && !name ? "Welcome aboard" : `${timeGreeting()}${name ? `, ${name}` : ""}`}
@@ -75,8 +89,8 @@ export function Dashboard() {
           <p className="mt-1 text-soft">
             {isNew ? "Your first lesson takes about six minutes." : allDone ? "Every lesson is complete. Practice keeps your knowledge sharp." : `Next up: ${nextLesson.title}.`}
           </p>
-        </div>
-      </header>
+        </header>
+      )}
 
       {!profile.onboarded && (
         <div className="mt-6">
@@ -96,7 +110,8 @@ export function Dashboard() {
 
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="grid min-w-0 content-start gap-6">
-          <ContinueCard subject={currentSubject} lesson={nextLesson} hasDraft={nextLesson && Boolean(drafts[nextLesson.id])} allDone={allDone} />
+          {pip && !asleep && <PipCard mood={pip} streak={profile.reminders.streak && progress.streak.atRisk ? progress.streak.current : 0} />}
+          {!asleep && <ContinueCard subject={currentSubject} lesson={nextLesson} hasDraft={nextLesson && Boolean(drafts[nextLesson.id])} allDone={allDone} />}
 
           <StatStrip
             stats={[

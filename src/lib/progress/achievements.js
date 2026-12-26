@@ -11,8 +11,8 @@ export const ACHIEVEMENTS = [
     icon: "compass",
     subjectId: "navigation",
   },
-  { id: "consistent-pilot", title: "Consistent Pilot", description: "Learn on 3 days in a row.", icon: "flame" },
-  { id: "week-on-course", title: "Week on Course", description: "Learn on 7 days in a row.", icon: "calendar-check" },
+  { id: "consistent-pilot", title: "Consistent Pilot", description: "Reach a 3 day streak.", icon: "flame" },
+  { id: "week-on-course", title: "Week on Course", description: "Reach a 7 day streak.", icon: "calendar-check" },
   {
     id: "perfect-approach",
     title: "Perfect Approach",

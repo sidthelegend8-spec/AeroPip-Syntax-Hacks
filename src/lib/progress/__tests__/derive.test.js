@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { deriveProgress } from "../derive";
+import { eventSchema } from "../events";
 import { buildAnswerEvent, buildLessonCompletedEvent, buildPracticeCompletedEvent } from "../record";
 
 const catalog = {
@@ -52,6 +53,33 @@ describe("deriveProgress", () => {
     expect(p.subjects["flight-fundamentals"]).toMatchObject({ completed: 2, total: 2, percentComplete: 100 });
     expect(p.subjects.navigation.percentComplete).toBe(0);
     expect(p.lessons.f1).toMatchObject({ completions: 1, bestAccuracy: 0.5 });
+  });
+
+  it("counts the daily question toward the streak and Pip's mood, not XP or the practice history", () => {
+    const events = learnerLog();
+    events.push(buildPracticeCompletedEvent(events, { sessionId: "d1", mode: "preflight", total: 1, correct: 1, durationSec: 12, timed: false }, day(23)));
+    expect(eventSchema.safeParse(events.at(-1)).success).toBe(true);
+    const p = deriveProgress({ events, profile, today: "2026-10-23", catalog });
+    expect(p.todayXp).toBe(0);
+    expect(p.streak).toMatchObject({ current: 4, activeToday: true });
+    expect(p.mood).toEqual({ mood: "flying", daysAway: 0 });
+    expect(p.week.map((d) => d.state)).toEqual(["missed", "missed", "done", "done", "done", "weather", "done"]);
+    expect(p.preflightDone).toBe(true);
+    expect(p.practiceHistory.map((e) => e.mode)).toEqual(["mixed"]);
+  });
+
+  it("keeps the course a learner is on when a practice question comes from another", () => {
+    const events = learnerLog();
+    events.push(buildAnswerEvent({ questionId: "n9", lessonId: "n1", subjectId: "navigation", conceptIds: ["n-c1"], correct: true, context: "practice", sessionId: "d1" }, day(22)));
+    expect(deriveProgress({ events, profile, today: "2026-10-22", catalog }).lastActiveSubjectId).toBe("flight-fundamentals");
+  });
+
+  it("knows how each question went last time", () => {
+    const p = deriveProgress({ events: learnerLog(), profile, today: "2026-10-21", catalog });
+    expect(p.lastAnswers.q1).toEqual({ at: "2026-10-19T10:00:00.000Z", correct: true });
+    expect(p.lastAnswers.q2.correct).toBe(true); // the retry
+    expect(p.mood.mood).toBe("flying");
+    expect(p.preflightDone).toBe(false);
   });
 
   it("keeps the in-lesson retry out of mastery and in the review queue", () => {

@@ -22,8 +22,9 @@ describe("reminderFor", () => {
     expect(r.text).toContain("10 XP");
   });
 
-  it("nudges a returning learner who has not started today", () => {
-    expect(reminderFor(progress({ lessonsCompleted: 2 }), profile()).kind).toBe("start");
+  it("leaves a returning learner who has not started today to Pip's card", () => {
+    expect(reminderFor(progress({ lessonsCompleted: 2 }), profile())).toBeNull();
+    expect(reminderFor(progress({ lessonsCompleted: 2, streak: { current: 4, atRisk: true } }), profile())).toBeNull();
   });
 
   it("stays quiet for brand-new learners, met goals and disabled reminders", () => {

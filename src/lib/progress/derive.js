@@ -1,9 +1,10 @@
+import { pipMood } from "../tally/mood";
 import { tallyProgress } from "../tally/stage";
 import { evaluateAchievements } from "./achievements";
 import { addDays } from "./dates";
 import { MASTERY_LEVELS, conceptStats, subjectMastery } from "./mastery";
 import { reviewLedger } from "./review";
-import { streakStatus } from "./streak";
+import { streakStatus, streakWeek } from "./streak";
 
 const byTime = (a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0);
 
@@ -70,7 +71,11 @@ export function deriveProgress({ events, profile, today, catalog }) {
     return { day, xp: xpOn(day) };
   });
 
-  const lastActive = [...log].reverse().find((e) => e.subjectId);
+  const lastAnswers = Object.fromEntries(answers.map((e) => [e.questionId, { at: e.at, correct: e.correct }]));
+  const practices = log.filter((e) => e.type === "practice.completed");
+
+  // The course being learned: where the last lesson was. A practice question from another course doesn't change it.
+  const lastActive = [...log].reverse().find((e) => e.type === "lesson.completed" || e.context === "lesson");
 
   return {
     totalXp,
@@ -79,6 +84,9 @@ export function deriveProgress({ events, profile, today, catalog }) {
     goalMet: todayXp >= dailyGoal,
     goalPercent: Math.min(100, Math.round((todayXp / dailyGoal) * 100)),
     streak: streakStatus(activityDays, today),
+    week: streakWeek(activityDays, today),
+    mood: pipMood(activityDays, today),
+    preflightDone: practices.some((e) => e.mode === "preflight" && e.day === today),
     activityDays,
     lessons,
     completedLessonIds: completed,
@@ -92,7 +100,8 @@ export function deriveProgress({ events, profile, today, catalog }) {
     // Tally, the mascot (shown as Pip). An "A-check" is a mastered concept that is due a refresher.
     tally: { ...tallyProgress(log, catalog), checksDue: Object.values(concepts).filter((c) => c.refreshDue).length },
     xpHistory,
-    practiceHistory: log.filter((e) => e.type === "practice.completed").reverse(),
+    practiceHistory: practices.filter((e) => e.mode !== "preflight").reverse(),
+    lastAnswers,
     answered: firstTryAnswers.length,
     answeredCorrect: firstTryAnswers.filter((e) => e.correct).length,
     lastActiveSubjectId: lastActive?.subjectId ?? null,

@@ -6,9 +6,9 @@ export const CHANNELS = {
   inApp: { available: true, label: "In-app reminders on your dashboard" },
 };
 
-/** The single in-app prompt to show today, or null. */
+/** The single in-app prompt to show today, or null. Once a lesson is finished, Pip's card asks for today's study instead. */
 export function reminderFor(progress, profile) {
-  if (profile.reminders.streak && progress.streak.atRisk) {
+  if (profile.reminders.streak && progress.streak.atRisk && progress.lessonsCompleted === 0) {
     return {
       kind: "streak",
       text: `Your ${progress.streak.current}-day streak is waiting. Finish a lesson or a practice session today to keep it going.`,
@@ -19,9 +19,6 @@ export function reminderFor(progress, profile) {
       kind: "goal",
       text: `You're ${progress.dailyGoal - progress.todayXp} XP from today's goal. One more short lesson should do it.`,
     };
-  }
-  if (profile.reminders.dailyGoal && progress.todayXp === 0 && progress.lessonsCompleted > 0 && !progress.streak.atRisk) {
-    return { kind: "start", text: `Today's goal is ${progress.dailyGoal} XP. A single lesson is a good start.` };
   }
   return null;
 }

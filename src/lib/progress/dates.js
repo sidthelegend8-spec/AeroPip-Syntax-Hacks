@@ -52,3 +52,8 @@ export function diffDays(from, to) {
 export function weekdayLabel(key) {
   return new Date(keyToUtc(key)).toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" });
 }
+
+/** Full weekday name for a day key, e.g. "Tuesday". */
+export function weekdayName(key) {
+  return new Date(keyToUtc(key)).toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" });
+}

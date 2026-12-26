@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPracticeSet, recommendFromResults, seededShuffle } from "../practice";
+import { buildPracticeSet, recommendFromResults, scoreSet, seededShuffle } from "../practice";
 
 const q = (id, lessonId, subjectId, conceptIds = ["c-" + lessonId]) => ({
   question: { id, conceptIds },
@@ -61,6 +61,17 @@ describe("buildPracticeSet", () => {
   it("returns an empty set when there is nothing to draw from", () => {
     expect(buildPracticeSet({ mode: "review", count: 10, pool, reviewQueue: [], seed: 1 })).toEqual([]);
     expect(buildPracticeSet({ mode: "weak", count: 10, pool, weakConcepts: [], seed: 1 })).toEqual([]);
+  });
+});
+
+describe("scoreSet", () => {
+  it("adds up by concept and lesson, counting unanswered questions as wrong", () => {
+    const items = [pool[0], pool[1], pool[5]];
+    expect(scoreSet(items, [{ correct: true }, { correct: false }])).toEqual({
+      correct: 1,
+      byConcept: { "c-l1": { correct: 1, total: 2 }, "c-l3": { correct: 0, total: 1 } },
+      byLesson: { l1: { correct: 1, total: 2 }, l3: { correct: 0, total: 1 } },
+    });
   });
 });
 
