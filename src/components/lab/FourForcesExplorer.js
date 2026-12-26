@@ -33,20 +33,29 @@ export const FORCE_INFO = {
 };
 
 const ORDER = ["lift", "weight", "thrust", "drag"];
-const CG = { x: 300, y: 178 };
+export const PICTURE = { width: 600, height: 360 };
+const CG = { x: 300, y: 210 }; // below the middle: lift can grow to twice the length of weight
+const TIP = 16;
 const len = (v) => 46 + Math.min(2.2, v) * 62;
 
-function ForceArrow({ id, value, dim, active }) {
-  const { color, label } = FORCE_INFO[id];
+/** Where a force's arrow ends, the point of its tip, and where its label goes: [x, y, text-anchor]. */
+export function arrowFor(id, value) {
+  const [dx, dy] = { lift: [0, -1], weight: [0, 1], thrust: [1, 0], drag: [-1, 0] }[id];
   const l = len(value);
-  const end = { lift: [CG.x, CG.y - l], weight: [CG.x, CG.y + l], thrust: [CG.x + l, CG.y], drag: [CG.x - l, CG.y] }[id];
-  const angle = { lift: -90, weight: 90, thrust: 0, drag: 180 }[id];
-  const labelPos = {
+  const end = [CG.x + dx * l, CG.y + dy * l];
+  const label = {
     lift: [end[0] + 14, end[1] + 6, "start"],
     weight: [end[0] + 14, end[1], "start"],
     thrust: [end[0] - 4, end[1] - 14, "end"],
     drag: [end[0] + 4, end[1] - 14, "start"],
   }[id];
+  return { end, tip: [end[0] + dx * TIP, end[1] + dy * TIP], label };
+}
+
+function ForceArrow({ id, value, dim, active }) {
+  const { color, label } = FORCE_INFO[id];
+  const { end, label: labelPos } = arrowFor(id, value);
+  const angle = { lift: -90, weight: 90, thrust: 0, drag: 180 }[id];
   return (
     <g>
       <g opacity={dim ? 0.55 : 1} style={{ transition: "opacity 200ms" }}>
@@ -61,7 +70,7 @@ function ForceArrow({ id, value, dim, active }) {
           style={{ transition: "all 350ms cubic-bezier(0.22, 1, 0.36, 1)" }}
         />
         <polygon
-          points="0,-9 16,0 0,9"
+          points={`0,-9 ${TIP},0 0,9`}
           fill={color}
           transform={`translate(${end[0]} ${end[1]}) rotate(${angle})`}
           style={{ transition: "transform 350ms cubic-bezier(0.22, 1, 0.36, 1)" }}
@@ -112,14 +121,14 @@ export function FourForcesExplorer() {
 
   return (
     <div className="@container overflow-hidden rounded-card bg-card shadow-card">
-      <div className="relative bg-well">
-        <p className="absolute left-4 top-3 font-display text-sm font-medium text-muted">
+      <div className="bg-well">
+        <p className="px-4 pt-3 font-display text-sm font-medium text-muted">
           Simplified conceptual model. Not a flight simulator.
         </p>
-        <svg viewBox="0 0 600 360" className="h-auto w-full" role="img" aria-label={`Airplane with force arrows. ${describeForces(state)}`}>
-          <g transform={`rotate(${pathAngle} 300 178)`} style={{ transition: "transform 400ms cubic-bezier(0.22, 1, 0.36, 1)" }}>
-            <line x1="420" y1="178" x2="590" y2="178" stroke="var(--dg-muted)" strokeWidth="2" strokeDasharray="6 7" />
-            <text x="584" y="168" textAnchor="end" fontSize="13" fill="var(--dg-soft)" className="font-display">
+        <svg viewBox={`0 0 ${PICTURE.width} ${PICTURE.height}`} className="h-auto w-full" role="img" aria-label={`Airplane with force arrows. ${describeForces(state)}`}>
+          <g transform={`rotate(${pathAngle} ${CG.x} ${CG.y})`} style={{ transition: "transform 400ms cubic-bezier(0.22, 1, 0.36, 1)" }}>
+            <line x1="420" y1={CG.y} x2="590" y2={CG.y} stroke="var(--dg-muted)" strokeWidth="2" strokeDasharray="6 7" />
+            <text x="584" y={CG.y - 10} textAnchor="end" fontSize="13" fill="var(--dg-soft)" className="font-display">
               flight path
             </text>
           </g>
