@@ -2,7 +2,7 @@
 // of study. Nothing here knows who the learner is.
 
 const NOTE_KEY = "contrail.calls"; // { asked, hour, day, timeZone }: hour is null while calls are off
-const MAX_WAIT = 20_000;
+const MAX_WAIT = 60_000; // a browser's very first sign-up took 27 seconds in a test
 const EMPTY = { asked: false, hour: null, day: null, timeZone: null };
 
 /** @param {{ sender: string, browser: any, api: Function }} deps `sender` is the site's public key, empty while the feature is off */

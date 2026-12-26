@@ -128,8 +128,19 @@ describe("turning calls on", () => {
     const { calls, browser } = setUp();
     browser.manager.subscribe.mockReturnValue(new Promise(() => {}));
     const result = calls.turnOn(16, NOW);
-    await vi.advanceTimersByTimeAsync(20_000);
+    await vi.advanceTimersByTimeAsync(60_000);
     expect(await result).toBe("failed");
+    vi.useRealTimers();
+  });
+
+  it("waits for a browser that has never used notifications, which can take half a minute", async () => {
+    vi.useFakeTimers();
+    const { calls, browser } = setUp();
+    const real = browser.manager.subscribe.getMockImplementation();
+    browser.manager.subscribe.mockImplementation((options) => new Promise((done) => setTimeout(() => done(real(options)), 40_000)));
+    const result = calls.turnOn(16, NOW);
+    await vi.advanceTimersByTimeAsync(40_000);
+    expect(await result).toBe("on");
     vi.useRealTimers();
   });
 
