@@ -31,7 +31,7 @@ const lesson = {
       callouts: [
         {
           kind: "note",
-          text: `Every number in this review comes from PilotPip's made-up example trainer. ${NOTICE}`,
+          text: `Every number in this review comes from AeroPip's made-up example trainer. ${NOTICE}`,
         },
       ],
     },

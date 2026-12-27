@@ -51,14 +51,14 @@ const lesson = {
       body: [
         "Before every flight, a pilot checks two things about the load: how **heavy** the airplane is, and where that weight **sits**. These are two separate limits.",
         "**Weight** has a maximum. Every airplane has a **maximum weight** set by its manufacturer, and going over it overloads the wings, the landing gear and the engine's ability to climb.",
-        "**Balance** is about the **center of gravity (CG)**, the point where the airplane would balance if you could hang it from a single string. The CG must stay inside a range set by the manufacturer, not too far forward and not too far back.",
+        "**Balance** is about one point. The **center of gravity (CG)** is the point where the airplane would balance if you could hang it from a single string. It must stay inside a range set by the manufacturer, not too far forward and not too far back.",
         "An airplane can be under its maximum weight and still be out of balance, for example with heavy bags packed far in the back. Both limits must be met at the same time.",
       ],
       callouts: [
         {
           kind: "example",
           title: "This course's example airplane",
-          text: `PilotPip's example trainer is a made-up four-seat airplane with a maximum weight of 2,450 lb. You will load it, balance it and work out its takeoff distance in the lessons ahead. ${EXAMPLE_NOTICE}`,
+          text: `AeroPip's example trainer is a made-up four-seat airplane with a maximum weight of 2,450 lb. You will load it, balance it and work out its takeoff distance in the lessons ahead. ${EXAMPLE_NOTICE}`,
         },
         {
           kind: "note",

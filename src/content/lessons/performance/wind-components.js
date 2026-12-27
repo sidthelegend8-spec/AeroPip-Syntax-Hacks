@@ -54,7 +54,7 @@ const lesson = {
       body: [
         "The wind rarely blows straight down the runway. Pilots split it into two parts, called **components**.",
         "The **headwind component** blows along the runway, into your face. It is your friend: it shortens takeoffs and landings. If the wind comes from behind, this part is a **tailwind**, which lengthens them.",
-        "The **crosswind component** blows straight across the runway. It pushes the airplane sideways, so the pilot must hold a correction all the way to touchdown. Every airplane has a crosswind it has been shown to handle, and skill decides the rest.",
+        "A **crosswind** is wind that blows across the runway. The part that blows straight across is the **crosswind component**. It pushes the airplane sideways, so the pilot must hold a correction all the way to touchdown. Every airplane has a crosswind it has been shown to handle, and skill decides the rest.",
       ],
       visual: { name: "wind-components", props: {}, alt: `${WIND_ALT} Wind from 030° at 20 kt on runway 36: headwind 17 kt and crosswind 10 kt from the right.` },
     },

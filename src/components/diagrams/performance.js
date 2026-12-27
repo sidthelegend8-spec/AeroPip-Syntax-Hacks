@@ -98,7 +98,7 @@ export function CgEnvelope({ points = [], highlight, showLabels = true, alt = CG
           <Label x={cgX(A.aftLimitIn) + 8} y={lbY(2000) + 10} size={13} anchor="start" weight={500} mono>
             {A.aftLimitIn.toFixed(1)} in
           </Label>
-          <Label x={cgX(43)} y={lbY(A.maxWeightLb) - 9} size={14}>
+          <Label x={cgX(40) - 12} y={lbY(A.maxWeightLb) + 2} size={14} anchor="end">
             {`Maximum weight ${fmt(A.maxWeightLb)} lb`}
           </Label>
           <Label x={cgX(42)} y={lbY(1780)} size={14} color={C.good} weight={700} halo={C.goodFill}>
@@ -110,12 +110,15 @@ export function CgEnvelope({ points = [], highlight, showLabels = true, alt = CG
       {/* loading points */}
       {plotted.length > 1 && <path d={pathFrom(plotted.map((p) => [p.x, p.y]))} fill="none" stroke={C.ink} strokeWidth={2} strokeDasharray="6 5" />}
       {plotted.map((p, i) => {
-        const right = p.x < 470;
+        // Two points can sit close together, so the first is named on its left and the second on its right.
+        const right = plotted.length > 1 ? i > 0 && p.x < 560 : p.x < 470;
+        const under = plotted.length > 1 && i > 0 && !right;
         return (
           <g key={`${p.label}-${i}`}>
             <circle cx={r2(p.x)} cy={r2(p.y)} r={8} fill={p.out ? C.bad : C.ink} stroke={C.paper} strokeWidth={2.5} />
-            <Label x={p.x + (right ? 14 : -14)} y={p.y - 10} size={14} anchor={right ? "start" : "end"} color={p.out ? C.bad : C.ink} weight={700}>
-              {p.out ? `${p.label ?? "Load"} (outside limits)` : (p.label ?? "Load")}
+            {p.out && <path d={`M${r2(p.x - 3)} ${r2(p.y - 3)}l6 6m0 -6l-6 6`} stroke={C.paper} strokeWidth={2.5} strokeLinecap="round" />}
+            <Label x={p.x + (right ? 14 : -14)} y={p.y + (under ? 24 : plotted.length > 1 ? 5 : -10)} size={14} anchor={right ? "start" : "end"} color={p.out ? C.bad : C.ink} weight={700}>
+              {p.out && plotted.length === 1 ? `${p.label ?? "Load"} (outside limits)` : (p.label ?? "Load")}
             </Label>
           </g>
         );
