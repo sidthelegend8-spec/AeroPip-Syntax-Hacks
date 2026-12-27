@@ -1,11 +1,4 @@
 {
   "version": "0.0.1",
-  "configurations": [
-    {
-      "name": "contrail-dev",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
-      "port": 3000
-    }
-  ]
+  "configurations": [{ "name": "aeropip-dev", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 3200, "autoPort": false }]
 }
