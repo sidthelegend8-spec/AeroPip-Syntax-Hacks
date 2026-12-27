@@ -35,6 +35,11 @@ export const SHAPES = {
   sun: { draw: [dot(12, 12, 5), ["M12 1v3.5M12 19.5V23M1 12h3.5M19.5 12H23M4.2 4.2l2.5 2.5M17.3 17.3l2.5 2.5M19.8 4.2l-2.5 2.5M6.7 17.3l-2.5 2.5", 2.3]] },
   moon: { draw: ["M20.5 14.8A9.5 9.5 0 1 1 9.2 3.5a7.7 7.7 0 0 0 11.3 11.3z"] },
   fuel: { draw: ["M3 2.5h11.5v19H3z", ["M14.5 11h2a1.7 1.7 0 0 1 1.7 1.7v4.1a1.7 1.7 0 0 0 3.3 0V8.5l-3.5-3.5", 2]], cut: ["M5.5 5H12v5H5.5z"] },
+  // the last seconds before touchdown: down, then the nose comes up
+  flare: { draw: ["M2 20.3h20v2.2H2z", ["M2.8 3.2C5 11.5 8.6 15.6 14.6 15.9", 2.5], "M14.2 11.2 22.4 14.3 14.6 19z"] },
+  // Flare's window: fixed to the side, or floating
+  sidePanel: { draw: ["M4 3h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"], cut: ["M4.3 5.3h8.4v13.4H4.3z"] },
+  floating: { draw: ["M4 3h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"], cut: ["M4.3 5.3h15.4v13.4H4.3z"], top: ["M11.3 10.6h6.6v6.3h-6.600z"] },
   // achievements
   takeoff: { draw: ["M2 20.3h20v2.2H2z"], plane: true },
   wings: { draw: ["M12 6.5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM.8 8.3h7.1a6.6 6.6 0 0 0-1.4 2.3H2.9zM3.7 12.2h2.4a6.6 6.6 0 0 0 .6 2.3H5.5zM23.2 8.3h-7.1a6.6 6.6 0 0 1 1.4 2.3h3.6zM20.3 12.2h-2.4a6.6 6.6 0 0 1-.6 2.3h1.2z"] },

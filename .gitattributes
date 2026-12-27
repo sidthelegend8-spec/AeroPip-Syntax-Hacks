@@ -1,1 +1,3 @@
 * text=auto eol=lf
+# Checked against fingerprints, so not one byte may change.
+public/flare/engine/** -text

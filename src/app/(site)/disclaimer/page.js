@@ -39,6 +39,11 @@ export default function DisclaimerPage() {
         <li>The radio practice lab uses made-up airports, frequencies and airplanes. Never send its calls on a real radio.</li>
       </ul>
       <p>None of them may be used for real flight planning, navigation or any decision about an actual flight.</p>
+      <h2>Flare, the study helper</h2>
+      <p>
+        Flare is software, not a flight instructor, an examiner or air traffic control. Its answers about flying are copied from our lessons and share their limits. Its written study
+        tips come from a small AI model and can be wrong. Never use it for a real flight or in an emergency.
+      </p>
       <h2>Learning to fly</h2>
       <p>
         To become a pilot, train with a certificated flight instructor, study the current FAA handbooks and regulations, and use current charts and official weather briefings

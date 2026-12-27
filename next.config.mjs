@@ -33,6 +33,18 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=(), payment=()" },
 ];
 
+// Flare's language model runs in public/flare/worker.js. A worker follows the rules sent with its own file, not the
+// page's, so only that file may fetch the model from Hugging Face and run WebAssembly. Pages stay as strict as above.
+// Every piece it downloads is checked against a fingerprint in src/lib/flare/model.js.
+const flareRules = [
+  "default-src 'none'",
+  "script-src 'self' 'wasm-unsafe-eval'",
+  "connect-src 'self' https://huggingface.co https://*.hf.co",
+  "base-uri 'none'",
+  "form-action 'none'",
+  "frame-ancestors 'none'",
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
@@ -43,6 +55,16 @@ const nextConfig = {
       { source: "/:path*", headers: securityHeaders },
       // Pip's pictures never change under the same address (src/lib/tally/pictures.js).
       { source: "/pip/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      {
+        source: "/flare/worker.js",
+        headers: [
+          { key: "Content-Security-Policy", value: flareRules.join("; ") },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
+      { source: "/flare/:file(worker.js|download.js|lessons.json)", headers: [{ key: "Cache-Control", value: "no-cache" }] },
+      // The folder carries the version, so its files never change (public/flare/engine).
+      { source: "/flare/engine/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       // Browsers must always see the newest one, or a fix to Pip's calls would reach nobody.
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
     ];

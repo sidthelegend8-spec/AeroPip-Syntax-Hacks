@@ -50,7 +50,7 @@ export function useProgress() {
   const context = useContext(ProgressContext);
   if (!context) throw new Error("useProgress must be used inside <ProgressProvider>");
   const state = useSyncExternalStore(client.subscribe, client.getState, client.getServerState);
-  const { profile, drafts } = state.data;
+  const { profile, drafts, events } = state.data;
   return {
     status: state.status,
     loadError: state.loadError,
@@ -59,10 +59,12 @@ export function useProgress() {
     mode: state.mode,
     waiting: state.waiting,
     today: state.today,
+    learnerKey: state.learnerKey,
     timeZone: state.timeZone,
     catalog: context.catalog,
     profile,
     drafts,
+    events,
     learner: profile ? learnerFromProfile(profile, state.mode) : null,
     progress: derivedProgress(state, context.catalog),
     actions: context.actions,

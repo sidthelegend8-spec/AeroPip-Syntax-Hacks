@@ -92,7 +92,8 @@ export function SiteFooter() {
             <Link href="/privacy" className="font-semibold text-soft underline underline-offset-2 hover:text-ink">
               Privacy Policy updated {LEGAL.updated}
             </Link>
-            : you can now sign in with Google to save your progress. We count page views, and we keep the reports and feedback people send us. No ads.
+            : Flare, our new study helper, works on your device, so your questions are not sent to us. You can sign in with Google to save your progress. We count page views, and we keep
+            the reports and feedback people send us. No ads.
           </p>
           <p>
             PilotPip is an independent educational project. It is not affiliated with, endorsed by or approved by the FAA. Practice questions are original and are not FAA

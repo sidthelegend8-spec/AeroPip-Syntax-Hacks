@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // The Remotion ad is a separate package with its own lint setup.
     "video/**",
+    // The program that runs Flare's model, exactly as published.
+    "public/flare/engine/**",
   ]),
 ]);
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ContactEmail, LegalDocument } from "@/components/marketing/LegalDocument";
+import { downloadBytes, megabytes } from "@/lib/flare/model";
 import { LEGAL } from "@/lib/legal";
 import { pageMetadata } from "@/lib/seo";
 
@@ -22,6 +23,10 @@ const SECTIONS = [
           attached.
         </li>
         <li>If you choose to sign in with Google, we store your name, email address, profile picture and progress, so you can use them on any device.</li>
+        <li>
+          Flare, the study helper, works on your device. What you type to it is not sent to us or to anyone else. If you choose to download its AI model, the company that hosts the
+          model sees your IP address.
+        </li>
         <li>We do not sell your data, run ads or follow you to other sites.</li>
         <li>We count page views with a tool from our hosting provider that does not use cookies, so we know which pages people use.</li>
         <li>If you send a report or feedback, we receive what you wrote, the page you were on and your type of browser. We do not ask who you are.</li>
@@ -177,6 +182,28 @@ const SECTIONS = [
           Each call goes through the notification service of your browser&apos;s maker: Google, Apple, Mozilla or Microsoft. That service learns that PilotPip sent this browser a
           message, and when, but it cannot read the message.
         </p>
+
+        <h3 id="flare" className="scroll-mt-24">
+          3.10 Flare, the study helper
+        </h3>
+        <p>
+          Flare answers questions about your progress and our lessons. Using it is optional. It runs in your browser: your questions, its answers and the progress it counts are not
+          sent to us or to anyone else, and no AI is trained with them.
+        </p>
+        <p>
+          Your latest messages are saved in your browser so that you can read them again. Anyone who uses the same browser profile can read them. They are deleted when you sign in,
+          sign out, reset your progress or clear them.
+        </p>
+        <p>
+          On a computer, you can also download a small open AI model that writes study tips. Nothing is downloaded until you press the download button, which shows the size: about{" "}
+          {megabytes(downloadBytes("webgpu"))} or {megabytes(downloadBytes("wasm"))}, depending on your computer. The model comes from Hugging Face, Inc., a company that hosts open AI models. As with any
+          download, it receives your IP address, your type of browser, the files you ask for, the time, and that the download is for PilotPip. It does not receive your questions, your
+          name or your progress, and we tell your browser not to send it cookies. It handles this information under its own{" "}
+          <a href="https://huggingface.co/privacy" rel="noreferrer">
+            privacy policy
+          </a>
+          . Once the model is on your computer, it writes there, and it stays there until you remove it.
+        </p>
       </>
     ),
   },
@@ -190,6 +217,7 @@ const SECTIONS = [
           <li>Provide the lessons and show your progress.</li>
           <li>If you sign in, know it is you and keep your progress the same on all your devices.</li>
           <li>Send Pip calls, if you turn them on.</li>
+          <li>Let Flare count your progress and find lesson answers, on your own device.</li>
           <li>Keep the Service secure, prevent abuse and fix errors.</li>
           <li>See which pages people use, so we know what to improve.</li>
           <li>Fix the problems people report and improve the Service with their ideas.</li>
@@ -215,6 +243,9 @@ const SECTIONS = [
           <li>
             With the notification service of your browser&apos;s maker (Google, Apple, Mozilla or Microsoft), only if you turn on Pip calls. It delivers our messages and cannot read
             them.
+          </li>
+          <li>
+            With Hugging Face, only if you download Flare&apos;s AI model: your browser gets the files from Hugging Face, which then sees your IP address. Section 3.10 says more.
           </li>
           <li>When the law requires it, or when we need to protect the rights, safety or security of users or the public.</li>
           <li>
@@ -252,6 +283,10 @@ const SECTIONS = [
           study with calls still on, your browser sends it again. Anything left over is deleted within about three weeks.
         </li>
         <li>
+          <strong>Your chat with Flare</strong> stays in your browser, only the latest messages, until you clear it, sign in, sign out or reset your progress. The{" "}
+          <strong>AI model</strong> stays until you remove it. We have neither.
+        </li>
+        <li>
           <strong>Emails</strong> are kept only as long as we need them to reply and follow up. We delete them sooner if you ask.
         </li>
       </ul>
@@ -280,6 +315,10 @@ const SECTIONS = [
           <li>
             <strong>Pip calls:</strong> turn them off on the <Link href="/settings">Settings</Link> page, in the same browser. Blocking notifications in your browser&apos;s own
             settings stops them too, and we then delete what we stored the next time Pip tries to call.
+          </li>
+          <li>
+            <strong>Flare:</strong> choose &quot;Clear Flare data&quot; on the <Link href="/settings">Settings</Link> page or in Flare itself. It deletes the chat and the downloaded
+            model from that browser.
           </li>
           <li>
             <strong>Emails you sent us:</strong> email <ContactEmail /> with the subject &quot;Delete my data&quot;.
@@ -319,7 +358,7 @@ const SECTIONS = [
     body: (
       <p>
         The Service is served only over encrypted HTTPS connections. Accounts can be reached only through our own server, which checks who is signed in on every request. Because
-        your progress is also saved on your device, anyone who uses the same browser profile can see it. On a shared computer, sign out when you finish. No method
+        your progress and your chat with Flare are saved on your device, anyone who uses the same browser profile can see them. On a shared computer, sign out when you finish. No method
         of storing or sending data is fully secure, and the beta is provided as is. If you have a security concern, contact <ContactEmail />.
       </p>
     ),
@@ -358,7 +397,11 @@ const SECTIONS = [
     body: (
       <>
         <p>
-          <strong>On {LEGAL.updated}</strong> we added Pip calls, which are optional notifications. Section 3.9 says what we store for them. If you do not turn them on, nothing
+          <strong>On {LEGAL.updated}</strong> we added Flare, an optional study helper that runs on your device. Section 3.10 says what it keeps in your browser, and what Hugging Face
+          sees if you download its AI model. If you do not use Flare, nothing changes.
+        </p>
+        <p>
+          <strong>Also on December 26, 2026</strong> we added Pip calls, which are optional notifications. Section 3.9 says what we store for them. If you do not turn them on, nothing
           changes.
         </p>
         <p>

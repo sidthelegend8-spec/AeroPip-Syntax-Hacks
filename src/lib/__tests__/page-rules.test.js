@@ -36,3 +36,19 @@ describe("what a page may load and talk to", async () => {
 
   it("still plays recordings made in the Radio practice lab", () => expect(rules["media-src"]).toEqual(["'self'", "blob:"]));
 });
+
+// Flare's worker is the one file with other rules, because its model comes from Hugging Face.
+describe("what Flare's worker may load and talk to", async () => {
+  const all = await nextConfig.headers();
+  const others = all.filter(({ headers }) => headers.some((h) => h.key === "Content-Security-Policy")).slice(1);
+  const value = (key) => others[0].headers.find((h) => h.key === key).value;
+  const rules = Object.fromEntries(value("Content-Security-Policy").split("; ").map((rule) => [rule.split(" ")[0], rule.split(" ").slice(1)]));
+
+  it("is the only exception, and covers that one file", () => expect(others.map((entry) => entry.source)).toEqual(["/flare/worker.js"]));
+  it("reaches our own site and Hugging Face, nothing else", () => {
+    expect(rules["connect-src"]).toEqual(["'self'", "https://huggingface.co", "https://*.hf.co"]);
+    expect(rules["default-src"]).toEqual(["'none'"]);
+  });
+  it("runs only our own code, and never text as code", () => expect(rules["script-src"]).toEqual(["'self'", "'wasm-unsafe-eval'"]));
+  it("doesn't tell Hugging Face which page asked", () => expect(value("Referrer-Policy")).toBe("no-referrer"));
+});

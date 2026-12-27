@@ -88,6 +88,39 @@ const SECTIONS = [
     ),
   },
   {
+    id: "flare",
+    title: "Flare, the study helper",
+    body: (
+      <>
+        <p>
+          Flare is software that helps you study. It is not a person, a flight instructor, an examiner, air traffic control or a source of official information, and nothing it says
+          is flight instruction or a sign-off.
+        </p>
+        <ul>
+          <li>
+            <strong>Answers about flying</strong> are copied from our lessons and name the lesson they come from. They have the same limits as the lessons: they are simplified, they
+            can contain errors or be out of date, and Flare can pick a passage that does not fit your question.
+          </li>
+          <li>
+            <strong>Answers about your progress</strong> are counted from the answers saved for you. They are not a prediction of any test or checkride.
+          </li>
+          <li>
+            <strong>Written study help</strong> comes from a small open AI model, if you download it. AI makes mistakes and can state them with confidence. Do not rely on it for
+            anything important, such as health, legal or money questions.
+          </li>
+        </ul>
+        <p>
+          Never use Flare for a real flight, in an airplane, or in an emergency. Leave private information out of your questions, above all on a shared computer. The model is made by
+          Hugging Face and offered under the{" "}
+          <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="noreferrer">
+            Apache License 2.0
+          </a>
+          . Downloading it uses your internet connection and storage. Your provider may charge you for data. We may change or remove Flare at any time.
+        </p>
+      </>
+    ),
+  },
+  {
     id: "progress",
     title: "Your progress",
     body: (

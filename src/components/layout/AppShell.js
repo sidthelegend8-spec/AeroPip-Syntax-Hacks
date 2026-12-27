@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, ClipboardCheck, Gauge, MessageSquare, Route, Settings, SlidersHorizontal, Wrench } from "@/components/icons";
+import { BookOpen, ClipboardCheck, FlareMark, Gauge, MessageSquare, Route, Settings, SlidersHorizontal, Wrench } from "@/components/icons";
 import { AccountPanel, AccountButton } from "@/components/auth/AccountControls";
 import { Logo, LogoMark } from "@/components/brand/Logo";
+import { useFlareDoor } from "@/components/flare/useFlareDoor";
 import { LABS } from "@/components/lab/labs";
 import { useProgress } from "@/components/providers/ProgressProvider";
 import { FeedbackTrigger } from "@/components/reports/ReportButtons";
@@ -76,6 +77,7 @@ function RailLink({ item, pathname }) {
 
 export function AppShell({ children }) {
   const pathname = usePathname();
+  const { isOpen, toggleFlare, panel } = useFlareDoor();
   return (
     <div className="flex min-h-dvh flex-1 bg-ground">
       <a href="#app-main" className="sr-only z-50 rounded-lg bg-card px-4 py-2 text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
@@ -89,6 +91,10 @@ export function AppShell({ children }) {
             {LEARNING_NAV.map((item) => (
               <RailLink key={item.href} item={item} pathname={pathname} />
             ))}
+            <button type="button" onClick={toggleFlare} aria-haspopup="dialog" aria-expanded={isOpen} className={`${RAIL_ITEM} ${isOpen ? "bg-key/60 text-ink" : "text-soft"} hover:bg-key/60 hover:text-ink`}>
+              <FlareMark className={`h-5 w-5 ${isOpen ? "text-sign" : ""}`} />
+              Ask Flare
+            </button>
           </div>
           <div>
             <p className="px-3 text-sm font-medium text-muted">Tools</p>
@@ -136,9 +142,20 @@ export function AppShell({ children }) {
           </div>
         </header>
 
-        <main id="app-main" className="flex-1 pb-28 lg:pb-12">
+        <main id="app-main" className="flex-1 pb-40 lg:pb-12">
           <ProgressGate>{children}</ProgressGate>
         </main>
+
+        <button
+          type="button"
+          onClick={toggleFlare}
+          aria-haspopup="dialog"
+          aria-expanded={isOpen}
+          aria-label="Ask Flare"
+          className={`fixed bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+4.75rem)] right-4 z-30 flex h-12 items-center gap-2 rounded-button bg-key px-3.5 text-sm font-semibold text-ink shadow-lift transition-transform active:translate-y-0.5 lg:hidden ${isOpen ? "invisible" : ""}`}
+        >
+          <FlareMark className="h-5 w-5 text-sign" /> Flare
+        </button>
 
         <nav aria-label="App" className="fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-6 lg:hidden">
           <ul className="mx-auto grid max-w-lg grid-cols-5 rounded-card bg-key px-1 shadow-lift">
@@ -162,6 +179,7 @@ export function AppShell({ children }) {
           </ul>
         </nav>
       </div>
+      {panel}
     </div>
   );
 }

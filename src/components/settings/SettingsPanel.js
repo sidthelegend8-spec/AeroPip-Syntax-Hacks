@@ -5,6 +5,7 @@ import { Check, Download, Trash2 } from "@/components/icons";
 import { AccountCard } from "@/components/auth/AccountControls";
 import { CallsSettings } from "@/components/calls/CallsSettings";
 import { useProgress } from "@/components/providers/ProgressProvider";
+import { ConfirmButton } from "@/components/flare/ConfirmButton";
 import { FeedbackCard } from "@/components/reports/ReportButtons";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -14,6 +15,12 @@ import { downloadProgress } from "@/lib/progress/download";
 import { DAILY_GOALS } from "@/lib/progress/events";
 import { PERSISTENCE_COPY } from "@/lib/progress/stores";
 import { toasts } from "@/lib/toasts";
+
+/** Flare is only loaded when somebody uses it, so it is fetched for the tap. */
+async function clearFlare(what) {
+  const { flare } = await import("@/components/flare/flare");
+  await flare[what]();
+}
 
 export function SettingsPanel() {
   const { profile, actions, mode, timeZone } = useProgress();
@@ -42,6 +49,7 @@ export function SettingsPanel() {
     setResetting(false);
     setResetFailed(!done);
     if (!done) return;
+    clearFlare("clearChat").catch(() => {}); // it can hold old numbers
     setName("");
     setConfirmReset(false);
     toasts.show({ tone: "good", text: "Progress reset. You're starting fresh." });
@@ -165,6 +173,21 @@ export function SettingsPanel() {
             <Button variant="secondary" className="text-bad" onClick={askToReset}>
               <Trash2 aria-hidden="true" className="h-4 w-4" /> Reset all progress
             </Button>
+          </div>
+          <div className="mt-5 border-t border-hair pt-4">
+            <p className="text-sm text-soft">Your chat with Flare, and its download if you got one, are kept in this browser only.</p>
+            <ConfirmButton
+              sure="Yes, clear it"
+              className="mt-3 max-sm:w-full"
+              onConfirm={() =>
+                clearFlare("clearAll").then(
+                  () => toasts.show({ tone: "good", text: "Flare's data is cleared." }),
+                  () => toasts.show({ tone: "bad", text: "That didn't work. Check your connection and try again." }),
+                )
+              }
+            >
+              Clear Flare data
+            </ConfirmButton>
           </div>
         </Card>
 

@@ -1,11 +1,13 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import PrivacyPage from "@/app/(site)/privacy/page";
 import TermsPage from "@/app/(site)/terms/page";
 import DisclaimerPage from "@/app/(site)/disclaimer/page";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { MODELS, downloadBytes, megabytes } from "@/lib/flare/model";
 import { LEGAL } from "@/lib/legal";
+import nextConfig from "../../../../next.config.mjs";
 
 const pages = {
   privacy: renderToStaticMarkup(<PrivacyPage />),
@@ -131,6 +133,47 @@ describe("contact email", () => {
     LEGAL.email = "";
     for (const html of render()) expect(html).toContain("our contact address (coming soon)");
     expect(renderToStaticMarkup(<SiteFooter />)).not.toContain("Contact:");
+  });
+});
+
+describe("Flare", () => {
+  const { privacy, terms, disclaimer } = pages;
+  const section = privacy.slice(privacy.indexOf("3.10 Flare"), privacy.indexOf('id="how-we-use"'));
+
+  it("is where its own links lead", () => {
+    expect(privacy).toContain('id="flare"');
+    expect(terms).toContain('id="flare"');
+  });
+
+  it("has its download described as it is: from where, how big, and what that company sees", () => {
+    for (const model of Object.values(MODELS)) expect(model.host).toBe("https://huggingface.co");
+    for (const device of ["webgpu", "wasm"]) expect(section).toContain(megabytes(downloadBytes(device)));
+    for (const item of [/Hugging Face, Inc\./, /your IP address/, /type of browser/, /not to send it cookies/, /until you press the download button/]) expect(section).toMatch(item);
+    expect(privacy.slice(privacy.indexOf('id="sharing"'), privacy.indexOf('id="retention"'))).toContain("Hugging Face");
+  });
+
+  // The page promises that questions stay on the device. These are the only places the code could send one from.
+  it("really keeps questions on the device", async () => {
+    expect(section).toMatch(/not\s+sent to us or to anyone else/);
+    const files = ["src/lib/flare", "src/components/flare"].flatMap((folder) => readdirSync(folder).filter((f) => f.endsWith(".js")).map((f) => `${folder}/${f}`));
+    const code = [...files, "public/flare/worker.js", "public/flare/download.js"].map((file) => [file, readFileSync(file, "utf8")]);
+    expect(code.length).toBeGreaterThan(15);
+    for (const [file, text] of code) expect(text, file).not.toMatch(/sendBeacon|XMLHttpRequest|WebSocket|EventSource|method: *"(POST|PUT)"|@\/lib\/api|track\(/);
+    const fetches = code.filter(([, text]) => /\bfetch\(/.test(text)).map(([file]) => file);
+    expect(fetches).toEqual(["src/components/flare/flare.js", "public/flare/download.js"]); // the lessons, and the model
+    const rules = (await nextConfig.headers()).find(({ source }) => source === "/flare/worker.js").headers.find((h) => h.key === "Content-Security-Policy").value;
+    expect(rules.match(/https:[^ ;]+/g)).toEqual(["https://huggingface.co", "https://*.hf.co"]);
+  });
+
+  it("can be cleared where the policy says", () => {
+    expect(privacy).toMatch(/Clear Flare data/);
+    for (const file of ["src/components/settings/SettingsPanel.js", "src/components/flare/AboutFlare.js"]) expect(readFileSync(file, "utf8")).toContain("Clear Flare data");
+  });
+
+  it("is never called an instructor or official, and may be wrong", () => {
+    expect(terms).toMatch(/not a person, a flight instructor, an examiner, air traffic control/);
+    expect(terms).toMatch(/AI makes mistakes/);
+    expect(disclaimer).toMatch(/Never use it for a real flight or in an emergency/);
   });
 });
 
