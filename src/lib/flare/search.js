@@ -36,7 +36,7 @@ function oneTypoApart(a, b) {
 }
 
 function entryOf(passage, lessons) {
-  const heads = [...words(passage.title), ...words(lessons[passage.lessonId].title)];
+  const heads = [...words(passage.title), ...words(lessons[passage.lessonId].title), ...words(passage.about ?? "")];
   const bold = passage.text.flatMap((text) => [...text.matchAll(/\*\*(.+?)\*\*/g)].flatMap((m) => words(m[1])));
   const paragraphs = passage.text.map((text) => ({ text, words: new Set([...words(text), ...heads]), own: new Set(words(text)), explains: explained(text) }));
   const counts = new Map();

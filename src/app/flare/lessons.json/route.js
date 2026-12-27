@@ -1,7 +1,7 @@
-import { SUBJECTS } from "@/content";
-import { UPDATED } from "@/content/updated";
+import { LESSONS } from "@/content/course";
+import { GUIDE } from "@/content/radio/guide";
 import { buildLibrary } from "@/lib/flare/passages";
 
-// The lesson sections Flare looks answers up in. The same for everybody, so Next.js builds it once, with the site.
-// The search itself runs in the browser: no question ever comes here.
-export const GET = () => Response.json(buildLibrary(SUBJECTS, UPDATED));
+/** Everything Flare can look things up in, made once when the site is built. */
+export const dynamic = "force-static";
+export const GET = () => Response.json(buildLibrary(LESSONS, GUIDE));

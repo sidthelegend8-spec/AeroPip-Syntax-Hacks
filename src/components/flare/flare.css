@@ -1,145 +1,7 @@
 /*
-  Flare's window and everything that moves in it. Loaded with the panel, on the first tap.
-  One idea: a landing. Words come down into place, a line runs out under them, and the nose of the mark lifts.
-  Solid surfaces, no glows. With reduced motion, everything is simply there.
+  Flare's answers. Words come down into place, a line runs out under a key term, and where it is from follows.
+  With reduced motion, everything is simply there.
 */
-
-.flare {
-  --gap: 0.5rem;
-  --bottom: max(var(--gap), env(safe-area-inset-bottom));
-  position: fixed;
-  inset: auto var(--gap) var(--bottom) auto;
-  z-index: 40;
-  width: calc(100vw - 2 * var(--gap));
-  max-width: none;
-  height: calc(92dvh - var(--gap));
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  flex-direction: column;
-  overflow: hidden;
-  border-radius: var(--radius-card);
-  background: var(--color-ground);
-  color: var(--color-ink);
-  text-align: left;
-  outline: none;
-  box-shadow:
-    inset 0 0 0 1px var(--color-rim),
-    0 32px 64px -20px rgb(0 0 0 / 0.95),
-    0 10px 22px -10px rgb(0 0 0 / 0.7);
-  transform-origin: 100% 100%;
-
-  /* on its way out */
-  opacity: 0;
-  transform: translateY(1rem) scale(0.97);
-  transition:
-    opacity 150ms ease-in,
-    transform 150ms ease-in,
-    display 150ms allow-discrete,
-    overlay 150ms allow-discrete;
-}
-.flare[open] {
-  display: flex;
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 180ms ease-out,
-    transform 460ms cubic-bezier(0.16, 1, 0.3, 1),
-    right 380ms cubic-bezier(0.6, 0, 0.3, 1),
-    bottom 380ms cubic-bezier(0.6, 0, 0.3, 1),
-    height 380ms cubic-bezier(0.6, 0, 0.3, 1),
-    border-radius 380ms ease-out;
-}
-@starting-style {
-  .flare[open] {
-    opacity: 0;
-    transform: translateY(2.5rem) scale(0.94);
-  }
-}
-.flare::backdrop {
-  background: rgb(0 0 0 / 0);
-  transition:
-    background-color 200ms ease-out,
-    display 200ms allow-discrete,
-    overlay 200ms allow-discrete;
-}
-.flare[open]::backdrop {
-  background: rgb(0 0 0 / 0.65);
-}
-@starting-style {
-  .flare[open]::backdrop {
-    background: rgb(0 0 0 / 0);
-  }
-}
-.flare[data-look="full"] {
-  --gap: 0rem;
-  --bottom: 0px;
-  height: 100dvh;
-  border-radius: 0;
-}
-
-/* Room for a window beside the page. The same size as ROOMY in useFlareDoor.js. */
-@media (min-width: 40rem) and (min-height: 37.5rem) {
-  .flare {
-    --gap: 1.25rem;
-    --bottom: 5.75rem; /* above the tab bar */
-    width: 26rem;
-    height: min(42rem, calc(100dvh - var(--strip) - var(--bottom) - 1rem));
-  }
-  .flare[data-look="full"] {
-    height: calc(100dvh - var(--strip));
-  }
-}
-@media (min-width: 64rem) and (min-height: 37.5rem) {
-  .flare:not([data-look="full"]) {
-    --bottom: 1.25rem;
-  }
-}
-/* Wide enough for both: the page moves over instead of going under. */
-@media (min-width: 91rem) {
-  #app-main {
-    transition: padding-right 380ms cubic-bezier(0.6, 0, 0.3, 1);
-  }
-  body:has(.flare[open][data-look="full"]) #app-main {
-    padding-right: 26rem;
-  }
-}
-
-/* The line under the title runs out when the window is in use. */
-.flare > header {
-  position: relative;
-}
-.flare > header::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 -1px;
-  height: 2px;
-  background: var(--color-sign);
-  transform: scaleX(0);
-  transform-origin: 0 50%;
-  transition: transform 560ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.flare:focus-within > header::after {
-  transform: none;
-}
-
-/* The mark: the way down is drawn, then the nose lifts. It does that again when an answer has landed. */
-.flare-way {
-  stroke-dasharray: 1;
-  animation: flare-draw 520ms cubic-bezier(0.6, 0, 0.3, 1) both;
-}
-.flare-nose {
-  transform-box: fill-box;
-  transform-origin: 30% 60%;
-  animation: flare-nose 620ms cubic-bezier(0.34, 1.5, 0.64, 1) 160ms both;
-}
-.flare-mark[data-busy] .flare-way {
-  stroke-dasharray: 0.17 0.08;
-  animation: flare-roll 420ms linear infinite;
-}
-.flare-mark[data-busy] .flare-nose {
-  animation: flare-bob 640ms ease-in-out infinite alternate;
-}
 
 /* Words */
 .flare-word {
@@ -153,17 +15,6 @@
   background: linear-gradient(var(--color-sign) 0 0) 0 100% / 0 2px no-repeat;
   animation: flare-key 640ms ease-in-out calc(var(--at) * 1ms + 100ms) both;
 }
-.flare-caret {
-  display: inline-block;
-  width: 0.5em;
-  height: 1em;
-  margin-left: 0.25em;
-  border-radius: 1px;
-  background: var(--color-sign);
-  vertical-align: -0.14em;
-  animation: flare-caret 900ms steps(2, jump-none) infinite;
-}
-
 /* The question goes up, and what belongs to an answer comes in after it. */
 .flare-sent {
   transform-origin: 100% 100%;
@@ -171,43 +22,6 @@
 }
 .flare-rise {
   animation: flare-rise 420ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--at, 0) * 1ms) both;
-}
-.flare-arrow {
-  animation: flare-arrow 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-/* Touchdown: a line runs out under the finished answer and is gone. */
-.flare-landed {
-  display: block;
-  height: 2px;
-  margin-top: -0.25rem;
-  background: var(--color-sign);
-  transform-origin: 0 50%;
-  animation: flare-landed 900ms cubic-bezier(0.6, 0, 0.3, 1) calc(var(--at, 0) * 1ms) both;
-}
-
-@keyframes flare-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-}
-@keyframes flare-roll {
-  to {
-    stroke-dashoffset: -0.25;
-  }
-}
-@keyframes flare-nose {
-  from {
-    transform: rotate(34deg);
-  }
-}
-@keyframes flare-bob {
-  from {
-    transform: rotate(5deg);
-  }
-  to {
-    transform: rotate(-5deg);
-  }
 }
 @keyframes flare-word {
   from {
@@ -235,11 +49,6 @@
     background-position: 100% 100%;
   }
 }
-@keyframes flare-caret {
-  to {
-    opacity: 0;
-  }
-}
 @keyframes flare-sent {
   from {
     opacity: 0;
@@ -252,37 +61,12 @@
     transform: translateY(0.6rem);
   }
 }
-@keyframes flare-arrow {
-  from {
-    opacity: 0;
-    transform: translateY(110%);
-  }
-}
-@keyframes flare-landed {
-  0% {
-    transform: scaleX(0);
-  }
-  60% {
-    transform: none;
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
 /* globals.css shortens every animation. Here the waiting has to go too. */
 @media (prefers-reduced-motion: reduce) {
   .flare-word,
   .flare-key,
   .flare-rise,
-  .flare-sent,
-  .flare-arrow,
-  .flare-caret,
-  .flare-mark * {
+  .flare-sent {
     animation: none !important;
-  }
-  .flare-landed {
-    display: none;
   }
 }

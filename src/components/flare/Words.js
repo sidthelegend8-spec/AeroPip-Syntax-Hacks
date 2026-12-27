@@ -25,21 +25,18 @@ export function wordsOf(line) {
   return words.filter((parts) => parts.length > 0);
 }
 
-function arrange(text, streamed) {
+function arrange(text) {
   const { step } = pace(text);
   let n = 0;
-  return text.split("\n").map((line) => wordsOf(line).map((parts) => ({ parts, at: streamed ? 0 : Math.round(n++ * step) })));
+  return text.split("\n").map((line) => wordsOf(line).map((parts) => ({ parts, at: Math.round(n++ * step) })));
 }
 
-/** `streamed`: the words arrive one by one by themselves, so none has to wait. `caret`: more is coming. */
-export function Words({ text, streamed, caret }) {
-  const lines = arrange(text, streamed);
-  return lines.map((words, i) => (
+export function Words({ text }) {
+  return arrange(text).map((words, i) => (
     <p key={i}>
       {words.map(({ parts, at }, j) => (
         <Word key={j} parts={parts} at={at} space={j > 0} />
       ))}
-      {caret && i === lines.length - 1 && <span aria-hidden="true" className="flare-caret" />}
     </p>
   ));
 }

@@ -1,13 +1,13 @@
 // Turns text into comparable words for the lesson search.
 
 const FILLER = new Set(
-  "a an and any are as at be been being but by can could did do does doing for from get gets getting give had has have he her here him his how i i'm if in into is it it's its itself just let me mean means meant more most my need needs no not of off on one or our out over please say should show so some such tell than that that's the their them then there these they thing things this those to too under until up us use used uses using very was way we well were what what's whats when where which while who whom why will with would you your explain describe define definition difference between vs versus about work works happen happens kind kinds called best safe bad good near many much make makes made go goes going know want name thing word words term".split(
+  "can't cannot don't doesn't isn't won't a an and any are as at be been being but by can could did do does doing for from get gets getting give had has have he her here him his how i i'm if in into is it it's its itself just let me mean means meant more most my need needs no not of off on one or our out over please say should show so some such tell than that that's the their them then there these they thing things this those to too under until up us use used uses using very was way we well were what what's whats when where which while who whom why will with would you your explain describe define definition difference between vs versus about work works happen happens kind kinds called best safe bad good near many much make makes made go goes going know want name find calculate compute computing thing something someone somebody without word words term".split(
     " ",
   ),
 );
 
 // What learners type, and what our lessons call it.
-const SAME = { plane: "airplane", planes: "airplane", aircraft: "airplane", aeroplane: "airplane", icing: "ice", storm: "thunderstorm", storms: "thunderstorm", calculate: "find", compute: "find", computing: "find", form: "grow", forms: "grow", develop: "grow", 3: "three", 4: "four", 5: "five", 6: "six" };
+const SAME = { plane: "airplane", planes: "airplane", aircraft: "airplane", aeroplane: "airplane", icing: "ice", storm: "thunderstorm", storms: "thunderstorm", form: "grow", forms: "grow", develop: "grow", 3: "three", 4: "four", 5: "five", 6: "six" };
 
 // Phrases that must read as one thing. The last ones look like something in our lessons but are not in them.
 const PHRASES = [
@@ -19,13 +19,23 @@ const PHRASES = [
   [/\bils approach(es)?\b/g, "instrument approach"],
   [/\binstrument approach(es)?\b/g, "instrumentapproach"],
   [/\btak(e|es|ing) off\b/g, "takeoff"],
-  [/\bgo arounds?\b/g, "goaround"],
+  [/\bgo(ing|es)? arounds?\b/g, "goaround"],
+  [/\bcall ?signs?\b/g, "callsign"],
+  [/\bread(ing)? ?backs?\b/g, "readback"],
+  [/\bsay again\b/g, "sayagain"],
+  [/\b(phonetic|nato) alphabet\b/g, "radio alphabet"],
+  [/\b(no|without a|without) (control )?tower\b|\b(untowered|nontowered|non towered|uncontrolled) (airports?|fields?)\b/g, "notower"],
   [/\bground effect\b/g, "groundeffect"],
 ];
 
 // What a beginner asks, in the words our lessons use. Only for questions.
 const ASKED = [
   [/\bhow (cold|hot|warm)\b/g, "temperature"],
+  [/\bhot (weather|days?|air|summer)\b/g, "hot density altitude"],
+  [/\bsay no\b/g, "unable"],
+  [/\b(say|talk|speak) to (the |a )?(tower|ground|controllers?|atc)\b/g, "first call"],
+  [/\b(on|over|with|using) the radio\b/g, ""],
+  [/\b(i|you) (missed|didn't (hear|catch|understand|get)|did not (hear|catch|understand|get)|can't (hear|understand)|don't understand)\b/g, "sayagain"],
   [/\b(planes?|airplanes?|aircraft|they|it) (actually |really )?(fly|flies|stays? (up|in the (air|sky)))\b/g, "wing makes lift"],
 ];
 
