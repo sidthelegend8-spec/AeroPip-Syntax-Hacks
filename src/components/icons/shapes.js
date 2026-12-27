@@ -1,77 +1,31 @@
-// PilotPip's own icons: solid, one color, drawn like the pictograms on airport signs. All on a 24 x 24 grid.
+// Our own icons: solid, one color, drawn like the pictograms on airport signs. All on a 24 x 24 grid.
 // `draw` is what you see and `cut` is punched out of it. A string is a filled path, [path, width] is a line.
 // `turn` rotates another icon.
 
 const dot = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
 const PLANE = "M12 1.6c1 0 1.7 1.3 1.7 3.1v3.9l8.1 5.2v2.5l-8.1-2.5-.45 4.3 2.65 2v1.9L12 21l-3.9 1v-1.9l2.65-2-.45-4.3-8.1 2.5v-2.5l8.1-5.2V4.7c0-1.8.7-3.1 1.7-3.1z";
-const CLOUD = "M7 19.5a5 5 0 0 1-.7-9.95A6.2 6.2 0 0 1 18.2 9.7 4.95 4.95 0 0 1 17.6 19.5z";
 const TICK = "m9.7 18.7-6.2-6.2 2-2 4.2 4.2 8.8-9 2 2z";
 const SPEAKER = "M2 8.5h4.5L12 3.5v17L6.5 15.5H2z";
 
 export const SHAPES = {
-  // places
-  learn: { draw: [["M5 18.6h3.4a3.6 3.6 0 0 0 3.6-3.6V9a3.6 3.6 0 0 1 3.6-3.6H17", 2.4], dot(4.9, 18.6, 3.1), "M16 1.3 22.3 5.4 16 9.5z"] },
   book: { draw: ["M5.5 2.5H20v19H5.5a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2z"], cut: [["M7.7 2v20", 1.5], ["M11 7.7h6M11 11.2h4", 1.9]] },
-  practice: {
-    draw: ["M5.5 4h13A1.5 1.5 0 0 1 20 5.5V20a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 20V5.5A1.5 1.5 0 0 1 5.5 4z"],
-    cut: ["M7.4 3h9.2v4.2H7.4z", ["m7.9 13.9 2.9 2.9 5.4-5.8", 2.2]],
-    top: ["M8.9 1.8h6.2v3.9H8.9z"],
-  },
-  gauge: { draw: [dot(12, 12, 10)], cut: [["M12 12 17 7", 2.3], ["M4.3 12h2.5M12 4.3v2.5M6.55 6.55l1.7 1.7M17.2 12h2.5", 1.6], dot(12, 12, 2.3), "M7.5 16h9v2h-9z"] },
-  yoke: { draw: ["M1.8 4.5h4.4v6.3l3.3 1.4h5l3.3-1.4V4.5h4.4v8.3a1.8 1.8 0 0 1-1.1 1.66l-5.3 2.2h-2.1V22h-3.4v-5.34H8.2l-5.3-2.2a1.8 1.8 0 0 1-1.1-1.66z"] },
-  levers: { draw: [["M5 2v20M12 2v20M19 2v20", 2], "M2 13.5h6v4.5H2zM9 5h6v4.5H9zM16 11h6v4.5h-6z"] },
-  speech: { draw: ["M3.5 3h17A1.5 1.5 0 0 1 22 4.5v11a1.5 1.5 0 0 1-1.5 1.5H11l-5.5 5v-5h-2A1.5 1.5 0 0 1 2 15.5v-11A1.5 1.5 0 0 1 3.5 3z"], cut: [["M6.3 8.2h11.4M6.3 11.9h7", 1.9]] },
-  panel: { draw: ["M2.5 2.5h8.5v11H2.5zM13 2.5h8.5v6H13zM2.5 15.5H11v6H2.5zM13 10.5h8.5v11H13z"] },
-  // labs and courses
   forces: { draw: ["M12 1l4 5.2h-2.7v3h-2.6v-3H8zM12 23l-4-5.2h2.7v-3h2.6v3H16zM1 12l5.2-4v2.7h3v2.6h-3V16zM23 12l-5.2 4v-2.7h-3v-2.6h3V8z"] },
   route: { draw: [["m8.3 15.3 1.9-1.9m2-2 1.9-1.9", 2.3], "M6 13.7 11 22H1z", ["M18 4.2 21.2 9.7h-6.4z", 2.2]] },
-  airspace: { draw: ["M1.5 2.5h21v5h-21zM5.3 8.7h13.4v4.3H5.3zM8.7 14.2h6.6v4.3H8.7zM1.5 20.5h21v2h-21z"] },
-  windsock: { draw: ["M2.6 2h2.5v20H2.6zM6.3 3.6 10 4.3v9.4l-3.7.7zM11.8 4.7l3.7.7v7.2l-3.7.7zM17.3 5.8l4.4.8v4.8l-4.4.8z"] },
-  balance: { draw: [[dot(12, 12, 9.3), 2.2], "M12 12V3.5A8.5 8.5 0 0 1 20.5 12zM12 12v8.5A8.5 8.5 0 0 1 3.5 12z"] },
   headset: { draw: [["M4.2 14v-2.7a7.8 7.8 0 0 1 15.6 0V14", 2.3], "M2 12h4.9v7.3H4a2 2 0 0 1-2-2zM17.1 12H22v5.3a2 2 0 0 1-2 2h-2.9z", ["M19.8 18.5v1a2 2 0 0 1-2 2H13", 2], "M10 19.9h4v3h-4z"] },
   plane: { draw: [PLANE] },
-  compass: { draw: [dot(12, 12, 10.3)], cut: ["M17.3 6.7 13.7 13.7 6.7 17.3 10.3 10.3z"], top: [dot(12, 12, 1.5)] },
-  cloud: { draw: [CLOUD] },
-  sun: { draw: [dot(12, 12, 5), ["M12 1v3.5M12 19.5V23M1 12h3.5M19.5 12H23M4.2 4.2l2.5 2.5M17.3 17.3l2.5 2.5M19.8 4.2l-2.5 2.5M6.7 17.3l-2.5 2.5", 2.3]] },
-  moon: { draw: ["M20.5 14.8A9.5 9.5 0 1 1 9.2 3.5a7.7 7.7 0 0 0 11.3 11.3z"] },
   fuel: { draw: ["M3 2.5h11.5v19H3z", ["M14.5 11h2a1.7 1.7 0 0 1 1.7 1.7v4.1a1.7 1.7 0 0 0 3.3 0V8.5l-3.5-3.5", 2]], cut: ["M5.5 5H12v5H5.5z"] },
   // the last seconds before touchdown: down, then the nose comes up
   flare: { draw: ["M2 20.3h20v2.2H2z", ["M2.8 3.2C5 11.5 8.6 15.6 14.6 15.9", 2.5], "M14.2 11.2 22.4 14.3 14.6 19z"] },
-  // Flare's window: fixed to the side, or floating
-  sidePanel: { draw: ["M4 3h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"], cut: ["M4.3 5.3h8.4v13.4H4.3z"] },
-  floating: { draw: ["M4 3h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"], cut: ["M4.3 5.3h15.4v13.4H4.3z"], top: ["M11.3 10.6h6.6v6.3h-6.600z"] },
-  // achievements
-  takeoff: { draw: ["M2 20.3h20v2.2H2z"], plane: true },
-  wings: { draw: ["M12 6.5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM.8 8.3h7.1a6.6 6.6 0 0 0-1.4 2.3H2.9zM3.7 12.2h2.4a6.6 6.6 0 0 0 .6 2.3H5.5zM23.2 8.3h-7.1a6.6 6.6 0 0 1 1.4 2.3h3.6zM20.3 12.2h-2.4a6.6 6.6 0 0 1-.6 2.3h1.2z"] },
-  stripes: { draw: ["M5 5.5 12 1.5l7 4V22.500H5z"], cut: [["M5 11h14M5 15h14M5 19h14", 1.9]] },
-  target: { draw: [[dot(12, 12, 9), 2.3], dot(12, 12, 4.3)] },
-  flag: { draw: ["M4 1.5h2.5V22H4zM7.7 3H21l-3.3 4.7 3.3 4.7H7.7z"] },
-  // signs and buttons
   arrow: { draw: ["M12.6 4 20.8 12l-8.2 8-1.8-1.8 4.75-4.9H3.2v-2.6h12.35L10.8 5.8z"] },
-  chevron: { draw: ["m9.2 4.2 7.9 7.8-7.9 7.8-1.9-1.9 6-5.9-6-5.9z"] },
   swap: { draw: ["M6.5 2.5v3.7h15v2.6h-15v3.7L1.5 7.5zM17.5 11.5v3.7h-15v2.6h15v3.7l5-5z"] },
   tick: { draw: [TICK] },
   close: { draw: ["m5.9 4.2 6.1 6.1 6.1-6.1 1.7 1.7-6.1 6.1 6.1 6.1-1.7 1.7-6.1-6.1-6.1 6.1-1.7-1.7 6.1-6.1-6.1-6.1z"] },
   done: { draw: [dot(12, 12, 10.3)], cut: [["m7.2 12.3 3.3 3.3 6.3-6.7", 2.4]] },
-  minus: { draw: [dot(12, 12, 10.3)], cut: [["M7 12h10", 2.4]] },
   info: { draw: [dot(12, 12, 10.3)], cut: [dot(12, 7.3, 1.5), "M10.7 10.5h2.6v7.5h-2.6z"] },
   warning: { draw: ["M12 1.8 23 21.5H1z"], cut: ["M10.7 8.5h2.6v6.5h-2.6z", dot(12, 17.8, 1.5)] },
-  offline: { draw: [["M2.6 10.2a13.3 13.3 0 0 1 18.8 0M6.6 14.300a7.700 7.700 0 0 1 10.800 0", 2.5], dot(12, 18.6, 2.2)], cut: [["M4.500 3 21 21", 5]], top: [["M3.900 3.300 20.100 21", 2.3]] },
-  clock: { draw: [dot(12, 12, 10.3)], cut: [["M12 5.8V12l4.3 2.7", 2.2]] },
   lock: { draw: ["M4.5 10.5h15V21h-15z", ["M8 11V7.5a4 4 0 0 1 8 0V11", 2.3]], cut: [["M12 14v3.5", 2]] },
   again: { draw: [["M6.2 7.2A7.8 7.8 0 1 1 4.3 13", 2.5], "M3.2 2.8v8h8z"] },
-  shuffle: { draw: [["M2 17.5h3.5L14.5 6.5h3M2 6.5h3.5l2.6 3.2M11.9 14.3l2.6 3.2h3", 2.4], "M16.8 2.5 22 6.5l-5.2 4zM16.8 13.5l5.2 4-5.2 4z"] },
-  menu: { draw: ["M2.5 5h19v2.7h-19zM2.5 10.65h19v2.7h-19zM2.5 16.3h19V19h-19z"] },
-  grip: { draw: [dot(8.5, 5.5, 1.9) + dot(15.5, 5.5, 1.9) + dot(8.5, 12, 1.9) + dot(15.5, 12, 1.9) + dot(8.5, 18.5, 1.9) + dot(15.5, 18.5, 1.9)] },
-  bin: { draw: ["M4.5 8h15l-1.2 14H5.7zM2.5 3.8h6V1.8h7v2h6v2.7h-19z"], cut: [["M9.5 11v8M14.5 11v8", 1.8]] },
-  download: { draw: ["M10.5 2h3v8.5h4.3L12 16.8l-5.8-6.3h4.3zM2.5 18.8h19v2.9h-19z"] },
-  share: { draw: ["M10.7 15.5V6.5H7L12 1l5 5.5h-3.7v9z", ["M7.5 10H4.7v11.3h14.6V10h-2.8", 2.3]] },
-  addToScreen: { draw: ["M4.5 2h15A2.5 2.5 0 0 1 22 4.5v15a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 19.5v-15A2.5 2.5 0 0 1 4.5 2z"], cut: [["M12 6.8v10.4M6.8 12h10.4", 2.4]] },
-  leave: { draw: ["M2.5 2.5H13v3H5.5v13H13v3H2.5z", "M15.5 6.5 21.8 12l-6.3 5.5v-4H8.5v-3h7z"] },
   bulb: { draw: ["M12 1.5a7.2 7.2 0 0 1 4 13.2V17H8v-2.3a7.2 7.2 0 0 1 4-13.2zM8.5 18.5h7v1.9h-7zM10 21.5h4V23h-4z"] },
-  cloudUp: { draw: [CLOUD], cut: ["M12 9.3l3.9 4.2h-2.6V18h-2.6v-4.5H8.1z"] },
-  cloudDone: { draw: [CLOUD], cut: [["m8.3 13.7 2.7 2.7 4.7-5", 2.1]] },
-  // sound and radio practice
   play: { draw: ["M5 2.5 21 12 5 21.5z"] },
   stop: { draw: ["M4 4h16v16H4z"] },
   mic: { draw: ["M12 1.5a3.7 3.7 0 0 1 3.7 3.7v6a3.7 3.7 0 0 1-7.4 0v-6A3.7 3.7 0 0 1 12 1.5z", ["M5 10.5v.7a7 7 0 0 0 14 0v-.7M12 18v3.5M7.5 21.7h9", 2.2]] },

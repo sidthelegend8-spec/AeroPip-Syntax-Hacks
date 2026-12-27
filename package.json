@@ -1,35 +1,33 @@
 {
-  "name": "contrail",
-  "version": "0.1.0",
+  "name": "aeropip",
+  "version": "1.0.0",
   "private": true,
+  "type": "module",
+  "description": "Practice one flight: load the airplane, talk to the tower out loud, find out what went wrong. The AI runs in your browser.",
   "scripts": {
+    "predev": "node scripts/get-voice-model.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/get-voice-model.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run",
-    "test:watch": "vitest"
+    "test": "vitest run"
   },
   "dependencies": {
-    "@neondatabase/serverless": "1.2.2",
-    "@vercel/analytics": "^2.0.1",
-    "better-auth": "1.7.32",
-    "framer-motion": "^12.43.0",
     "next": "16.5.3",
     "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "zod": "^4.6.7"
+    "react-dom": "19.3.0"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.4",
     "@tailwindcss/turbopack": "^4",
     "eslint": "^9",
     "eslint-config-next": "16.5.3",
     "sharp": "^0.35.6",
     "tailwindcss": "^4",
-    "vitest": "^5.0.5"
+    "vitest": "^5.0.5",
+    "zod": "^4.6.7"
   },
   "engines": {
-    "node": ">=20.9"
+    "node": ">=22.12"
   }
 }

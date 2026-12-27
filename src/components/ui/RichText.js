@@ -1,22 +1,16 @@
-// Renders lesson text. The only markup supported is **bold** for key terms.
-
-export function RichText({ text, as: Tag = "p", className = "" }) {
-  const parts = text.split(/(\*\*[^*]+\*\*)/g).filter(Boolean);
+/** Text from the lessons, where **two stars** mark a key term. */
+export function RichText({ text, className }) {
   return (
-    <Tag className={className}>
-      {parts.map((part, i) =>
-        part.startsWith("**") && part.endsWith("**") ? (
+    <p className={className}>
+      {text.split("**").map((part, i) =>
+        i % 2 === 1 ? (
           <strong key={i} className="font-semibold text-ink">
-            {part.slice(2, -2)}
+            {part}
           </strong>
         ) : (
           part
         ),
       )}
-    </Tag>
+    </p>
   );
-}
-
-export function plainText(text) {
-  return text.replace(/\*\*/g, "");
 }

@@ -1,7 +1,4 @@
-node_modules
-.next
 .claude
-.env*
-!.env.example
-video
-docs
+.next
+node_modules
+public/voice/model

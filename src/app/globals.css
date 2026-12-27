@@ -1,7 +1,7 @@
 @import "tailwindcss" source("..");
 
 /*
-  PilotPip design tokens: "Taxiway".
+  The look of AeroPip, the same as its big sister PilotPip.
   Asphalt greys, chalk white, and airport-sign yellow for the one thing to do next.
   Green and coral only ever mean right and wrong. No glows, no color fades.
 */
@@ -54,49 +54,12 @@
   --shadow-press: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 -3px 0 rgb(0 0 0 / 0.14), 0 10px 18px -12px rgb(0 0 0 / 0.8);
 
   --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-pop: cubic-bezier(0.34, 1.5, 0.64, 1);
-  --ease-move: cubic-bezier(0.6, 0, 0.3, 1);
 
-  /* the next gate opens: the line rolls on, the plane taxis in, the sign pops */
-  --animate-gate-line: gate-line 420ms var(--ease-move) both;
-  --animate-gate-taxi: gate-taxi 700ms var(--ease-move) 120ms both;
-  --animate-gate-pop: gate-pop 320ms var(--ease-pop) 420ms both;
-
-  /* right, wrong, and a field that needs fixing */
+  /* a check mark that draws itself, dashes that roll while you wait, and things that appear late */
   --animate-tick: draw 220ms var(--ease-out-soft) 60ms both;
-  --animate-shake: shake 280ms ease-out;
-  --animate-nudge: nudge 240ms ease-out;
-  --animate-light-up: light-up 180ms ease-out 260ms both;
-
-  /* Pip and the propeller */
-  --animate-pip-roll: pip-roll 560ms var(--ease-move);
-  --animate-prop-roll: prop 110ms linear 5;
-  --animate-prop-run: prop 110ms linear 14;
-  --animate-prop-idle: prop 110ms linear infinite;
-  --animate-prop-cough: prop 150ms ease-out 480ms 6;
-
-  /* pictures on the problem screens */
-  --animate-roll-in: roll-in 900ms var(--ease-out-soft) both;
-  --animate-cone: cone 380ms var(--ease-pop) both;
-  --animate-cough: cough 260ms ease-out 480ms 2;
-  --animate-puff: puff 950ms ease-out 480ms 2 both;
-  --animate-taxi-line: taxi-line 700ms linear infinite;
   --animate-dashes: dashes 300ms linear infinite;
   --animate-late: appear 200ms ease-out 500ms both;
-  --animate-very-late: appear 200ms ease-out 8s both;
 
-  /* the shapes of a page that is still loading */
-  --animate-breathe: breathe 1.6s ease-in-out infinite;
-
-  /* pop-up messages and windows */
-  --animate-toast: toast 240ms var(--ease-out-soft) both;
-  --animate-strip: strip 200ms var(--ease-out-soft) both;
-
-  @keyframes breathe {
-    50% {
-      opacity: 0.55;
-    }
-  }
   @keyframes draw {
     from {
       stroke-dasharray: 1;
@@ -105,82 +68,6 @@
     to {
       stroke-dasharray: 1;
       stroke-dashoffset: 0;
-    }
-  }
-  @keyframes shake {
-    25% {
-      transform: translateX(-6px);
-    }
-    50% {
-      transform: translateX(4px);
-    }
-    75% {
-      transform: translateX(-2px);
-    }
-  }
-  @keyframes nudge {
-    33% {
-      transform: translateX(-5px);
-    }
-    66% {
-      transform: translateX(3px);
-    }
-  }
-  @keyframes light-up {
-    from {
-      background-color: var(--color-card);
-      box-shadow: inset 0 0 0 1px var(--color-hair);
-    }
-  }
-  @keyframes pip-roll {
-    25% {
-      transform: rotate(-3deg);
-    }
-    86% {
-      transform: rotate(1.5deg);
-    }
-  }
-  @keyframes prop {
-    to {
-      transform: rotate(1turn);
-    }
-  }
-  @keyframes roll-in {
-    from {
-      transform: translateX(-26rem);
-    }
-  }
-  @keyframes cone {
-    from {
-      transform: translateY(-46px);
-      opacity: 0;
-    }
-  }
-  @keyframes cough {
-    33% {
-      transform: translateX(-2px) rotate(-1deg);
-    }
-    66% {
-      transform: translateX(1px);
-    }
-  }
-  @keyframes puff {
-    0% {
-      transform: scale(0.3);
-      opacity: 0;
-    }
-    35% {
-      transform: translate(8px, -14px);
-      opacity: 0.75;
-    }
-    100% {
-      transform: translate(22px, -52px) scale(1.5);
-      opacity: 0;
-    }
-  }
-  @keyframes taxi-line {
-    to {
-      stroke-dashoffset: 30;
     }
   }
   @keyframes dashes {
@@ -193,72 +80,25 @@
       opacity: 0;
     }
   }
-  @keyframes toast {
-    from {
-      transform: translateY(-1.25rem);
-      opacity: 0;
-    }
-  }
-  @keyframes strip {
-    from {
-      transform: translateY(-100%);
-    }
-  }
-
-  @keyframes gate-line {
-    from {
-      stroke-dasharray: 1;
-      stroke-dashoffset: 1;
-    }
-    to {
-      stroke-dasharray: 1;
-      stroke-dashoffset: 0;
-    }
-  }
-  @keyframes gate-taxi {
-    from {
-      offset-distance: 0%;
-    }
-  }
-  @keyframes gate-pop {
-    from {
-      transform: scale(0.8);
-      opacity: 0;
-    }
-  }
 }
 
 /* Diagram ink. Diagrams are drawn on a dark plate, with yellow for the part being taught. */
 :root {
   color-scheme: dark;
-  --strip: 0px; /* height of the no-connection strip; everything that sticks to the top starts below it */
   --dg-ink: #eceae3;
-  --dg-bright: #d8d5cb;
-  --dg-paper: #202325;
-  --dg-halo: #0d0e0f;
-  --dg-shade: #2f3336;
-  --dg-land: #363b3e; /* ground, runways and other solid masses */
-  --dg-sky: #3e6d95; /* attitude indicators only: blue over brown, as in the airplane */
-  --dg-earth: #7b5636;
-  --dg-faint: #3a3f42;
-  --dg-edge: #55585b;
-  --dg-grid: #6a6f72;
   --dg-soft: #c3c2bc;
   --dg-muted: #a3a39d;
+  --dg-edge: #55585b;
+  --dg-faint: #3a3f42;
+  --dg-land: #363b3e; /* ground, runways and other solid masses */
+  --dg-paper: #202325;
+  --dg-halo: #0d0e0f;
   --dg-main: #ffcb1f;
   --dg-main-fill: #4a4324;
   --dg-main-text: #ffd75a;
-  --dg-second: #ff9a4a;
-  --dg-second-fill: #46301f;
-  --dg-second-text: #ffb27a;
   --dg-good: #74cf8e;
   --dg-good-fill: #24382b;
   --dg-bad: #ff8a73;
-  --dg-bad-fill: #45291f;
-}
-
-:root:has([data-strip]) {
-  --strip: 3.25rem;
 }
 
 @layer base {
@@ -316,18 +156,6 @@
   .tabular {
     font-variant-numeric: tabular-nums;
   }
-
-  .pb-safe {
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-
-  /* Metal knob with a fine grip, on switches and sliders */
-  .bg-knob {
-    background:
-      radial-gradient(circle at 1.5px 1.5px, rgb(0 0 0 / 0.55) 1.1px, transparent 1.3px) 0 0 / 4px 4px,
-      var(--knob, #4a4f53);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 3px 6px rgb(0 0 0 / 0.55);
-  }
 }
 
 /* Sliders: a sunk track, filled up to the knob */
@@ -382,4 +210,28 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* The talk button. While it listens, a ring moves with the voice: --level goes from 0 to 1. */
+.talk-button {
+  --level: 0;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+  outline: 0 solid var(--color-sign);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.4),
+    inset 0 -4px 0 rgb(0 0 0 / 0.16),
+    0 0 0 6px var(--color-well),
+    0 0 0 7px var(--color-rim);
+}
+.talk-button[data-listening] {
+  box-shadow:
+    0 0 0 6px var(--color-well),
+    0 0 0 calc(8px + var(--level) * 18px) var(--color-sign);
+}
+.talk-button:focus-visible {
+  outline-width: 3px;
+  outline-offset: 10px;
+  border-radius: 50%;
 }
