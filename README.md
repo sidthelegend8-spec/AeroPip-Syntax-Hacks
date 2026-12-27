@@ -227,10 +227,9 @@ supabase/              the reports inbox used before Neon; no longer used
 
 ## The public copy
 
-[PilotPip-Public](https://github.com/sidthelegend8-spec/PilotPip-Public) is a copy of our private working repository,
-updated at each big step. It leaves out `docs/` (planning notes) and `video/` (ads, and the scripts that make the voice
-clips and plane pictures), so commits that only touched those folders are missing. The other commits keep their real
-dates.
+Our public repositories are copies of our private working repository, the same as each other and updated at each big step.
+They leave out `docs/` (planning notes) and `video/` (ads, and the scripts that make the voice clips and plane pictures),
+so commits that only touched those folders are missing. The other commits keep their real dates.
 
 ## Deployment
 
