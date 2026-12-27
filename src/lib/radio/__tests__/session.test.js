@@ -21,6 +21,12 @@ describe("missionStep", () => {
     expect(run(tap("a"), tap("b"), tap("a")).sent).toEqual(["b"]);
   });
 
+  it("puts in a whole spoken call at once, in place of what was there", () => {
+    expect(run(tap("b"), { type: "say", ids: ["a"] }).sent).toEqual(["a"]);
+    const passed = run({ type: "say", ids: ["a"] }, { type: "transmit" });
+    expect(missionStep(mission, passed, { type: "say", ids: ["b"] })).toBe(passed);
+  });
+
   it("makes staying silent and talking exclude each other", () => {
     expect(run(tap("a"), tap("wait")).sent).toEqual(["wait"]);
     expect(run(tap("wait"), tap("a")).sent).toEqual(["a"]);
@@ -34,6 +40,13 @@ describe("missionStep", () => {
     const s = run(tap("b"), { type: "transmit" }, tap("a"));
     expect(s.tries).toBe(1);
     expect(s.result.passed).toBe(false);
+  });
+
+  it("takes a try back when the app misheard it", () => {
+    const s = run(tap("b"), { type: "transmit" }, { type: "undo" });
+    expect(s).toMatchObject({ tries: 0, sent: [], result: null });
+    expect(run({ type: "undo" })).toEqual(startMission());
+    expect(run(tap("a"), { type: "transmit" }, { type: "undo" }).result.passed).toBe(true);
   });
 
   it("will not move on until the call passes or the answer was shown", () => {

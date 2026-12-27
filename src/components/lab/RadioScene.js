@@ -67,7 +67,7 @@ export function RadioScene({ scene }) {
   return (
     <svg viewBox="0 0 320 214" role="img" aria-label={`Sketch, not to scale. ${alt}`} className="block h-auto w-full rounded-control bg-well">
       {airport === "cdv" ? <CedarValley /> : <BirchPoint />}
-      <text x="12" y="20" fontSize="11" fontWeight="600" fill="var(--dg-soft)" className="font-display">
+      <text x="12" y="204" fontSize="11" fontWeight="600" fill="var(--dg-soft)" className="font-display">
         {airport === "cdv" ? "Cedar Valley" : "Birch Point"}
       </text>
       <g key={airport} style={{ transform: `translate(${at[0]}px, ${at[1]}px) rotate(${heading}deg)` }} className="transition-transform duration-700 ease-out motion-reduce:transition-none">

@@ -33,7 +33,15 @@ export function checkCall(exchange, sentIds) {
   const passed = faults.length === 0;
   const reply = (passed ? exchange.success : faults.find((f) => f.reply)?.reply) ?? null;
   const note = (passed ? exchange.successNote : reply ? null : exchange.failNote) ?? null;
-  return { passed, marks, reply, note };
+  return {
+    passed,
+    marks,
+    reply,
+    note,
+    // For the debrief: the skills in this call, by the names in content/radio/guide.js.
+    good: needs.filter((n) => sentFrom(n.any)).map((n) => n.key),
+    missed: [...new Set([...slips.map((w) => w.covers ?? "extra"), ...missing.map((n) => n.key), ...misplaced.map(() => "order")])],
+  };
 }
 
 /** The call as one sentence, the way it would be spoken. */
