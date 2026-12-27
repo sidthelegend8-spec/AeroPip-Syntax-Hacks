@@ -110,10 +110,10 @@ export function createFlare({ writer, chats, getLibrary }) {
         const found = await openLessons();
         if (!stillHere()) return;
         const answer = reply(question, { ...found, data, last: before?.kind === "lesson" ? before : undefined });
+        if (answer.write) await writer.check(); // the first one can hold up all drawing for a moment, so nothing should move
+        if (!stillHere()) return;
         const id = add({ from: "flare", ...answer, fresh: true });
-        if (!answer.write) return;
-        await writer.check();
-        if (stillHere() && ["stored", "ready"].includes(writer.getState().status)) await compose(id, answer, stillHere);
+        if (answer.write && ["stored", "ready"].includes(writer.getState().status)) await compose(id, answer, stillHere);
       });
     },
 

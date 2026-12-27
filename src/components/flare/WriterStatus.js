@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import Link from "next/link";
 import { Download } from "@/components/icons";
 import { Button } from "@/components/ui/Button";
@@ -22,6 +23,10 @@ const PROBLEMS = {
 /** Offers the language model, and shows how its download is going. Nothing is downloaded before the tap. */
 export function WriterOffer({ model, onDownload, onLeave }) {
   const { status, bytes, done, total, problem } = model;
+  // Not when the window opens: asking the graphics chip stopped all drawing for 0.16 seconds in our test.
+  useEffect(() => {
+    writer.check();
+  }, []);
   if (status === "downloading") {
     return (
       <Box>

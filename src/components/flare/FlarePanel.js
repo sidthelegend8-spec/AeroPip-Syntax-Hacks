@@ -47,7 +47,6 @@ export function FlarePanel({ open, modal, onClose }) {
       else window.show();
       focus();
     }
-    writer.check();
     const ready = setTimeout(flare.prepare, 600); // when the window has stopped moving
     return () => {
       clearTimeout(ready);

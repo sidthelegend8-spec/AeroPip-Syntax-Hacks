@@ -59,6 +59,17 @@ describe("a chat", () => {
     expect(flare.getState().busy).toBe(false);
   });
 
+  it("looks for the model only when a question needs it, and before the answer appears", async () => {
+    const flare = await open();
+    const shown = [];
+    vi.spyOn(writer, "check").mockImplementation(async () => shown.push(last(flare).from));
+    await flare.send("What is drag?", data);
+    expect(shown).toEqual([]);
+    await flare.send("How can I stay focused?", data);
+    expect(shown).toEqual(["you"]);
+    expect(last(flare).from).toBe("flare");
+  });
+
   it("can get ready before the first question", async () => {
     const flare = await open();
     await flare.prepare();

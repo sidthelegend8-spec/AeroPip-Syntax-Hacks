@@ -183,8 +183,11 @@ That is faster than a normal laptop.
 
 - Download, start and first answer together took between 17 seconds and 3 minutes. That depends on Hugging Face.
 - Answers without the model came 3 ms after the question, and 119 ms for a first one that still had to load the lessons.
-- Reading the lessons for the search takes about 40 ms on this computer, in slices, so the page stays smooth: the longest
-  pause was 17 ms with the processor slowed 4 times.
+- Reading the lessons for the search takes about 40 ms on this computer, in slices, so the page can draw in between.
+- Opening the window, the longest pause between two frames was 39 ms, also with the processor slowed 4 times. The very
+  first typed answer after Chrome starts had one pause of 128 ms, and later ones 11 ms at most.
+- Asking the browser about the graphics chip stops all drawing for about 0.16 seconds, once. So Flare only asks when a
+  study question or "About" needs the model, before the answer starts to appear.
 - 78 of 79 test questions about our lessons found the right one, and 26 of 28 questions about other things were turned
   away. We wrote these questions ourselves, so real ones will do worse.
 
