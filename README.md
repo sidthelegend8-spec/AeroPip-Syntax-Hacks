@@ -4,7 +4,7 @@
 You load the airplane, talk to the tower out loud, and find out what to practice next. An AI on your own device hears what
 you say. It is free, there is no account, and your voice never leaves your device.
 
-**Try it: https://aeropip-cosmo.vercel.app**
+**Try it: https://aeropip-syntax.vercel.app**
 
 ![A radio call marked by AeroPip](src/app/opengraph-image.png)
 
@@ -99,7 +99,7 @@ npm run dev     # downloads the speech model the first time (67 MB), then opens 
 ```
 
 ```bash
-npm test        # 490 checks, no internet needed
+npm test        # 495 checks, no internet needed
 npm run lint
 npm run build
 ```
@@ -116,7 +116,8 @@ npm run build
 ## What existed before, and what is new
 
 AeroPip is the small sister of [PilotPip](https://pilotpip.com), a full ground-school course that Siddharth Karthikeyan started
-in October 2026 under the name Contrail. **PilotPip began before this hackathon. AeroPip did not.**
+in October 2026 under the name Contrail. **PilotPip began before Syntax Hacks opened on December 14, 2026. AeroPip did not: its
+first commit is from December 27.**
 
 - **New for AeroPip:** the speech recognition, the matching code, the practice flight and its three loading puzzles, the radio
   guide, the debrief, and this app around them.
